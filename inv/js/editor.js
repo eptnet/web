@@ -562,14 +562,6 @@ const StudioApp = {
         }
     },
 
-    insertIntoEditor() {
-        const content = document.getElementById('hidden-ai-result').innerHTML;
-        this.isProgrammaticChange = true;
-        this.editorInstance.insertContent(`<p><br></p>${content}<p><br></p>`);
-        setTimeout(() => { this.isProgrammaticChange = false; }, 500);
-        this.triggerAutoSave();
-    },
-
     async callImageAI() {
         const promptInput = document.getElementById('ai-image-prompt').value.trim();
         const style = document.getElementById('ai-image-style').value;
