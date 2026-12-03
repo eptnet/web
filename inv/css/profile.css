@@ -1405,3 +1405,39 @@ body:not(.dark-theme) .supporter-logos img {
         line-height: 1.4 !important;
     }
 }
+
+/* ==========================================================================
+   BOTÓN ORCID LLAMATIVO (ANIMACIÓN DE PULSO)
+   ========================================================================== */
+#connect-orcid-btn,
+.btn-orcid {
+    background-color: #A6CE39;
+    color: #ffffff;
+    font-weight: 700;
+    border: none;
+    position: relative;
+    animation: orcid-pulse 2s infinite;
+    transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+#connect-orcid-btn:hover,
+.btn-orcid:hover {
+    background-color: #8eb32b;
+    transform: translateY(-2px);
+    animation: none; /* Detiene el pulso al pasar el mouse para facilitar el clic */
+}
+
+@keyframes orcid-pulse {
+    0% {
+        box-shadow: 0 0 0 0 rgba(166, 206, 57, 0.75);
+        transform: scale(1);
+    }
+    50% {
+        box-shadow: 0 0 0 12px rgba(166, 206, 57, 0);
+        transform: scale(1.03);
+    }
+    100% {
+        box-shadow: 0 0 0 0 rgba(166, 206, 57, 0);
+        transform: scale(1);
+    }
+}
