@@ -217,13 +217,14 @@
             <img id="lightbox-img" src="" style="max-width:90%; max-height:70%; border-radius:8px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); margin-bottom: 20px;">
             <div style="display: flex; gap: 15px; flex-wrap: wrap; justify-content: center;">
                 <button onclick="StudioApp.downloadLocalImage()" class="btn-secondary"><i class="fa-solid fa-download"></i> Guardar en PC</button>
-                <button id="upload-imgbb-btn" onclick="StudioApp.uploadToImgBB()" class="btn-primary"><i class="fa-solid fa-cloud-arrow-up"></i> Insertar al Artículo</button>
+                <button id="upload-r2-btn" onclick="StudioApp.uploadToR2()" class="btn-primary"><i class="fa-solid fa-cloud-arrow-up"></i> Insertar al Artículo</button>
             </div>
         </div>
 
     </main>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="/js/r2-uploader.js"></script>
     <script type="module" src="/inv/js/editor.js"></script>
 </body>
 </html>

@@ -5,7 +5,6 @@ export const EventEditorApp = {
     currentEvent: null,
     currentEditions: [],
     activeEditionId: null,
-    IMGBB_API_KEY: "89d606fc7588367140913f93a4c89785", 
 
     async init() {
         const SUPABASE_URL = 'https://seyknzlheaxmwztkfxmk.supabase.co';
@@ -118,30 +117,13 @@ export const EventEditorApp = {
 
         uploaders.forEach(u => {
             const fileInput = document.getElementById(u.btnId);
-            if (fileInput) {
-                fileInput.addEventListener('change', async (e) => {
-                    const file = e.target.files[0];
-                    if (!file) return;
-                    const uploadBtn = fileInput.nextElementSibling;
-                    const originalHTML = uploadBtn.innerHTML;
-                    uploadBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
-                    uploadBtn.disabled = true;
-
-                    try {
-                        const formData = new FormData();
-                        formData.append("image", file);
-                        const res = await fetch(`https://api.imgbb.com/1/upload?key=${this.IMGBB_API_KEY}`, { method: "POST", body: formData });
-                        const data = await res.json();
-                        if (data.success) {
-                            document.getElementById(u.targetId).value = data.data.url;
-                        } else throw new Error("Fallo en ImgBB");
-                    } catch (error) {
-                        alert("Error al subir la imagen.");
-                    } finally {
-                        uploadBtn.innerHTML = originalHTML;
-                        uploadBtn.disabled = false;
-                        fileInput.value = '';
-                    }
+            const urlInput = document.getElementById(u.targetId);
+            if (fileInput && window.R2Uploader) {
+                window.R2Uploader.bindInputUploader({
+                    fileInput,
+                    urlInput,
+                    folder: 'events',
+                    supabase: this.supabase,
                 });
             }
         });
@@ -373,10 +355,10 @@ export const EventEditorApp = {
         fieldset.querySelector('.btn-remove-item').addEventListener('click', () => { fieldset.remove(); this.updateSpeakerOptionsInProgram(); });
     },
 
-    // Subida auxiliar para Ponentes e Items del Programa
+    // Subida auxiliar para Ponentes e Items del Programa (Cloudflare R2)
     async handleNestedUpload(inputEl) {
         const file = inputEl.files[0];
-        if (!file) return;
+        if (!file || !window.R2Uploader) return;
         const uploadBtn = inputEl.nextElementSibling;
         const textInput = inputEl.previousElementSibling;
         const originalHTML = uploadBtn.innerHTML;
@@ -384,12 +366,12 @@ export const EventEditorApp = {
         uploadBtn.disabled = true;
 
         try {
-            const formData = new FormData();
-            formData.append("image", file);
-            const res = await fetch(`https://api.imgbb.com/1/upload?key=${this.IMGBB_API_KEY}`, { method: "POST", body: formData });
-            const data = await res.json();
-            if (data.success) textInput.value = data.data.url;
-        } catch (e) { alert("Error al subir imagen."); } 
+            const { url } = await window.R2Uploader.uploadFile(file, {
+                folder: 'events',
+                supabase: this.supabase,
+            });
+            textInput.value = url;
+        } catch (e) { alert(e.message || "Error al subir imagen."); } 
         finally { uploadBtn.innerHTML = originalHTML; uploadBtn.disabled = false; inputEl.value = ''; }
     },
 
@@ -423,16 +405,31 @@ export const EventEditorApp = {
         slugInput = slugInput.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9-]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
         document.getElementById('event-slug').value = slugInput;
 
+        if (window.R2Uploader) {
+            const urlsToCheck = [
+                { val: document.getElementById('event-cover-url').value, label: 'Imagen de Portada' },
+                { val: document.getElementById('event-seo-image-url').value, label: 'Miniatura SEO' },
+            ];
+            for (const item of urlsToCheck) {
+                const check = window.R2Uploader.validateImageUrl(item.val, { allowEmpty: true });
+                if (!check.valid) {
+                    alert(`${item.label}: ${check.error}`);
+                    saveButton.disabled = false; saveButton.innerHTML = originalText;
+                    return;
+                }
+            }
+        }
+
         const eventUpdates = {
             title: document.getElementById('event-title').value,
             slug: slugInput, 
-            cover_url: document.getElementById('event-cover-url').value,
+            cover_url: document.getElementById('event-cover-url').value.trim(),
             registration_url: document.getElementById('event-registration-url').value,
             is_public: document.getElementById('event-is-public').checked,
             main_content: {
                 about: tinymce.get('event-about').getContent(),
                 callForPapers: tinymce.get('event-call-for-papers').getContent(),
-                seo: { imageUrl: document.getElementById('event-seo-image-url').value }
+                seo: { imageUrl: document.getElementById('event-seo-image-url').value.trim() }
             },
             registration_thank_you_message: tinymce.get('event-thank-you-message').getContent(),
             user_id: this.user.id

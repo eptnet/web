@@ -1,0 +1,21 @@
+# Sistema operativo y editores
+.DS_Store
+Thumbs.db
+
+# Dependencias Node
+node_modules/
+scripts/migrate-imgbb-to-r2/node_modules/
+workers/r2-uploader/node_modules/
+
+# Secretos y variables locales (NUNCA versionar)
+.env
+.env.local
+.env.*.local
+scripts/migrate-imgbb-to-r2/.env
+workers/r2-uploader/.dev.vars
+workers/r2-uploader/.wrangler/
+
+# Respaldos y reportes generados por migraciones
+scripts/migrate-imgbb-to-r2/backups/
+scripts/migrate-imgbb-to-r2/reports/
+scripts/migrate-imgbb-to-r2/static-assets-map.json

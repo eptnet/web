@@ -7,7 +7,6 @@ const SessionConfigApp = {
     userProfile: null,
     currentProject: null,
     currentSession: null, // <-- NUEVO: Guarda la sesión actual para no duplicar eventos en YouTube
-    IMGBB_API_KEY: "89d606fc7588367140913f93a4c89785", 
     addedParticipants: [],
     isEditMode: false,
     editSessionId: null,
@@ -61,7 +60,7 @@ const SessionConfigApp = {
             radio.addEventListener('change', (e) => this.handlePlatformChange(e.target.value));
         });
         document.getElementById('search-participant-btn').addEventListener('click', () => this.searchParticipants());
-        document.getElementById('file-thumbnail').addEventListener('change', (e) => this.uploadToImgBB(e));
+        document.getElementById('file-thumbnail').addEventListener('change', (e) => this.uploadThumbnailToR2(e));
         
         document.getElementById('btn-save-session').addEventListener('click', () => this.saveSession());
         document.getElementById('btn-enter-studio').addEventListener('click', () => {
@@ -426,21 +425,20 @@ const SessionConfigApp = {
         btn.disabled = true;
 
         try {
-            const base64Clean = document.getElementById('ai-gallery-img').src.split(',')[1];
-            const formData = new FormData();
-            formData.append("image", base64Clean);
-            
-            const response = await fetch(`https://api.imgbb.com/1/upload?key=${this.IMGBB_API_KEY}`, { method: "POST", body: formData });
-            if (!response.ok) throw new Error("Fallo al subir a ImgBB");
-            const uploadedData = await response.json();
+            const imgSrc = document.getElementById('ai-gallery-img').src;
+            const { url } = await window.R2Uploader.uploadFile(imgSrc, {
+                folder: 'sessions',
+                supabase: this.supabase,
+                filename: 'sesion-portada-ia',
+            });
             
             const thumbnailInput = document.getElementById('session-thumbnail');
-            thumbnailInput.value = uploadedData.data.url;
+            thumbnailInput.value = url;
             thumbnailInput.dispatchEvent(new Event('input')); 
 
             document.getElementById('ai-gallery').classList.add('hidden'); 
         } catch(err) {
-            alert("Error subiendo la imagen.");
+            alert(err.message || "Error subiendo la imagen.");
         } finally { btn.innerHTML = originalHTML; btn.disabled = false; }
     },
 
@@ -763,9 +761,9 @@ const SessionConfigApp = {
         }
     },
 
-    async uploadToImgBB(e) {
+    async uploadThumbnailToR2(e) {
         const file = e.target.files[0];
-        if (!file) return;
+        if (!file || !window.R2Uploader) return;
         
         const btn = e.target.nextElementSibling;
         const originalText = btn.innerHTML;
@@ -773,17 +771,15 @@ const SessionConfigApp = {
         btn.disabled = true;
 
         try {
-            const formData = new FormData(); 
-            formData.append("image", file);
-            const res = await fetch(`https://api.imgbb.com/1/upload?key=${this.IMGBB_API_KEY}`, { method: "POST", body: formData });
-            const data = await res.json();
-            if (data.success) {
-                const urlInput = document.getElementById('session-thumbnail');
-                urlInput.value = data.data.url;
-                urlInput.dispatchEvent(new Event('input')); 
-            } else throw new Error();
+            const { url } = await window.R2Uploader.uploadFile(file, {
+                folder: 'sessions',
+                supabase: this.supabase,
+            });
+            const urlInput = document.getElementById('session-thumbnail');
+            urlInput.value = url;
+            urlInput.dispatchEvent(new Event('input')); 
         } catch (error) {
-            alert("Error al subir la imagen.");
+            alert(error.message || "Error al subir la imagen.");
         } finally {
             btn.innerHTML = originalText; 
             btn.disabled = false; 

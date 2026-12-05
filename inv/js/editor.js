@@ -358,16 +358,15 @@ const StudioApp = {
                         config: {
                             uploader: {
                                 uploadByFile: async (file) => {
-                                    const formData = new FormData();
-                                    formData.append("image", file);
                                     try {
-                                        const response = await fetch('https://api.imgbb.com/1/upload?key=89d606fc7588367140913f93a4c89785', {
-                                            method: 'POST', body: formData
+                                        const { url } = await window.R2Uploader.uploadFile(file, {
+                                            folder: 'posts',
+                                            supabase: this.supabase,
                                         });
-                                        const result = await response.json();
-                                        return { success: 1, file: { url: result.data.url } };
+                                        return { success: 1, file: { url } };
                                     } catch (error) {
-                                        console.error("Error subiendo a ImgBB:", error);
+                                        console.error("Error subiendo imagen a R2:", error);
+                                        alert(error.message || "Error al subir la imagen.");
                                         return { success: 0, file: { url: null } };
                                     }
                                 }
@@ -657,27 +656,19 @@ const StudioApp = {
         document.body.removeChild(a);
     },
 
-    async uploadToImgBB() {
-        const btn = document.getElementById('upload-imgbb-btn');
+    async uploadToR2() {
+        const btn = document.getElementById('upload-r2-btn');
         const imgSrc = document.getElementById('lightbox-img').src; 
         
         btn.disabled = true;
         btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Subiendo...';
 
         try {
-            const base64Data = imgSrc.split(',')[1];
-            const formData = new FormData();
-            formData.append("image", base64Data);
-            
-            const IMGBB_API_KEY = "89d606fc7588367140913f93a4c89785"; 
-            const response = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`, {
-                method: "POST",
-                body: formData
+            const { url: cleanUrl } = await window.R2Uploader.uploadFile(imgSrc, {
+                folder: 'posts',
+                supabase: this.supabase,
+                filename: 'ept-ia-articulo',
             });
-            
-            if (!response.ok) throw new Error("Fallo al subir a ImgBB");
-            const data = await response.json();
-            const cleanUrl = data.data.url;
 
             this.isProgrammaticChange = true;
             this.editorInstance.blocks.insert('image', {

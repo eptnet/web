@@ -126,6 +126,16 @@ const ProfileApp = {
         document.getElementById('profile-form')?.addEventListener('submit', (e) => this.handleSave(e, 'profile'));
         document.getElementById('platforms-form')?.addEventListener('submit', (e) => this.handleSave(e, 'platforms'));
         document.getElementById('avatar-update-form')?.addEventListener('submit', (e) => this.handleUpdateAvatar(e));
+        if (window.R2Uploader) {
+            window.R2Uploader.bindInputUploader({
+                fileInput: document.getElementById('avatar-file-input'),
+                urlInput: document.getElementById('avatar-url'),
+                triggerBtn: document.getElementById('avatar-upload-btn'),
+                previewImg: document.getElementById('profile-card-avatar'),
+                folder: 'avatars',
+                supabase: this.supabase,
+            });
+        }
         document.getElementById('zenodo-form')?.addEventListener('submit', (e) => this.handleZenodoSubmit(e));
         document.getElementById('invite-form')?.addEventListener('submit', (e) => this.handleInviteSubmit(e));
 
@@ -712,9 +722,12 @@ const ProfileApp = {
     
     async handleUpdateAvatar(e) {
         e.preventDefault();
-        const newUrl = document.getElementById('avatar-url').value.trim();
-        if (!newUrl) { alert("Por favor, pega una URL."); return; }
-        const { error } = await this.supabase.from('profiles').update({ avatar_url: newUrl }).eq('id', this.user.id);
+        const rawUrl = document.getElementById('avatar-url').value.trim();
+        const check = window.R2Uploader
+            ? window.R2Uploader.validateImageUrl(rawUrl)
+            : { valid: Boolean(rawUrl), url: rawUrl, error: 'Por favor, pega una URL válida.' };
+        if (!check.valid) { alert(check.error || 'Por favor, pega una URL válida.'); return; }
+        const { error } = await this.supabase.from('profiles').update({ avatar_url: check.url }).eq('id', this.user.id);
         if (error) { alert('Hubo un error al actualizar tu avatar.'); } 
         else { alert('¡Avatar actualizado con éxito!'); location.reload(); }
     },

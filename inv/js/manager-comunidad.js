@@ -28,10 +28,46 @@ export const CommunityManager = {
         });
 
         document.addEventListener('click', (e) => {
+            const uploadBtn = e.target.closest('#admin-avatar-upload-btn');
+            if (uploadBtn) {
+                document.getElementById('admin-avatar-file')?.click();
+                return;
+            }
             const submitBtn = e.target.closest('button[form="admin-user-form"]');
             if (submitBtn) {
                 e.preventDefault();
                 this.saveUserProfile();
+            }
+        });
+
+        document.addEventListener('change', async (e) => {
+            if (e.target.id !== 'admin-avatar-file') return;
+            const file = e.target.files?.[0];
+            if (!file || !window.R2Uploader) return;
+
+            const btn = document.getElementById('admin-avatar-upload-btn');
+            const originalHtml = btn ? btn.innerHTML : '';
+            if (btn) {
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+                btn.disabled = true;
+            }
+            try {
+                const { url } = await window.R2Uploader.uploadFile(file, {
+                    folder: 'avatars',
+                    supabase: this.supabase,
+                });
+                const urlInput = document.getElementById('edit-avatar-url');
+                const previewImg = document.getElementById('preview-avatar');
+                if (urlInput) urlInput.value = url;
+                if (previewImg) previewImg.src = url;
+            } catch (err) {
+                alert(err.message || 'Error al subir la imagen.');
+            } finally {
+                if (btn) {
+                    btn.innerHTML = originalHtml;
+                    btn.disabled = false;
+                }
+                e.target.value = '';
             }
         });
     },
@@ -177,12 +213,18 @@ export const CommunityManager = {
                 return el ? el.value.trim() : '';
             };
 
+            const rawAvatarUrl = getVal('edit-avatar-url');
+            if (rawAvatarUrl && window.R2Uploader) {
+                const check = window.R2Uploader.validateImageUrl(rawAvatarUrl, { allowEmpty: true });
+                if (!check.valid) throw new Error(check.error);
+            }
+
             const updates = {
                 display_name: getVal('edit-display-name'),
                 username: getVal('edit-username').toLowerCase().replace(/\s+/g, ''),
                 bio_short: getVal('edit-bio-short'),
                 orcid: getVal('edit-orcid'),
-                avatar_url: getVal('edit-avatar-url'),
+                avatar_url: rawAvatarUrl,
                 website_url: getVal('edit-website'),
                 substack_url: getVal('edit-substack'),
                 linkedin_url: getVal('edit-linkedin'),

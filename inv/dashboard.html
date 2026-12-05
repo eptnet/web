@@ -251,8 +251,12 @@
                             </div>
                             <div style="display:flex; flex-direction:column; gap:0.8rem;">
                                 <div>
-                                    <label style="font-size:0.85rem; font-weight:bold;">URL de Foto de Perfil (Avatar)</label>
-                                    <input type="text" id="edit-avatar-url" class="form-input" placeholder="https://..." style="width:100%; padding:8px; border:1px solid var(--color-border); border-radius:6px; background:var(--color-background); color:var(--color-text-primary);">
+                                    <label style="font-size:0.85rem; font-weight:bold;">Foto de Perfil (Avatar)</label>
+                                    <div style="display:flex; gap:8px; align-items:center;">
+                                        <input type="text" id="edit-avatar-url" class="form-input" placeholder="https://..." style="flex:1; padding:8px; border:1px solid var(--color-border); border-radius:6px; background:var(--color-background); color:var(--color-text-primary);">
+                                        <input type="file" id="admin-avatar-file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" style="display:none;">
+                                        <button type="button" id="admin-avatar-upload-btn" class="btn-secondary" style="padding:8px 12px; white-space:nowrap;" title="Subir imagen"><i class="fa-solid fa-cloud-arrow-up"></i> Subir</button>
+                                    </div>
                                 </div>
                                 <div>
                                     <label style="font-size:0.85rem; font-weight:bold;">Nombre Completo</label>
@@ -356,7 +360,8 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="/js/main.js"></script> 
+    <script src="/js/main.js"></script>
+    <script src="/js/r2-uploader.js"></script>
     <script type="module" src="/inv/js/dashboard-main.js"></script>
 </body>
 </html>

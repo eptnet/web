@@ -249,9 +249,16 @@
                         
                         <div class="bento-box">
                             <h3><i class="fa-solid fa-camera"></i> Avatar</h3>
-                            <p class="form-hint">Pega aquí el enlace directo (URL.jpg) de tu imagen de perfil. Puedes usar un servicio como <a href="https://imgbb.com/" target="_blank">imgbb.com</a>.</p>
+                            <p class="form-hint">Sube una imagen desde tu dispositivo (máx. 5 MB) o pega un enlace directo (https://...).</p>
                             <form id="avatar-update-form">
-                                <div class="form-group"><label for="avatar-url">URL de la imagen del perfil</label><input type="url" id="avatar-url" placeholder="https://i.ibb.co/...tu-imagen.jpg" required></div>
+                                <div class="form-group">
+                                    <label for="avatar-url">Imagen de perfil</label>
+                                    <div style="display:flex; gap:8px; align-items:center;">
+                                        <input type="url" id="avatar-url" placeholder="https://cdn.img.epistecnologia.com/..." required style="flex:1;">
+                                        <input type="file" id="avatar-file-input" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" style="display:none;">
+                                        <button type="button" id="avatar-upload-btn" class="btn btn-secondary" title="Subir imagen desde tu dispositivo"><i class="fa-solid fa-cloud-arrow-up"></i> Subir</button>
+                                    </div>
+                                </div>
                                 <button type="submit" class="btn btn-secondary"><i class="fa-solid fa-floppy-disk"></i> Guardar Avatar</button>
                             </form>
                         </div>
@@ -820,6 +827,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="/js/main.js"></script>
+    <script src="/js/r2-uploader.js"></script>
     <script type="module" src="/inv/js/profile.js"></script>
 
 </body>

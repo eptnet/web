@@ -1,13 +1,12 @@
 // =================================================================
 // ARCHIVO ACTUALIZADO: /inv/js/microsite-editor.js (Constructor SaaS)
-// Funciones: Drag&Drop (Flechas), ImgBB Nativo, IA y Gestor de Slug.
+// Funciones: Drag&Drop (Flechas), Subida R2, IA y Gestor de Slug.
 // =================================================================
 
 const MicrositeEditorApp = {
     supabase: null,
     user: null,
     currentProject: null,
-    IMGBB_API_KEY: "89d606fc7588367140913f93a4c89785", // <-- ¡Reemplaza con tu Key de ImgBB!
 
     async init() {
         const SUPABASE_URL = 'https://seyknzlheaxmwztkfxmk.supabase.co';
@@ -240,7 +239,7 @@ const MicrositeEditorApp = {
             btn.addEventListener('click', (e) => this.createModule(e.target.closest('button').dataset.type));
         });
 
-        // Eventos para subida de imágenes (ImgBB)
+        // Eventos para subida de imágenes (Cloudflare R2)
         this.setupImageUploads();
 
         // Eventos de IA (Simulada para Texto/Títulos)
@@ -249,7 +248,7 @@ const MicrositeEditorApp = {
         });
     },
 
-    // --- MAGIA 1: SUBIDA A IMGBB ---
+    // --- SUBIDA DE IMÁGENES A CLOUDFLARE R2 ---
     setupImageUploads() {
         const fileInputs = [
             { id: 'file-cover-image', target: 'cover-image-url' },
@@ -258,37 +257,39 @@ const MicrositeEditorApp = {
 
         fileInputs.forEach(inputObj => {
             const el = document.getElementById(inputObj.id);
-            if (el) {
-                el.addEventListener('change', async (e) => {
-                    const file = e.target.files[0];
-                    if (!file) return;
-                    
-                    const btn = el.nextElementSibling;
-                    const originalText = btn.innerHTML;
-                    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
-                    btn.disabled = true;
-
-                    try {
-                        const formData = new FormData();
-                        formData.append("image", file);
-                        const response = await fetch(`https://api.imgbb.com/1/upload?key=${this.IMGBB_API_KEY}`, { method: "POST", body: formData });
-                        const data = await response.json();
-                        
-                        if (data.success) {
-                            document.getElementById(inputObj.target).value = data.data.url;
-                        } else {
-                            throw new Error("Error en ImgBB");
-                        }
-                    } catch (error) {
-                        alert("Hubo un error subiendo la imagen.");
-                    } finally {
-                        btn.innerHTML = originalText;
-                        btn.disabled = false;
-                        el.value = ''; // Reset
-                    }
+            const urlInput = document.getElementById(inputObj.target);
+            if (el && window.R2Uploader) {
+                window.R2Uploader.bindInputUploader({
+                    fileInput: el,
+                    urlInput: urlInput,
+                    folder: 'microsites',
+                    supabase: this.supabase,
                 });
             }
         });
+    },
+
+    async handleSponsorLogoUpload(inputEl) {
+        const file = inputEl.files?.[0];
+        if (!file || !window.R2Uploader) return;
+        const uploadBtn = inputEl.nextElementSibling;
+        const textInput = inputEl.previousElementSibling;
+        const originalHtml = uploadBtn.innerHTML;
+        uploadBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+        uploadBtn.disabled = true;
+        try {
+            const { url } = await window.R2Uploader.uploadFile(file, {
+                folder: 'microsites',
+                supabase: this.supabase,
+            });
+            textInput.value = url;
+        } catch (err) {
+            alert(err.message || 'Error al subir el logo.');
+        } finally {
+            uploadBtn.innerHTML = originalHtml;
+            uploadBtn.disabled = false;
+            inputEl.value = '';
+        }
     },
 
     // --- MAGIA 2: ASISTENCIA IA ---
@@ -424,7 +425,14 @@ const MicrositeEditorApp = {
         const div = document.createElement('div'); div.className = 'item-fieldset';
         div.innerHTML = `
             <button type="button" class="btn-remove-item" onclick="this.parentElement.remove()">&times;</button>
-            <div class="form-group mb-2"><label>URL del Logo:</label><input type="text" class="sponsor-logo-url" value="${data.logoUrl || ''}"></div>
+            <div class="form-group mb-2">
+                <label>Logo del Patrocinador:</label>
+                <div class="input-with-upload">
+                    <input type="text" class="sponsor-logo-url" placeholder="Sube un logo o pega una URL..." value="${data.logoUrl || ''}">
+                    <input type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" style="display:none;" onchange="MicrositeEditorApp.handleSponsorLogoUpload(this)">
+                    <button type="button" class="btn-upload" onclick="this.previousElementSibling.click()"><i class="fa-solid fa-cloud-arrow-up"></i> Subir</button>
+                </div>
+            </div>
             <div class="form-group"><label>Enlace Web:</label><input type="text" class="sponsor-site-url" value="${data.siteUrl || ''}"></div>
         `;
         container.appendChild(div);
@@ -456,9 +464,24 @@ const MicrositeEditorApp = {
         slugInput = slugInput.toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/-+/g, '-');
         document.getElementById('project-slug').value = slugInput;
 
+        if (window.R2Uploader) {
+            const urlsToCheck = [
+                { val: document.getElementById('cover-image-url').value, label: 'Imagen de Fondo' },
+                { val: document.getElementById('seo-image-url').value, label: 'Miniatura SEO' },
+            ];
+            for (const item of urlsToCheck) {
+                const check = window.R2Uploader.validateImageUrl(item.val, { allowEmpty: true });
+                if (!check.valid) {
+                    alert(`${item.label}: ${check.error}`);
+                    saveBtn.disabled = false; saveBtn.innerHTML = originalText;
+                    return;
+                }
+            }
+        }
+
         const micrositeData = {
-            cover: { headline: document.getElementById('cover-headline').value, imageUrl: document.getElementById('cover-image-url').value },
-            seo: { imageUrl: document.getElementById('seo-image-url').value },
+            cover: { headline: document.getElementById('cover-headline').value, imageUrl: document.getElementById('cover-image-url').value.trim() },
+            seo: { imageUrl: document.getElementById('seo-image-url').value.trim() },
             summary: { content: document.getElementById('summary-content').value },
             custom_modules: []
         };
