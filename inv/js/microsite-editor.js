@@ -12,7 +12,7 @@ const MicrositeEditorApp = {
     async init() {
         const SUPABASE_URL = 'https://seyknzlheaxmwztkfxmk.supabase.co';
         const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNleWtuemxoZWF4bXd6dGtmeG1rIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDkyNjc5MTQsImV4cCI6MjA2NDg0MzkxNH0.waUUTIWH_p6wqlYVmh40s4ztG84KBPM_Ut4OFF6WC4E';
-        this.supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        this.supabase = window.supabaseClient || window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
         const { data: { session } } = await this.supabase.auth.getSession();
         if (!session) { alert('Debes iniciar sesión.'); window.location.href='/'; return; }
@@ -282,31 +282,55 @@ const MicrositeEditorApp = {
     // --- MAGIA 2: ASISTENCIA IA ---
     async handleAIGeneration(e) {
         const btn = e.target.closest('button');
-        const targetId = btn.dataset.target;
-        
+        const targetId = btn?.dataset?.target;
+        if (!targetId) return;
+
+        const originalHtml = btn.innerHTML;
         btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
-        
+        btn.disabled = true;
+
         try {
-            // Aquí puedes conectar a tu edge function real (ej: 'generate-text').
-            // Por ahora extraemos el contexto para enviárselo.
-            const context = this.currentProject.description || "Un proyecto de investigación.";
-            const prompt = targetId === 'cover-headline' ? `Genera un título corto y publicitario para este proyecto: ${context}` : `Resume de forma accesible este proyecto: ${context}`;
-            
-            const { data, error } = await this.supabase.functions.invoke('generate-text', { body: { prompt } });
-            
-            if (error) throw error;
-            
-            if (targetId === 'summary-content') {
-                this.summaryEditor?.setHTML(data.text);
+            const projectTitle = this.currentProject?.title || 'Proyecto científico';
+            const projectDesc = this.currentProject?.description || '';
+            const currentValue = targetId === 'summary-content'
+                ? (this.summaryEditor?.getText() || '')
+                : (document.getElementById(targetId)?.value || '');
+            const textContent = `Proyecto: ${projectTitle}. ${projectDesc}${currentValue ? `\nTexto actual: ${currentValue}` : ''}`.trim();
+
+            let customPrompt;
+            if (targetId === 'cover-headline') {
+                customPrompt = 'Genera un titular principal breve, atractivo y riguroso para la portada de este proyecto científico (máximo 10 palabras). Devuelve ÚNICAMENTE el titular, sin comillas ni explicaciones.';
             } else {
-                document.getElementById(targetId).value = data.text.replace(/"/g, '');
+                customPrompt = 'Redacta o mejora el resumen divulgativo de este proyecto en HTML limpio (usando <p>, <strong>, <ul> si ayuda). Tono claro, cercano y riguroso. Devuelve ÚNICAMENTE el HTML sin bloques markdown.';
+            }
+
+            const { data, error } = await this.supabase.functions.invoke('generate-text', {
+                body: {
+                    textContent,
+                    promptType: 'generate_from_instructions',
+                    customPrompt,
+                },
+            });
+
+            if (error) throw error;
+            if (data?.error) throw new Error(data.error);
+
+            const aiResult = (data?.result || '').trim();
+            if (!aiResult) throw new Error('La IA devolvió una respuesta vacía.');
+
+            if (targetId === 'summary-content') {
+                const cleanHtml = aiResult.replace(/^```html\s*/i, '').replace(/```$/i, '').trim();
+                this.summaryEditor?.setHTML(cleanHtml);
+            } else {
+                const targetEl = document.getElementById(targetId);
+                if (targetEl) targetEl.value = aiResult.replace(/^["'«]|["'»]$/g, '').trim();
             }
         } catch (error) {
             console.error("AI Error:", error);
             alert("El servicio de IA no está disponible en este momento.");
         } finally {
-            if (btn.classList.contains('ai-button-text')) btn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i> Mejorar con IA';
-            else btn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i>';
+            btn.disabled = false;
+            btn.innerHTML = originalHtml;
         }
     },
 

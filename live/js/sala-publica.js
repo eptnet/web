@@ -289,7 +289,7 @@ const PublicRoomApp = {
 
             if (s.recording_url) {
                 const embedUrl = getEmbedUrl(s.recording_url);
-                playerContainer.insertAdjacentHTML('beforeend', `<iframe src="${embedUrl}" allow="autoplay; fullscreen" style="position:absolute; top:0; left:0; width:100%; height:100%; border:none; z-index:1;"></iframe>`);
+                playerContainer.insertAdjacentHTML('beforeend', `<iframe src="${embedUrl}" credentialless="true" allow="autoplay; fullscreen" style="position:absolute; top:0; left:0; width:100%; height:100%; border:none; z-index:1;"></iframe>`);
             } else {
                 playerContainer.style.backgroundImage = `linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.9)), url(${s.thumbnail_url || ''})`;
                 playerContainer.innerHTML += `
@@ -373,7 +373,7 @@ const PublicRoomApp = {
                     else if (s.platform === 'vdo_ninja') iframeSrc = `${s.viewer_url}&transparent=1&autoplay=1`;
 
                     if (iframeSrc) {
-                        playerContainer.insertAdjacentHTML('beforeend', `<iframe src="${iframeSrc}" allow="autoplay; fullscreen; microphone; camera" style="position:absolute; top:0; left:0; width:100%; height:100%; border:none; z-index:1;"></iframe>`);
+                        playerContainer.insertAdjacentHTML('beforeend', `<iframe src="${iframeSrc}" credentialless="true" allow="autoplay; fullscreen; microphone; camera" style="position:absolute; top:0; left:0; width:100%; height:100%; border:none; z-index:1;"></iframe>`);
                     }
                 }
             }

@@ -159,7 +159,7 @@
 
     <div id="audiomass-overlay">
         <button id="btn-close-editor" onclick="StudioManager.closeAudioEditor()"><i class="fa-solid fa-xmark"></i> Salir del Editor</button>
-        <iframe id="audiomass-iframe" allow="camera; microphone; fullscreen; display-capture; autoplay" style="width: 100%; height: 100%; border: none;"></iframe>
+        <iframe id="audiomass-iframe" credentialless="true" allow="camera; microphone; fullscreen; display-capture; autoplay" style="width: 100%; height: 100%; border: none;"></iframe>
     </div>
 
     <!-- MODAL FREECUT (CAPA FANTASMA) -->
@@ -167,7 +167,7 @@
         <button onclick="StudioManager.closeVideoEditor()" style="position: absolute; top: 15px; right: 25px; z-index: 100000; background: var(--accent-red); color: white; border: none; padding: 10px 20px; border-radius: 30px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 15px rgba(0,0,0,0.5); transition: 0.2s;">
             <i class="fa-solid fa-xmark"></i> Salir del Editor
         </button>
-        <iframe id="freecut-iframe" allow="camera; microphone; fullscreen; display-capture; autoplay; cross-origin-isolated" style="width: 100%; height: 100%; border: none;"></iframe>
+        <iframe id="freecut-iframe" credentialless="true" allow="camera; microphone; fullscreen; display-capture; autoplay; cross-origin-isolated" style="width: 100%; height: 100%; border: none;"></iframe>
     </div>
 
     <header class="studio-header">
@@ -190,6 +190,7 @@
         <main class="recorder-zone">
             <iframe 
                 id="recorder-iframe"
+                credentialless="true"
                 allow="camera; microphone; fullscreen; display-capture; autoplay" 
                 src="https://vdo.ninja/?podcast&autostart&label=Investigador_EPT"
                 title="Grabación EPT">

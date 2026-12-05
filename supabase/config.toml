@@ -241,6 +241,12 @@ entrypoint = "./functions/notify-editor-post/index.ts"
 # For example, if you want to serve static HTML pages in your function:
 # static_files = [ "./functions/notify-editor-post/*.html" ]
 
+[functions.generate-text]
+enabled = true
+verify_jwt = true
+import_map = "./functions/generate-text/deno.json"
+entrypoint = "./functions/generate-text/index.ts"
+
 [functions.generate-image]
 enabled = true
 verify_jwt = true

@@ -5,10 +5,14 @@
 
 export const CoursesManager = {
     courses: [],
+    listenersAttached: false,
     
     init() {
         this.fetchCourses();
-        this.addEventListeners();
+        if (!this.listenersAttached) {
+            this.addEventListeners();
+            this.listenersAttached = true;
+        }
     },
 
     async fetchCourses() {

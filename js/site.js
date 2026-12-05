@@ -53,7 +53,8 @@ document.addEventListener('DOMContentLoaded', () => {
         document.title = project.title;
         document.getElementById('cover-section').style.backgroundImage = `url(${content.cover?.imageUrl || `https://api.dicebear.com/9.x/shapes/svg?seed=${encodeURIComponent(project.slug || project.id || 'project')}`})`;
         document.getElementById('cover-headline').textContent = content.cover?.headline || project.title;
-        document.getElementById('project-authors-list').textContent = project.doi ? `DOI: ${project.doi}` : `Investigación por ${project.authors.join(', ')}`;
+        const authorsList = Array.isArray(project.authors) ? project.authors.filter(Boolean) : [];
+        document.getElementById('project-authors-list').textContent = project.doi ? `DOI: ${project.doi}` : (authorsList.length ? `Investigación por ${authorsList.join(', ')}` : 'Proyecto de Epistecnología');
         document.getElementById('nav-project-title').textContent = project.title;
     }
 

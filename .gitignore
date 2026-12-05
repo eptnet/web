@@ -19,3 +19,6 @@ workers/r2-uploader/.wrangler/
 scripts/migrate-imgbb-to-r2/backups/
 scripts/migrate-imgbb-to-r2/reports/
 scripts/migrate-imgbb-to-r2/static-assets-map.json
+
+# Temporales de Supabase CLI
+supabase/.temp/

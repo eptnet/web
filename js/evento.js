@@ -289,7 +289,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function openSpeakerModal(speakerData) {
         const modal = document.getElementById('speaker-modal-overlay');
-        const socials = [{ url: speakerData.social1, icon: 'fa-globe' }, { url: speakerData.social2, icon: 'fa-linkedin' }, { url: speakerData.social3, icon: 'fa-twitter' }].filter(s => s.url);
+        const socials = [{ url: speakerData.social1, icon: 'fa-solid fa-globe' }, { url: speakerData.social2, icon: 'fa-brands fa-linkedin' }, { url: speakerData.social3, icon: 'fa-brands fa-x-twitter' }].filter(s => s.url);
         
         document.getElementById('modal-speaker-content').innerHTML = `
             <div class="profile-header">
@@ -298,7 +298,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 ${speakerData.email ? `<p><i class="fa-solid fa-envelope"></i> ${speakerData.email}</p>` : ''}
             </div>
             <div class="prose" style="text-align: left;">${speakerData.bio || 'Biografía no disponible.'}</div>
-            ${socials.length > 0 ? `<ul class="profile-socials">${socials.map(s => `<li><a href="${s.url}" target="_blank"><i class="fa-brands ${s.icon}"></i></a></li>`).join('')}</ul>` : ''}
+            ${socials.length > 0 ? `<ul class="profile-socials">${socials.map(s => `<li><a href="${s.url}" target="_blank"><i class="${s.icon}"></i></a></li>`).join('')}</ul>` : ''}
         `;
         modal.classList.add('is-visible'); document.body.style.overflow = 'hidden';
     }

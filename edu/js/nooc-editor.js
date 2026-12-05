@@ -20,7 +20,7 @@ const NoocApp = {
     async init() {
         const SUPABASE_URL = 'https://seyknzlheaxmwztkfxmk.supabase.co';
         const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNleWtuemxoZWF4bXd6dGtmeG1rIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDkyNjc5MTQsImV4cCI6MjA2NDg0MzkxNH0.waUUTIWH_p6wqlYVmh40s4ztG84KBPM_Ut4OFF6WC4E';
-        this.supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        this.supabase = window.supabaseClient || window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
         
         const { data: { session } } = await this.supabase.auth.getSession();
         if (!session) { window.location.href = '/'; return; }
@@ -161,7 +161,7 @@ const NoocApp = {
         try {
             const cleanPrompt = `${promptInput}, cinematic, highly detailed, 4k, no text, no watermarks`;
             const { data: imgData, error } = await this.supabase.functions.invoke('generate-image', { 
-                body: { prompt: cleanPrompt, style: 'photographic', ratio: '16:9', engine: 'flux' } 
+                body: { prompt: cleanPrompt, style: 'realistic', ratio: '16:9', engine: 'flux' } 
             });
             
             if (error) throw error;

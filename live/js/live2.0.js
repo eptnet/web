@@ -345,15 +345,15 @@ const LiveAppV2 = {
     createPlayerIframe(session) {
         const platform = session.platform || 'vdo_ninja';
         if (platform === 'youtube' && session.platform_id) {
-            return `<iframe src="https://www.youtube.com/embed/${session.platform_id}?autoplay=1&mute=1&controls=0&modestbranding=1&showinfo=0&rel=0&loop=1" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+            return `<iframe src="https://www.youtube.com/embed/${session.platform_id}?autoplay=1&mute=1&controls=0&modestbranding=1&showinfo=0&rel=0&loop=1" credentialless="true" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
         }
         if (platform === 'twitch' && session.platform_id) {
             const domain = window.location.hostname;
-            return `<iframe src="https://player.twitch.tv/?channel=${session.platform_id}&parent=${domain}&muted=true&autoplay=true" allowfullscreen></iframe>`;
+            return `<iframe src="https://player.twitch.tv/?channel=${session.platform_id}&parent=${domain}&muted=true&autoplay=true" credentialless="true" allowfullscreen></iframe>`;
         }
         if (platform === 'vdo_ninja' && session.viewer_url) {
             const cleanUrl = session.viewer_url + '&automute=1&transparent=1';
-            return `<iframe src="${cleanUrl}" allow="autoplay; camera; microphone; fullscreen; picture-in-picture"></iframe>`;
+            return `<iframe src="${cleanUrl}" credentialless="true" allow="autoplay; camera; microphone; fullscreen; picture-in-picture"></iframe>`;
         }
         return '';
     },

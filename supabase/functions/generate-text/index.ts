@@ -1,71 +1,234 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
+// =============================================================================
+// Supabase Edge Function: generate-text (Epistecnología)
+// Proveedor: Pollinations (OpenAI-compatible /v1/chat/completions)
+// - Validación obligatoria de JWT contra Supabase Auth (401 si no autenticado)
+// - Cadena resiliente de modelos con reintento automático y timeout (25s)
+// - Límites seguros de entrada y encapsulación lista para futuro BYOK
+// =============================================================================
 
-// Leemos la clave secreta
-const POLLINATIONS_API_KEY = Deno.env.get("POLLINATIONS_API_KEY") || "";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+const CORS_HEADERS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+};
+
+const MAX_TEXT_CONTENT_LENGTH = 12_000;
+const MAX_CUSTOM_PROMPT_LENGTH = 4_000;
+const REQUEST_TIMEOUT_MS = 25_000;
+const RETRYABLE_STATUSES = new Set([404, 408, 429, 500, 502, 503, 504]);
+
+interface TextProviderConfig {
+  endpointUrl: string;
+  apiKey: string;
+  models: string[];
 }
 
-serve(async (req) => {
-  if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: corsHeaders })
+function jsonResponse(body: Record<string, unknown>, status: number): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...CORS_HEADERS, "Content-Type": "application/json; charset=utf-8" },
+  });
+}
+
+async function authenticateRequest(req: Request): Promise<{ ok: true; userId: string } | { ok: false; response: Response }> {
+  const authHeader = req.headers.get("Authorization");
+  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    return { ok: false, response: jsonResponse({ error: "Autenticación requerida (Bearer token faltante)." }, 401) };
+  }
+
+  const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
+  const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
+  if (!supabaseUrl || !supabaseAnonKey) {
+    return { ok: false, response: jsonResponse({ error: "Configuración de Supabase incompleta en el servidor." }, 500) };
+  }
+
+  const supabase = createClient(supabaseUrl, supabaseAnonKey, {
+    global: { headers: { Authorization: authHeader } },
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+
+  const { data, error } = await supabase.auth.getUser();
+  if (error || !data?.user?.id) {
+    return { ok: false, response: jsonResponse({ error: "Sesión inválida o expirada." }, 401) };
+  }
+
+  return { ok: true, userId: data.user.id };
+}
+
+/**
+ * Resuelve la configuración del proveedor compatible con OpenAI.
+ * Encapsulado para facilitar soporte futuro de claves propias del investigador (BYOK).
+ */
+function resolveTextProviderConfig(_userId: string): TextProviderConfig {
+  const apiKey = (Deno.env.get("POLLINATIONS_API_KEY") || "").trim();
+  const primaryModel = (Deno.env.get("POLLINATIONS_TEXT_MODEL") || "").trim();
+  const envFallbacks = (Deno.env.get("POLLINATIONS_TEXT_FALLBACKS") || "")
+    .split(",")
+    .map((m) => m.trim())
+    .filter(Boolean);
+
+  const defaultChain = ["mistral", "openai", "openai-fast"];
+  const rawChain = [
+    ...(primaryModel ? [primaryModel] : []),
+    ...(envFallbacks.length > 0 ? envFallbacks : defaultChain),
+  ];
+
+  // Deduplicar preservando el orden
+  const models = Array.from(new Set(rawChain));
+
+  return {
+    endpointUrl: "https://gen.pollinations.ai/v1/chat/completions",
+    apiKey,
+    models,
+  };
+}
+
+async function fetchWithTimeout(url: string, init: RequestInit, timeoutMs: number): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...init, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function callOpenAICompatibleWithFallback(
+  provider: TextProviderConfig,
+  systemMessage: string,
+  userPrompt: string
+): Promise<{ text: string; modelUsed: string }> {
+  let lastError = "No se pudo obtener respuesta de ningún modelo de IA.";
+
+  for (const model of provider.models) {
+    try {
+      const headers: Record<string, string> = {
+        "Content-Type": "application/json",
+      };
+      if (provider.apiKey) {
+        headers["Authorization"] = `Bearer ${provider.apiKey}`;
+      }
+
+      const response = await fetchWithTimeout(
+        provider.endpointUrl,
+        {
+          method: "POST",
+          headers,
+          body: JSON.stringify({
+            model,
+            messages: [
+              { role: "system", content: systemMessage },
+              { role: "user", content: userPrompt },
+            ],
+          }),
+        },
+        REQUEST_TIMEOUT_MS
+      );
+
+      if (!response.ok) {
+        const errBody = await response.text().catch(() => "");
+        lastError = `Modelo "${model}" respondió HTTP ${response.status}: ${errBody.slice(0, 200)}`;
+        console.warn(`[generate-text] ${lastError}`);
+        if (RETRYABLE_STATUSES.has(response.status)) {
+          continue;
+        }
+        throw new Error(lastError);
+      }
+
+      const data = await response.json();
+      const aiText = data?.choices?.[0]?.message?.content;
+      if (typeof aiText === "string" && aiText.trim().length > 0) {
+        return { text: aiText, modelUsed: model };
+      }
+
+      lastError = `Modelo "${model}" devolvió una respuesta vacía.`;
+      console.warn(`[generate-text] ${lastError}`);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      lastError = `Fallo con modelo "${model}": ${msg}`;
+      console.warn(`[generate-text] ${lastError}`);
+    }
+  }
+
+  throw new Error(lastError);
+}
+
+Deno.serve(async (req: Request) => {
+  if (req.method === "OPTIONS") {
+    return new Response("ok", { headers: CORS_HEADERS });
+  }
+
+  if (req.method !== "POST") {
+    return jsonResponse({ error: "Método no permitido. Usa POST." }, 405);
+  }
+
+  // 1. Validación JWT obligatoria
+  const auth = await authenticateRequest(req);
+  if (!auth.ok) return auth.response;
+
+  // 2. Parsear y validar payload
+  let payload: Record<string, unknown>;
+  try {
+    payload = await req.json();
+  } catch {
+    return jsonResponse({ error: "Cuerpo JSON inválido." }, 400);
+  }
+
+  const textContent = typeof payload.textContent === "string" ? payload.textContent.trim() : "";
+  const promptType = typeof payload.promptType === "string" ? payload.promptType.trim() : "";
+  const customPrompt = typeof payload.customPrompt === "string" ? payload.customPrompt.trim() : "";
+
+  if (textContent.length > MAX_TEXT_CONTENT_LENGTH) {
+    return jsonResponse(
+      { error: `textContent excede el límite máximo de ${MAX_TEXT_CONTENT_LENGTH} caracteres.` },
+      400
+    );
+  }
+  if (customPrompt.length > MAX_CUSTOM_PROMPT_LENGTH) {
+    return jsonResponse(
+      { error: `customPrompt excede el límite máximo de ${MAX_CUSTOM_PROMPT_LENGTH} caracteres.` },
+      400
+    );
+  }
+
+  const baseInstruction = customPrompt || "Sigue las instrucciones generales.";
+  let prompt = "";
+
+  if (promptType === "suggest_titles") {
+    if (!textContent) return jsonResponse({ error: "Se requiere 'textContent' para sugerir títulos." }, 400);
+    prompt = `Actúa como un editor experto en divulgación científica. Basado en el siguiente artículo, sugiere 5 títulos atractivos y concisos. Devuelve solo una lista numerada, sin introducciones. ${baseInstruction}. Artículo: "${textContent}"`;
+  } else if (promptType === "create_summary") {
+    if (!textContent) return jsonResponse({ error: "Se requiere 'textContent' para crear un resumen." }, 400);
+    prompt = `Actúa como un comunicador científico. Crea un resumen conciso (máximo 100 palabras) del siguiente texto. ${baseInstruction}. Texto: "${textContent}"`;
+  } else if (promptType === "generate_from_instructions") {
+    if (!customPrompt) {
+      return jsonResponse({ error: "Para 'generate_from_instructions', se requiere un 'customPrompt'." }, 400);
+    }
+    prompt = `${customPrompt}\n\nEl texto base sobre el que debes trabajar es el siguiente: "${textContent}"`;
+  } else {
+    return jsonResponse({ error: "Tipo de prompt no válido." }, 400);
+  }
+
+  // 3. Llamar a Pollinations con cadena de respaldo resiliente
+  const provider = resolveTextProviderConfig(auth.userId);
+  if (!provider.apiKey) {
+    console.error("[generate-text] POLLINATIONS_API_KEY no configurada.");
+    return jsonResponse({ error: "Servicio de IA no configurado en el servidor." }, 500);
   }
 
   try {
-    const { textContent, promptType, customPrompt } = await req.json();
-    let prompt = "";
+    const { text: aiText } = await callOpenAICompatibleWithFallback(
+      provider,
+      "Eres un asistente experto en comunicación científica.",
+      prompt
+    );
 
-    const baseInstruction = customPrompt ? customPrompt : "Sigue las instrucciones generales.";
-
-    if (promptType === 'suggest_titles') {
-      prompt = `Actúa como un editor experto en divulgación científica. Basado en el siguiente artículo, sugiere 5 títulos atractivos y concisos. Devuelve solo una lista numerada, sin introducciones. ${baseInstruction}. Artículo: "${textContent}"`;
-    } else if (promptType === 'create_summary') {
-      prompt = `Actúa como un comunicador científico. Crea un resumen conciso (máximo 100 palabras) del siguiente texto. ${baseInstruction}. Texto: "${textContent}"`;
-    } else if (promptType === 'generate_from_instructions') {
-      if (!customPrompt) throw new Error("Para 'generate_from_instructions', se requiere un 'customPrompt'.");
-      prompt = `${customPrompt}\n\nEl texto base sobre el que debes trabajar es el siguiente: "${textContent}"`;
-    } else {
-      throw new Error("Tipo de prompt no válido.");
-    }
-    
-    console.log("Enviando prompt a Pollinations (Modelo: Mistral)...");
-    
-    // NUEVA URL OFICIAL Y AUTENTICACIÓN BEARER
-    const response = await fetch("https://gen.pollinations.ai/v1/chat/completions", {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-            "Authorization": `Bearer ${POLLINATIONS_API_KEY}` // <-- Autenticación requerida
-        },
-        body: JSON.stringify({
-            model: "mistral", // Usamos Mistral según la documentación oficial
-            messages: [
-                { role: "system", content: "Eres un asistente experto en comunicación científica." },
-                { role: "user", content: prompt }
-            ]
-        })
-    });
-
-    if (!response.ok) {
-        throw new Error(`Error en el servidor de IA: ${await response.text()}`);
-    }
-
-    const data = await response.json();
-    const aiText = data.choices[0].message.content;
-
-    return new Response(JSON.stringify({ result: aiText }), {
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      status: 200,
-    });
-
+    return jsonResponse({ result: aiText }, 200);
   } catch (error) {
-    console.error('Error final en la Edge Function:', error);
-    return new Response(JSON.stringify({ error: error.message }), {
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      status: 400,
-    });
+    const message = error instanceof Error ? error.message : "Error desconocido en proveedor de IA.";
+    console.error("[generate-text] Todos los modelos fallaron:", message);
+    return jsonResponse({ error: "El servicio de IA no respondió a tiempo. Intenta nuevamente." }, 502);
   }
-})
+});

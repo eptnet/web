@@ -53,7 +53,7 @@ const App = {
             .eq('user_id', this.userId);
             
         this.hasProjects = count > 0;
-        this.isAdmin = this.userProfile.role === 'admin';
+        this.isAdmin = this.userProfile.role === 'admin' || this.userProfile.is_admin === true;
         // -------------------------------------
 
         // --- NUEVO: OCULTAR BOTONES DE ADMINISTRADOR ---
@@ -168,8 +168,6 @@ const BlueskyIntegration = {
                     <p class="status-msg">Tus publicaciones serán realizadas por 🤖EPT Bot</p>
                     <button class="btn-secondary btn-sm" id="open-bsky-modal" style="margin-top:10px;">Conectar mi Bluesky</button>
                 `;
-                // Re-vinculamos el evento al nuevo botón
-                document.getElementById('open-bsky-modal')?.addEventListener('click', () => this.openConnectModal());
             }
         } catch (error) {
             console.error("Error al verificar Bluesky:", error);
@@ -180,7 +178,6 @@ const BlueskyIntegration = {
                 </div>
                 <button class="btn-secondary btn-sm" id="open-bsky-modal" style="margin-top:10px;">Reintentar Conexión</button>
             `;
-            document.getElementById('open-bsky-modal')?.addEventListener('click', () => this.openConnectModal());
         }
     },
 
@@ -219,18 +216,12 @@ const BlueskyIntegration = {
         modalContainer.querySelector('.modal-overlay').addEventListener('click', (e) => {
             if (e.target.classList.contains('modal-overlay')) closeModal();
         });
-
-        // 5. Conectar el botón Azul de OAuth
-        const oauthBtn = modalContainer.querySelector('#bsky-oauth-start-btn');
-        if (oauthBtn) {
-            // Pasamos el evento (e) para que handleConnectSubmit lo procese
-            oauthBtn.addEventListener('click', (e) => this.handleConnectSubmit(e));
-        }
     },
 
     async handleConnectSubmit(e) {
         e.preventDefault();
-        const btn = e.currentTarget;
+        const btn = e.target?.closest?.('#bsky-oauth-start-btn') || document.getElementById('bsky-oauth-start-btn');
+        if (!btn || btn.disabled) return;
         btn.disabled = true;
         btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Redirigiendo...';
 

@@ -1,6 +1,11 @@
 export const ContentManager = {
+    listenersAttached: false,
+
     init() {
-        this.addEventListeners();
+        if (!this.listenersAttached) {
+            this.addEventListeners();
+            this.listenersAttached = true;
+        }
         this.fetchOnDemandVideos();
         this.fetchShorts();
     },

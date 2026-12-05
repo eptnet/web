@@ -121,6 +121,7 @@ const ComunidadApp = {
         
         iframeContainer.innerHTML = `
             <iframe 
+                credentialless="true"
                 src="https://vdo.ninja/?push=${this.currentRoomName}&autostart&webcam&record&whepshare=${meshcastUrl}" 
                 allow="camera; microphone; display-capture; autoplay; fullscreen" 
                 style="width: 100%; height: 100%; border: none;">
@@ -2549,7 +2550,7 @@ const ComunidadApp = {
                 <button class="modal-close-btn" id="close-viewer-btn" style="position: absolute; right: 15px; top: 15px; color: white; background: rgba(0,0,0,0.5); border: none; font-size: 1.5rem; width: 40px; height: 40px; border-radius: 50%; z-index: 20; cursor: pointer;">&times;</button>
                 
                 <div class="video-background-layer">
-                    <iframe src="${embedUrl}" allow="autoplay; fullscreen" style="width: 100%; height: 100%; border: none;"></iframe>
+                    <iframe src="${embedUrl}" credentialless="true" allow="autoplay; fullscreen" style="width: 100%; height: 100%; border: none;"></iframe>
                     <div class="video-overlay-info">
                         <span class="badge-live"><span class="dot"></span> EN VIVO</span>
                         <span style="background: rgba(0,0,0,0.6); color: white; padding: 4px 8px; border-radius: 6px; font-weight: bold; font-size: 0.8rem; margin-left: 8px; backdrop-filter: blur(4px);">

@@ -81,7 +81,7 @@ const LiveBarManager = {
         }
 
         if (embedUrl) {
-            this.playerEl.innerHTML = `<iframe src="${embedUrl}" allow="autoplay"></iframe>`;
+            this.playerEl.innerHTML = `<iframe src="${embedUrl}" credentialless="true" allow="autoplay"></iframe>`;
         }
 
         this.bar.classList.remove('hidden');

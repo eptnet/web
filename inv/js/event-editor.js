@@ -10,7 +10,7 @@ export const EventEditorApp = {
     async init() {
         const SUPABASE_URL = 'https://seyknzlheaxmwztkfxmk.supabase.co';
         const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNleWtuemxoZWF4bXd6dGtmeG1rIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDkyNjc5MTQsImV4cCI6MjA2NDg0MzkxNH0.waUUTIWH_p6wqlYVmh40s4ztG84KBPM_Ut4OFF6WC4E';
-        this.supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        this.supabase = window.supabaseClient || window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
         
         const { data: { session } } = await this.supabase.auth.getSession();
         if (!session) { window.location.href = '/'; return; }
@@ -154,15 +154,15 @@ export const EventEditorApp = {
         });
 
         // Eventos de IA
-        document.querySelectorAll('.ai-button, .ai-button-text').forEach(btn => {
+        document.querySelectorAll('.ai-button, .btn-ai-text, .ai-button-text').forEach(btn => {
             btn.addEventListener('click', (e) => this.handleAIClick(e.currentTarget));
         });
     },
 
     async handleAIClick(btn) {
         const targetId = btn.dataset.target;
-        const isRichText = btn.classList.contains('ai-button-text');
-        const currentContent = isRichText ? (this.editors[targetId]?.getText() || '') : document.getElementById(targetId).value;
+        const isRichText = btn.classList.contains('btn-ai-text') || btn.classList.contains('ai-button-text') || Boolean(this.editors[targetId]);
+        const currentContent = isRichText ? (this.editors[targetId]?.getText() || '') : (document.getElementById(targetId)?.value || '');
         const projectContext = document.getElementById('event-title').value;
 
         if (!projectContext) return alert('Escribe primero el Título del Evento para darle contexto a la IA.');
@@ -173,16 +173,20 @@ export const EventEditorApp = {
 
         let systemInstruction = "Eres un asistente experto en divulgación científica y organización de eventos.";
         if (targetId === 'event-title') systemInstruction += " Mejora este título de evento para que sea muy atractivo e impactante. Devuelve SOLO EL TÍTULO SIN COMILLAS, máximo 8 palabras.";
-        else if (targetId === 'event-about') systemInstruction += " Redacta un texto persuasivo en HTML (usando <p>, <strong>) sobre este evento. Hazlo empático e invita a participar. Máximo 2 párrafos cortos.";
-        else if (targetId === 'event-call-for-papers') systemInstruction += " Redacta un llamado a ponencias (Call for Papers) en HTML para este evento. Sé claro, profesional y motivador. Usa viñetas <ul> si es necesario.";
+        else if (targetId === 'event-about') systemInstruction += " Redacta un texto persuasivo en HTML limpio (usando <p>, <strong>) sobre este evento. Hazlo empático e invita a participar. Máximo 2 párrafos cortos. Devuelve SOLO el HTML sin bloques markdown.";
+        else if (targetId === 'event-call-for-papers') systemInstruction += " Redacta un llamado a ponencias (Call for Papers) en HTML limpio para este evento. Sé claro, profesional y motivador. Usa viñetas <ul> si es necesario. Devuelve SOLO el HTML sin bloques markdown.";
 
         try {
             const { data, error } = await this.supabase.functions.invoke('generate-text', {
                 body: { textContent: `Evento: ${projectContext}. Texto actual: ${currentContent || 'Ninguno'}`, promptType: 'generate_from_instructions', customPrompt: systemInstruction }
             });
             if (error) throw error;
-            
-            let result = data.result.replace(/^["']|["']$/g, '').trim();
+            if (data?.error) throw new Error(data.error);
+
+            const rawResult = (data?.result || '').trim();
+            if (!rawResult) throw new Error('La IA devolvió una respuesta vacía.');
+
+            let result = rawResult.replace(/^```html\s*/i, '').replace(/```$/i, '').replace(/^["']|["']$/g, '').trim();
             if (isRichText) this.editors[targetId]?.setHTML(result);
             else document.getElementById(targetId).value = result;
         } catch (error) {

@@ -123,7 +123,8 @@ export const Projects = {
                 
                 // Limpiamos la selección actual al filtrar para obligar a seleccionar uno de los nuevos
                 sessionStorage.removeItem('activeProject');
-                document.querySelectorAll('.creation-card').forEach(card => card.classList.add('disabled'));
+                document.querySelectorAll('.creation-card:not([data-studio-action="view-live"]):not([data-studio-action="courses"]):not([data-studio-action="podcast"]):not([data-studio-action="image"])')
+                    .forEach(card => card.classList.add('disabled'));
                 
                 this.renderProjects(filtered);
             });

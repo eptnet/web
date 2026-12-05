@@ -4,7 +4,7 @@ export const CommunityManager = {
 
     async init(supabaseClient, userProfile) {
         this.supabase = supabaseClient;
-        if (userProfile && userProfile.is_admin === true) {
+        if (userProfile && (userProfile.is_admin === true || userProfile.role === 'admin')) {
             this.showAdminMenu();
             if (!this.listenersAttached) {
                 this.initListeners();

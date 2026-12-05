@@ -60,7 +60,7 @@ const StudioApp = {
 
         const SUPABASE_URL = 'https://seyknzlheaxmwztkfxmk.supabase.co';
         const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNleWtuemxoZWF4bXd6dGtmeG1rIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDkyNjc5MTQsImV4cCI6MjA2NDg0MzkxNH0.waUUTIWH_p6wqlYVmh40s4ztG84KBPM_Ut4OFF6WC4E';
-        this.supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        this.supabase = window.supabaseClient || window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
         const { data: { session } } = await this.supabase.auth.getSession();
         if (!session) { window.location.href = '/'; return; }
@@ -197,6 +197,11 @@ const StudioApp = {
             themeBtn.innerHTML = isDark ? '<i class="fa-solid fa-sun"></i>' : '<i class="fa-solid fa-moon"></i>';
         });
 
+        document.getElementById('logout-btn')?.addEventListener('click', async () => {
+            await this.supabase.auth.signOut();
+            window.location.href = '/';
+        });
+
         const titleInput = document.getElementById('post-title');
         titleInput?.addEventListener('input', () => this.triggerAutoSave());
         
@@ -315,7 +320,7 @@ const StudioApp = {
         });
     },
 
-    async setProjectFocus(projectId) {
+    async setProjectFocus(projectId, { insertContext = true } = {}) {
         this.currentPost.projectId = projectId;
         const select = document.getElementById('active-project-select');
         select.value = projectId;
@@ -334,14 +339,22 @@ const StudioApp = {
         const linkInput = document.getElementById('social-post-link');
         if (linkInput) linkInput.value = projectDoi ? `https://doi.org/${projectDoi}` : `https://epistecnologia.com/@${this.currentUserProfile?.username || ''}`;
 
+        if (!insertContext) return;
+
         const { data } = await this.supabase.from('projects').select('description').eq('id', projectId).single();
         if(data && data.description) {
             await this.editorInstance.isReady;
-            this.isProgrammaticChange = true;
-            this.editorInstance.blocks.insert('paragraph', { 
-                text: `<b>Contexto del Proyecto:</b> ${data.description}` 
-            });
-            setTimeout(() => { this.isProgrammaticChange = false; }, 500);
+            const currentData = await this.editorInstance.save();
+            const alreadyHasContext = (currentData?.blocks || []).some(
+                (b) => typeof b?.data?.text === 'string' && b.data.text.includes('Contexto del Proyecto:')
+            );
+            if (!alreadyHasContext) {
+                this.isProgrammaticChange = true;
+                this.editorInstance.blocks.insert('paragraph', { 
+                    text: `<b>Contexto del Proyecto:</b> ${data.description}` 
+                });
+                setTimeout(() => { this.isProgrammaticChange = false; }, 500);
+            }
         }
     },
 
@@ -407,7 +420,7 @@ const StudioApp = {
             this.editorInstance.render({ blocks: [] });
         }
         
-        if (this.currentPost.projectId) this.setProjectFocus(this.currentPost.projectId);
+        if (this.currentPost.projectId) this.setProjectFocus(this.currentPost.projectId, { insertContext: false });
     },
 
     triggerAutoSave() {
@@ -579,6 +592,7 @@ const StudioApp = {
                 body: { prompt: promptInput, style: style, ratio: ratio, engine: engine } 
             });
             if (error) throw error;
+            if (data?.error || !data?.image) throw new Error(data?.error || 'No se recibió imagen del servidor.');
             
             const watermarkedBase64 = await new Promise((resolve, reject) => {
                 const img = new Image();

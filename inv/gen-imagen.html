@@ -75,7 +75,7 @@
 
     <div id="photopea-container">
         <button id="btn-close-photopea" onclick="ImageStudio.closePhotopea()"><i class="fa-solid fa-xmark"></i> Cerrar Editor Avanzado</button>
-        <iframe id="photopea-iframe" style="width: 100%; height: 100%; border: none;"></iframe>
+        <iframe id="photopea-iframe" credentialless="true" style="width: 100%; height: 100%; border: none;"></iframe>
     </div>
 
     <header class="studio-header">
@@ -171,10 +171,17 @@
             canvas: null,
             ctx: null,
 
-            init() {
+            async init() {
                 const SUPABASE_URL = 'https://seyknzlheaxmwztkfxmk.supabase.co';
                 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNleWtuemxoZWF4bXd6dGtmeG1rIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDkyNjc5MTQsImV4cCI6MjA2NDg0MzkxNH0.waUUTIWH_p6wqlYVmh40s4ztG84KBPM_Ut4OFF6WC4E';
-                this.supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+                this.supabase = window.supabaseClient || window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+                const { data: { session } } = await this.supabase.auth.getSession();
+                if (!session) {
+                    alert('Debes iniciar sesión para usar el Estudio Visual.');
+                    window.location.href = '/';
+                    return;
+                }
 
                 this.canvas = document.getElementById('preview-canvas');
                 this.ctx = this.canvas.getContext('2d');
@@ -207,8 +214,10 @@
                     });
                     
                     if (error) throw error;
+                    if (data?.error) throw new Error(data.error);
 
-                    let imageSrc = data.image || data.result || data.url;
+                    let imageSrc = data?.image || data?.result || data?.url;
+                    if (!imageSrc) throw new Error('No se recibió imagen del servidor.');
                     if (!imageSrc.startsWith('http') && !imageSrc.startsWith('data:')) {
                         imageSrc = 'data:image/jpeg;base64,' + imageSrc;
                     }

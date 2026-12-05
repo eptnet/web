@@ -14,7 +14,7 @@ const SessionConfigApp = {
     async init() {
         const SUPABASE_URL = 'https://seyknzlheaxmwztkfxmk.supabase.co';
         const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNleWtuemxoZWF4bXd6dGtmeG1rIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDkyNjc5MTQsImV4cCI6MjA2NDg0MzkxNH0.waUUTIWH_p6wqlYVmh40s4ztG84KBPM_Ut4OFF6WC4E';
-        this.supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        this.supabase = window.supabaseClient || window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
         const { data: { session } } = await this.supabase.auth.getSession();
         if (!session) { window.location.href='/'; return; }
@@ -341,7 +341,7 @@ const SessionConfigApp = {
             let cleanPrompt = `${title}. ${promptInput}. No text, no watermarks`;
             
             // Si elige cómic, lo adaptamos al idioma que entiende tu Edge Function
-            if (style === 'Cartoon & Comic Classic') {
+            if (style === 'comic' || style === 'Cartoon & Comic Classic') {
                 cleanPrompt += ", detailed comic book style, 2d illustration. No text, no watermarks";
                 finalStyle = 'vector'; 
             }
@@ -350,6 +350,7 @@ const SessionConfigApp = {
                 body: { prompt: cleanPrompt, style: finalStyle, ratio: '16:9', engine: engine } 
             });
             if (imgError) throw imgError;
+            if (imgData?.error || !imgData?.image) throw new Error(imgData?.error || 'No se recibió imagen del servidor.');
 
             const finalBase64 = await new Promise((resolve, reject) => {
                 const img = new Image();

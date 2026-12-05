@@ -69,7 +69,7 @@ export const Navigation = {
             const { CoursesManager } = await import('./manager-cursos.js');
             CoursesManager.init();
         } else if (sectionId === 'content-section') {
-            if (window.App.userProfile.role === 'admin') {
+            if (window.App.isAdmin || window.App.userProfile.role === 'admin' || window.App.userProfile.is_admin === true) {
                 const { ContentManager } = await import('./manager-contenido.js');
                 ContentManager.init();
             } else {
@@ -77,7 +77,7 @@ export const Navigation = {
             }
         // --- AÑADE ESTO PARA LA COMUNIDAD ---
         } else if (sectionId === 'community-section') {
-            if (window.App.userProfile.role === 'admin') {
+            if (window.App.isAdmin || window.App.userProfile.role === 'admin' || window.App.userProfile.is_admin === true) {
                 const { CommunityManager } = await import('./manager-comunidad.js');
                 CommunityManager.init(window.App.supabase, window.App.userProfile);
                 CommunityManager.loadUsers(); // Cargamos la tabla al entrar

@@ -272,6 +272,7 @@ const NoocRoom = {
                 
                 <div class="bento-card glow-hover" style="padding: 0; overflow: hidden; height: 65vh; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1);">
                     <iframe 
+                        credentialless="true"
                         allow="camera; microphone; fullscreen; display-capture; autoplay" 
                         src="https://vdo.ninja/?room=${roomName}&meshcast&chat&autostart&webcam&screensharebutton&sl&l&avatar" 
                         style="width: 100%; height: 100%; border: 0;">
@@ -416,9 +417,10 @@ const NoocRoom = {
         if (lesson.content_type === 'video') {
             let videoUrl = lesson.content_payload;
             if(videoUrl && videoUrl.includes('watch?v=')) videoUrl = videoUrl.replace('watch?v=', 'embed/');
-            mediaHtml = `<div class="modal-media-wrapper"><iframe src="${videoUrl}" frameborder="0" allowfullscreen></iframe></div>`;
+            mediaHtml = `<div class="modal-media-wrapper"><iframe src="${videoUrl}" credentialless="true" frameborder="0" allowfullscreen></iframe></div>`;
         } else if (lesson.content_type === 'iframe') {
-            mediaHtml = `<div class="modal-media-wrapper">${lesson.content_payload}</div>`;
+            const safeIframeHtml = String(lesson.content_payload || '').replace(/<iframe\b([^>]*)>/gi, (m, attrs) => /credentialless/i.test(attrs) ? m : `<iframe credentialless="true"${attrs}>`);
+            mediaHtml = `<div class="modal-media-wrapper">${safeIframeHtml}</div>`;
         } 
         // --- NUEVO: PASE DE ABORDAJE MASTERCLASS ---
         else if (lesson.content_type === 'masterclass') {
