@@ -5,43 +5,122 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard - Epistecnología</title>
     <link rel="icon" type="image/png" href="https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
-    
+
     <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/inv/css/ept-workspace-tokens.css">
     <link rel="stylesheet" href="/inv/css/dashboard.css">
 </head>
 <body class="dashboard-body">
-    
+
     <div id="global-toast" class="toast-hidden"></div>
+    <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
 
     <div class="dashboard-container">
-        
-        <aside class="sidebar">
+
+        <aside class="sidebar" id="dashboard-sidebar" aria-label="Menú del espacio de trabajo">
             <div class="sidebar-header">
-                <a href="/#inicio" class="logo-link"><img src="https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png" alt="Logo" class="logo"></a>
-                <h2 class="link-text">Dashboard</h2>
+                <a href="/#inicio" class="logo-link">
+                    <img src="https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png" alt="Epistecnología" class="logo">
+                    <div class="sidebar-brand-copy">
+                        <span class="sidebar-brand-name">Epistecnología</span>
+                        <span class="sidebar-brand-sub">Workspace</span>
+                    </div>
+                </a>
+                <button type="button" id="mobile-sidebar-close" class="sidebar-close-btn" aria-label="Cerrar menú lateral">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
             </div>
-            
+
             <nav class="sidebar-nav">
-                <a href="#" class="nav-link active" data-section="home-section" title="Inicio"><i class="fa-solid fa-table-columns"></i><span class="link-text">Dashboard</span></a>                
-                <a href="#" class="nav-link" data-section="studio-section" title="Sesiones de divulgación"><i class="fa-solid fa-podcast"></i><span class="link-text">Estudio</span></a>
-                <a href="#" class="nav-link" data-section="events-section" title="Eventos en Vivo"><i class="fa-solid fa-calendar-day"></i><span class="link-text">Eventos</span></a>
-                <a href="#" class="nav-link" data-section="courses-section" title="Gestión de Cursos"><i class="fa-solid fa-graduation-cap"></i><span class="link-text">Cursos</span></a>
-                <a href="#" class="nav-link" data-section="community-section" title="Comunidad"><i class="fa-solid fa-users"></i><span class="link-text">Comunidad</span></a>
-                <a href="#" class="nav-link" data-section="content-section" title="Contenido"><i class="fa-solid fa-file-alt"></i><span class="link-text">Contenido</span></a>
-                
-                <hr class="sidebar-divider" style="border: none; border-top: 1px solid var(--color-border); margin: 15px 0; opacity: 0.5;">
-                
-                <a href="/inv/profile.html" class="nav-link external-link" title="Mi Perfil"><i class="fa-solid fa-user-pen" style="color: var(--color-accent);"></i><span class="link-text">Volver a Mi Perfil</span></a>
-                <a href="/app.html" class="nav-link external-link" title="App Hub"><i class="fa-solid fa-layer-group" style="color: var(--color-accent);"></i><span class="link-text">Volver a la App</span></a>
+                <div class="sidebar-group">
+                    <span class="sidebar-group-label">Mi Espacio</span>
+                    <a href="#" class="nav-link active" data-section="home-section" title="Dashboard">
+                        <i class="fa-solid fa-table-columns"></i><span class="link-text">Dashboard</span>
+                    </a>
+                    <a href="#" class="nav-link" data-section="studio-section" title="Sesiones de divulgación">
+                        <i class="fa-solid fa-podcast"></i><span class="link-text">Sesiones Live</span>
+                    </a>
+                    <a href="#" class="nav-link" data-section="events-section" title="Eventos">
+                        <i class="fa-solid fa-calendar-day"></i><span class="link-text">Eventos</span>
+                    </a>
+                    <a href="#" class="nav-link" data-section="courses-section" title="Cursos NOOC">
+                        <i class="fa-solid fa-graduation-cap"></i><span class="link-text">Cursos NOOC</span>
+                    </a>
+                    <a href="/inv/editor.html" class="nav-link external-link" title="Estudio de Creación">
+                        <i class="fa-solid fa-pen-nib"></i><span class="link-text">Estudio de Creación</span>
+                    </a>
+                </div>
+
+                <div class="sidebar-group">
+                    <span class="sidebar-group-label">Herramientas</span>
+                    <a href="/inv/gen-imagen.html" class="nav-link external-link" title="Estudio Visual IA">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i><span class="link-text">Estudio Visual IA</span>
+                    </a>
+                    <a href="/inv/podcast-studio.html" class="nav-link external-link" title="Estudio de Podcast">
+                        <i class="fa-solid fa-microphone-lines"></i><span class="link-text">Estudio de Podcast</span>
+                    </a>
+                </div>
+
+                <div class="sidebar-group">
+                    <span class="sidebar-group-label">Ecosistema</span>
+                    <a href="/inv/profile.html" class="nav-link external-link" title="Mi Perfil">
+                        <i class="fa-solid fa-id-card"></i><span class="link-text">Mi Perfil</span>
+                    </a>
+                    <a href="/comunidad.html" class="nav-link external-link" title="Comunidad">
+                        <i class="fa-solid fa-users"></i><span class="link-text">Comunidad</span>
+                    </a>
+                    <a href="/edu/index.html" class="nav-link external-link" title="Campus EDU">
+                        <i class="fa-solid fa-book-open-reader"></i><span class="link-text">Campus EDU</span>
+                    </a>
+                    <a href="/" id="sidebar-public-profile-link" target="_blank" rel="noopener noreferrer" class="nav-link external-link" title="Ver sitio público">
+                        <i class="fa-solid fa-arrow-up-right-from-square"></i><span class="link-text">Ver sitio público</span>
+                    </a>
+                </div>
+
+                <div class="sidebar-group" id="sidebar-admin-group">
+                    <span class="sidebar-group-label">Administración</span>
+                    <a href="#" class="nav-link admin-only" data-section="community-section" title="Gestión de Comunidad">
+                        <i class="fa-solid fa-users-gear"></i><span class="link-text">Comunidad Admin</span>
+                    </a>
+                    <a href="#" class="nav-link admin-only" data-section="content-section" title="Gestión de Contenido">
+                        <i class="fa-solid fa-photo-film"></i><span class="link-text">Contenido Admin</span>
+                    </a>
+                </div>
             </nav>
+
+            <div class="sidebar-footer">
+                <a href="/inv/profile.html" class="sidebar-user-card" title="Ir a Mi Perfil">
+                    <img id="sidebar-user-avatar" src="https://api.dicebear.com/9.x/shapes/svg?seed=ept" alt="Avatar">
+                    <div class="sidebar-user-meta">
+                        <strong id="sidebar-user-name">Investigador</strong>
+                        <span id="sidebar-user-handle">Ver mi perfil</span>
+                    </div>
+                </a>
+                <a href="#" id="logout-btn" class="nav-link nav-link--danger" title="Cerrar sesión">
+                    <i class="fa-solid fa-right-from-bracket"></i><span class="link-text">Cerrar sesión</span>
+                </a>
+            </div>
         </aside>
 
         <main class="main-content">
             <header class="top-header">
-                <h1 id="user-name-header">Cargando Dashboard...</h1>
+                <div class="top-header-left">
+                    <button type="button" id="mobile-sidebar-toggle" class="icon-btn mobile-drawer-btn" aria-label="Abrir navegación">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                    <h1 id="user-name-header">Cargando Dashboard...</h1>
+                </div>
                 <div class="header-actions">
-                    <button class="icon-btn" id="theme-switcher-dashboard"><i class="fa-solid fa-moon"></i></button>
+                    <a href="/inv/profile.html" class="header-pill-btn" title="Mi Perfil">
+                        <i class="fa-solid fa-user-pen"></i><span>Mi Perfil</span>
+                    </a>
+                    <button type="button" class="icon-btn" id="theme-switcher-dashboard" title="Cambiar tema claro / oscuro">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
                 </div>
             </header>
 
@@ -57,79 +136,172 @@
     </div>
 
     <template id="template-home-section">
-        <div id="bsky-status-container" class="bsky-status-card">
-            <div style="text-align: center; color: var(--color-text-secondary); padding: 1rem;">
-                <i class="fa-solid fa-spinner fa-spin"></i> Verificando conexión con Bluesky...
+        <!-- Bento Summary Header -->
+        <section class="dashboard-bento-hero" aria-label="Resumen de tu espacio">
+            <div class="bento-summary-card ept-bento-card">
+                <div class="bento-summary-top">
+                    <span class="ept-badge ept-badge--accent"><i class="fa-solid fa-sparkles"></i> Espacio de Divulgación</span>
+                    <a href="/inv/profile.html?tab=tab-proyectos" class="bento-inline-link">Gestionar proyectos <i class="fa-solid fa-arrow-right"></i></a>
+                </div>
+                <h2 class="bento-summary-title" id="dashboard-welcome-title">Centro de Producción Científica</h2>
+                <p class="bento-summary-sub" id="dashboard-welcome-sub">Selecciona uno de tus proyectos para redactar artículos, programar transmisiones o publicar microsites.</p>
+                <div class="bento-status-pills">
+                    <span id="dashboard-orcid-pill" class="ept-badge ept-badge--neutral">
+                        <i class="fa-brands fa-orcid"></i> Verificando ORCID...
+                    </span>
+                    <span id="dashboard-projects-pill" class="ept-badge ept-badge--neutral">
+                        <i class="fa-solid fa-folder-open"></i> <strong id="dashboard-projects-count">0</strong> proyectos
+                    </span>
+                    <a id="dashboard-public-pill" href="/" target="_blank" rel="noopener noreferrer" class="ept-badge ept-badge--neutral bento-pill-link">
+                        <i class="fa-solid fa-globe"></i> Sitio público
+                    </a>
+                </div>
             </div>
+
+            <div class="bento-bsky-card ept-bento-card">
+                <div class="bento-bsky-header">
+                    <span><i class="fa-brands fa-bluesky"></i> Conexión Bluesky</span>
+                </div>
+                <div id="bsky-status-container" class="bsky-status-card">
+                    <div class="bsky-loading-inline">
+                        <i class="fa-solid fa-spinner fa-spin"></i> Verificando conexión con Bluesky...
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Accesos Rápidos -->
+        <section class="quick-actions-strip" aria-label="Accesos rápidos">
+            <a href="/inv/editor.html" class="quick-action-tile">
+                <span class="quick-action-icon quick-action-icon--red"><i class="fa-solid fa-pen-nib"></i></span>
+                <div class="quick-action-copy">
+                    <strong>Nuevo Artículo / Hilo</strong>
+                    <span>Abrir Estudio Omnicanal</span>
+                </div>
+                <i class="fa-solid fa-chevron-right quick-action-arrow"></i>
+            </a>
+            <button type="button" class="quick-action-tile" data-quick-section="events-section">
+                <span class="quick-action-icon quick-action-icon--blue"><i class="fa-solid fa-calendar-plus"></i></span>
+                <div class="quick-action-copy">
+                    <strong>Eventos y Congresos</strong>
+                    <span>Crear o editar landing</span>
+                </div>
+                <i class="fa-solid fa-chevron-right quick-action-arrow"></i>
+            </button>
+            <button type="button" class="quick-action-tile" data-quick-section="courses-section">
+                <span class="quick-action-icon quick-action-icon--emerald"><i class="fa-solid fa-graduation-cap"></i></span>
+                <div class="quick-action-copy">
+                    <strong>Cursos (NOOCs)</strong>
+                    <span>Diseñar nano-cursos</span>
+                </div>
+                <i class="fa-solid fa-chevron-right quick-action-arrow"></i>
+            </button>
+            <a href="/inv/gen-imagen.html" class="quick-action-tile">
+                <span class="quick-action-icon quick-action-icon--amber"><i class="fa-solid fa-wand-magic-sparkles"></i></span>
+                <div class="quick-action-copy">
+                    <strong>Estudio Visual IA</strong>
+                    <span>Generar portadas y arte</span>
+                </div>
+                <i class="fa-solid fa-chevron-right quick-action-arrow"></i>
+            </a>
+        </section>
+
+        <div class="workflow-step">
+            <div class="workflow-step-header">
+                <h2><span class="step-number">1</span> Selecciona tu Proyecto</h2>
+                <p>Elige un proyecto registrado (DOI) para vincularlo a tus publicaciones, microsites o transmisiones.</p>
+            </div>
+            <div id="projects-list-container"></div>
         </div>
 
         <div class="workflow-step">
-            <h2><span class="step-number">1</span> Selecciona tu Proyecto</h2>
-            <p>Elige un proyecto para asociarlo a tu próxima creación de contenido.</p>
-            <div id="projects-list-container"></div>
-        </div>
-        
-        <div class="workflow-step">
-            <h2><span class="step-number">2</span> ¿Cómo quieres divulgar hoy?</h2>
-            <p>Elige una herramienta para empezar (necesitas seleccionar un proyecto primero).</p>
-            
+            <div class="workflow-step-header">
+                <h2><span class="step-number">2</span> ¿Cómo quieres divulgar hoy?</h2>
+                <p>Las herramientas marcadas con candado se activan al seleccionar un proyecto en el Paso 1.</p>
+            </div>
+
             <div class="creation-grid">
                 <div class="creation-card disabled" data-studio-action="create-live">
-                    <i class="fa-solid fa-tower-broadcast icon"></i>
+                    <div class="creation-card-top">
+                        <span class="creation-icon-wrap"><i class="fa-solid fa-tower-broadcast icon"></i></span>
+                        <span class="creation-lock-pill"><i class="fa-solid fa-lock"></i> Requiere proyecto</span>
+                    </div>
                     <h3>Crear Transmisión</h3>
                     <p>Configura una nueva sala en vivo o evento para tu proyecto.</p>
                 </div>
 
                 <div class="creation-card disabled" data-studio-action="text">
-                    <i class="fa-solid fa-file-lines icon"></i>
+                    <div class="creation-card-top">
+                        <span class="creation-icon-wrap"><i class="fa-solid fa-file-lines icon"></i></span>
+                        <span class="creation-lock-pill"><i class="fa-solid fa-lock"></i> Requiere proyecto</span>
+                    </div>
                     <h3>Redactor Multi-formato</h3>
                     <p>Escribe artículos, hilos para redes o guiones de video.</p>
                 </div>
 
                 <div class="creation-card" data-studio-action="view-live">
-                    <i class="fa-solid fa-video icon"></i>
+                    <div class="creation-card-top">
+                        <span class="creation-icon-wrap"><i class="fa-solid fa-video icon"></i></span>
+                        <span class="creation-ready-pill">Disponible</span>
+                    </div>
                     <h3>Mis Sesiones</h3>
                     <p>Entra a la sala de control de los eventos que ya programaste.</p>
                 </div>
 
                 <div class="creation-card" data-studio-action="image">
-                    <i class="fa-solid fa-image icon"></i>
+                    <div class="creation-card-top">
+                        <span class="creation-icon-wrap"><i class="fa-solid fa-image icon"></i></span>
+                        <span class="creation-ready-pill">Disponible</span>
+                    </div>
                     <h3>Generar Imagen</h3>
                     <p>Crea arte y diagramas únicos para tus publicaciones.</p>
                 </div>
 
                 <div class="creation-card" data-studio-action="podcast">
-                    <i class="fa-solid fa-microphone-lines icon"></i>
+                    <div class="creation-card-top">
+                        <span class="creation-icon-wrap"><i class="fa-solid fa-microphone-lines icon"></i></span>
+                        <span class="creation-ready-pill">Disponible</span>
+                    </div>
                     <h3>Estudio de Podcast</h3>
-                    <p>Graba el audio/video tuyo y tus colegas en alta calidad directamente desde tu navegador.</p>
+                    <p>Graba audio y video con tus colegas en alta calidad desde el navegador.</p>
                 </div>
             </div>
         </div>
 
         <div class="workflow-step">
-            <h2><span class="step-number">3</span> Expande tu Alcance</h2>
-            <p>Genera una página pública profesional para tu proyecto con un solo clic.</p>
-            
+            <div class="workflow-step-header">
+                <h2><span class="step-number">3</span> Expande tu Alcance</h2>
+                <p>Publica páginas dedicadas y experiencias formativas interactivas para tu comunidad.</p>
+            </div>
+
             <div class="creation-grid">
                 <div class="creation-card disabled" data-studio-action="microsite">
-                    <i class="fa-solid fa-satellite-dish icon"></i>
+                    <div class="creation-card-top">
+                        <span class="creation-icon-wrap"><i class="fa-solid fa-satellite-dish icon"></i></span>
+                        <span class="creation-lock-pill"><i class="fa-solid fa-lock"></i> Requiere proyecto</span>
+                    </div>
                     <h3>Microsite del Proyecto</h3>
-                    <p>Crea una landing page para centralizar y compartir tu investigación.</p>
+                    <p>Crea una landing page profesional para centralizar y compartir tu investigación.</p>
                 </div>
 
                 <div class="creation-card" data-studio-action="courses">
-                    <i class="fa-solid fa-graduation-cap icon"></i>
+                    <div class="creation-card-top">
+                        <span class="creation-icon-wrap"><i class="fa-solid fa-graduation-cap icon"></i></span>
+                        <span class="creation-ready-pill">Disponible</span>
+                    </div>
                     <h3>Cursos (NOOCs)</h3>
                     <p>Crea, gestiona y monitorea nano-cursos interactivos para tu comunidad.</p>
                 </div>
             </div>
         </div>
     </template>
-    
+
     <template id="template-studio-section">
-        <div class="page-header">
-            <h2><i class="fas fa-podcast"></i> Sesiones de divulgación</h2>
-            <p>Gestiona tus sesiones agendadas y revisa la programación de la plataforma.</p>
+        <div class="page-header-row">
+            <div class="page-header">
+                <h2><i class="fas fa-podcast"></i> Sesiones de divulgación</h2>
+                <p>Gestiona tus sesiones agendadas y revisa la programación de la plataforma.</p>
+            </div>
         </div>
         <div class="studio-tabs">
             <button class="studio-tab-link active" data-tab="my-sessions-tab">Mis Sesiones</button>
@@ -146,12 +318,14 @@
     </template>
 
     <template id="template-content-section">
-        <div class="page-header">
-            <h2><i class="fas fa-photo-film"></i> Gestión de Contenido</h2>
-            <p>Añade o elimina los videos On-Demand y Shorts que se muestran en la página pública.</p>
+        <div class="page-header-row">
+            <div class="page-header">
+                <h2><i class="fas fa-photo-film"></i> Gestión de Contenido</h2>
+                <p>Añade o elimina los videos On-Demand y Shorts que se muestran en la página pública.</p>
+            </div>
         </div>
         <div class="content-management-layout">
-            <div class="content-column">
+            <div class="content-column ept-bento-card">
                 <h3>Videos On-Demand</h3>
                 <form id="add-ondemand-form" class="add-content-form">
                     <input type="text" name="title" placeholder="Título del video" required>
@@ -160,7 +334,7 @@
                 </form>
                 <div id="ondemand-list-container" class="video-list"></div>
             </div>
-            <div class="content-column">
+            <div class="content-column ept-bento-card">
                 <h3>Shorts</h3>
                 <form id="add-short-form" class="add-content-form">
                     <input type="text" name="youtube_video_id" placeholder="ID del Short de YouTube" required>
@@ -172,119 +346,124 @@
     </template>
 
     <template id="template-events-section">
-        <div class="page-header">
-            <h2><i class="fa-solid fa-calendar-star"></i> Gestión de Eventos</h2>
-            <p>Crea y administra las páginas para tus congresos, foros y seminarios.</p>
-        </div>
-        <div class="page-actions">
-            <button id="create-event-btn" class="btn-primary">
-                <i class="fa-solid fa-plus"></i> Crear Nuevo Evento
-            </button>
-        </div>
-        <div id="events-list-container" class="events-grid">
+        <div class="page-header-row">
+            <div class="page-header">
+                <h2><i class="fa-solid fa-calendar-day"></i> Gestión de Eventos</h2>
+                <p>Crea y administra las páginas para tus congresos, foros y seminarios.</p>
             </div>
+            <div class="page-actions">
+                <button id="create-event-btn" class="btn-primary">
+                    <i class="fa-solid fa-plus"></i> Crear Nuevo Evento
+                </button>
+            </div>
+        </div>
+        <div id="events-list-container" class="events-grid"></div>
     </template>
 
     <template id="template-courses-section">
-        <div class="page-header">
-            <h2><i class="fa-solid fa-graduation-cap"></i> Gestión de Cursos (NOOCs)</h2>
-            <p>Diseña tus cursos, revisa el progreso de tus alumnos e interactúa con ellos.</p>
+        <div class="page-header-row">
+            <div class="page-header">
+                <h2><i class="fa-solid fa-graduation-cap"></i> Gestión de Cursos (NOOCs)</h2>
+                <p>Diseña tus cursos, revisa el progreso de tus alumnos e interactúa con ellos.</p>
+            </div>
+            <div class="page-actions">
+                <button id="create-course-btn" class="btn-primary">
+                    <i class="fa-solid fa-plus"></i> Crear Nuevo Curso
+                </button>
+            </div>
         </div>
-        <div class="page-actions">
-            <button id="create-course-btn" class="btn-primary">
-                <i class="fa-solid fa-plus"></i> Crear Nuevo Curso
-            </button>
-        </div>
-        <div id="courses-list-container" class="events-grid">
-            <!-- Las tarjetas de cursos se inyectarán aquí -->
-        </div>
+        <div id="courses-list-container" class="events-grid"></div>
     </template>
 
     <template id="template-community-section">
-        <div class="page-header">
-            <h2><i class="fa-solid fa-users-viewfinder"></i> Gestión de Comunidad</h2>
-            <p>Control Total: Edita perfiles, asigna ORCID manualmente y gestiona redes.</p>
+        <div class="page-header-row">
+            <div class="page-header">
+                <h2><i class="fa-solid fa-users-viewfinder"></i> Gestión de Comunidad</h2>
+                <p>Control Total: Edita perfiles, asigna ORCID manualmente y gestiona redes.</p>
+            </div>
         </div>
 
-        <div class="filter-bar" style="margin-bottom: 2rem; background: var(--color-surface); padding: 1.5rem; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.05);">
-            <div class="search-container" style="position: relative; max-width: 600px;">
-                <i class="fa-solid fa-search search-icon" style="position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: var(--color-text-secondary);"></i>
-                <input type="text" id="admin-user-search" placeholder="Buscar investigador por nombre, email o username..." 
-                    style="width: 100%; padding: 12px 12px 12px 45px; border-radius: 50px; border: 1px solid var(--color-border); font-size: 1rem; outline: none; transition: border 0.3s;">
+        <div class="filter-bar ept-bento-card">
+            <div class="search-container">
+                <i class="fa-solid fa-search search-icon"></i>
+                <input type="text" id="admin-user-search" placeholder="Buscar investigador por nombre, email o username...">
             </div>
         </div>
 
         <div class="bento-grid" style="grid-template-columns: 1fr;">
-            <div class="bento-box" style="padding: 0; overflow: hidden; border-radius: 12px;">
-                <table class="data-table" style="width: 100%; border-collapse: collapse;">
-                    <thead style="background: var(--color-background); border-bottom: 1px solid var(--color-border);">
-                        <tr>
-                            <th style="padding: 1rem; text-align: left;">Investigador</th>
-                            <th style="padding: 1rem; text-align: left;">Rol</th>
-                            <th style="padding: 1rem; text-align: left;">Linktree (@)</th>
-                            <th style="padding: 1rem; text-align: right;">Acciones</th>
-                        </tr>
-                    </thead>
-                    <tbody id="admin-users-list">
-                        <tr><td colspan="4" style="padding: 2rem; text-align: center;">Cargando...</td></tr>
-                    </tbody>
-                </table>
+            <div class="bento-box admin-table-card">
+                <div class="table-responsive-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Investigador</th>
+                                <th>Rol</th>
+                                <th>Linktree (@)</th>
+                                <th class="text-right">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-users-list">
+                            <tr><td colspan="4" style="padding: 2rem; text-align: center;">Cargando...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
-        
+
         <div id="admin-edit-modal" class="modal-overlay-container" style="display:none; z-index:9999;">
-            <div class="modal" style="background:var(--color-surface); border-radius:12px; width:90%; max-width:600px; max-height:90vh; display:flex; flex-direction:column; box-shadow: 0 20px 50px rgba(0,0,0,0.2); padding: 0;">
-                
-                <div style="padding: 1.5rem; border-bottom: 1px solid var(--color-border); display:flex; justify-content:space-between; align-items:center;">
-                    <h3 style="margin:0;">Editar Perfil Público</h3>
-                    <button onclick="document.getElementById('admin-edit-modal').style.display='none'" style="background:none; border:none; cursor:pointer; font-size:1.2rem; color:var(--color-text-secondary);"><i class="fa-solid fa-times"></i></button>
+            <div class="modal admin-modal-dialog">
+                <div class="admin-modal-header">
+                    <h3>Editar Perfil Público</h3>
+                    <button type="button" onclick="document.getElementById('admin-edit-modal').style.display='none'" class="admin-modal-close" aria-label="Cerrar">
+                        <i class="fa-solid fa-times"></i>
+                    </button>
                 </div>
 
-                <div style="padding: 1.5rem; overflow-y: auto; flex-grow: 1;">
-                    <form id="admin-user-form" style="display:flex; flex-direction:column; gap:1.2rem;">
+                <div class="admin-modal-body">
+                    <form id="admin-user-form" class="admin-user-form">
                         <input type="hidden" id="edit-user-id">
-                        
-                        <div style="display:grid; grid-template-columns: 100px 1fr; gap:1rem; align-items:start;">
-                            <div style="text-align:center;">
-                                <img id="preview-avatar" src="" style="width:80px; height:80px; border-radius:50%; object-fit:cover; border:2px solid var(--color-border); background:var(--color-background);">
-                                <p style="font-size:0.7rem; color:var(--color-text-secondary); margin-top:5px;">Vista Previa</p>
+
+                        <div class="admin-avatar-row">
+                            <div class="admin-avatar-preview-col">
+                                <img id="preview-avatar" src="" alt="Vista previa">
+                                <p>Vista Previa</p>
                             </div>
-                            <div style="display:flex; flex-direction:column; gap:0.8rem;">
+                            <div class="admin-avatar-fields-col">
                                 <div>
-                                    <label style="font-size:0.85rem; font-weight:bold;">Foto de Perfil (Avatar)</label>
-                                    <div style="display:flex; gap:8px; align-items:center;">
-                                        <input type="text" id="edit-avatar-url" class="form-input" placeholder="https://..." style="flex:1; padding:8px; border:1px solid var(--color-border); border-radius:6px; background:var(--color-background); color:var(--color-text-primary);">
+                                    <label>Foto de Perfil (Avatar)</label>
+                                    <div class="admin-upload-row">
+                                        <input type="text" id="edit-avatar-url" class="form-input" placeholder="https://...">
                                         <input type="file" id="admin-avatar-file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" style="display:none;">
-                                        <button type="button" id="admin-avatar-upload-btn" class="btn-secondary" style="padding:8px 12px; white-space:nowrap;" title="Subir imagen"><i class="fa-solid fa-cloud-arrow-up"></i> Subir</button>
+                                        <button type="button" id="admin-avatar-upload-btn" class="btn-secondary" title="Subir imagen"><i class="fa-solid fa-cloud-arrow-up"></i> Subir</button>
                                     </div>
                                 </div>
                                 <div>
-                                    <label style="font-size:0.85rem; font-weight:bold;">Nombre Completo</label>
-                                    <input type="text" id="edit-display-name" class="form-input" style="width:100%; padding:8px; border:1px solid var(--color-border); border-radius:6px; background:var(--color-background); color:var(--color-text-primary);">
+                                    <label>Nombre Completo</label>
+                                    <input type="text" id="edit-display-name" class="form-input">
                                 </div>
                             </div>
                         </div>
 
-                        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:1rem;">
+                        <div class="admin-form-two-col">
                             <div>
-                                <label style="font-size:0.85rem; font-weight:bold;">Username (@)</label>
-                                <input type="text" id="edit-username" placeholder="juanperez" style="width:100%; padding:8px; border:1px solid var(--color-border); border-radius:6px; background:var(--color-background); color:var(--color-text-primary);">
+                                <label>Username (@)</label>
+                                <input type="text" id="edit-username" placeholder="juanperez" class="form-input">
                             </div>
                             <div>
-                                <label style="font-size:0.85rem; font-weight:bold; color:#A6CE39;">ORCID iD (Manual)</label>
-                                <input type="text" id="edit-orcid" placeholder="0000-0000-0000-0000" style="width:100%; padding:8px; border:1px solid #A6CE39; border-radius:6px; background:var(--color-background); color:var(--color-text-primary);">
+                                <label class="orcid-label">ORCID iD (Manual)</label>
+                                <input type="text" id="edit-orcid" placeholder="0000-0000-0000-0000" class="form-input orcid-input">
                             </div>
                         </div>
 
                         <div>
-                            <label style="font-size:0.85rem; font-weight:bold;">Bio Corta (Slogan Linktree)</label>
-                            <textarea id="edit-bio-short" rows="2" maxlength="150" style="width:100%; padding:8px; border:1px solid var(--color-border); border-radius:6px; resize:none; background:var(--color-background); color:var(--color-text-primary);"></textarea>
+                            <label>Bio Corta (Slogan Linktree)</label>
+                            <textarea id="edit-bio-short" rows="2" maxlength="150" class="form-input"></textarea>
                         </div>
 
-                        <hr style="border:0; border-top:1px solid var(--color-border);">
-                        <p style="font-size:0.85rem; font-weight:bold; color:var(--color-text-secondary); margin:0;">Redes Sociales y Enlaces</p>
+                        <hr class="admin-form-divider">
+                        <p class="admin-form-subtitle">Redes Sociales y Enlaces</p>
 
-                        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:1rem;">
+                        <div class="admin-form-two-col">
                             <div><input type="text" id="edit-website" placeholder="Sitio Web (https://...)" class="form-input-social"></div>
                             <div><input type="text" id="edit-substack" placeholder="Substack URL" class="form-input-social"></div>
                             <div><input type="text" id="edit-linkedin" placeholder="LinkedIn URL" class="form-input-social"></div>
@@ -295,16 +474,11 @@
                             <div><input type="text" id="edit-youtube" placeholder="YouTube URL" class="form-input-social"></div>
                             <div><input type="text" id="edit-tiktok" placeholder="TikTok URL" class="form-input-social"></div>
                         </div>
-
-                        <style>
-                            .form-input-social { width:100%; padding:8px; border:1px solid var(--color-border); border-radius:6px; font-size:0.85rem; background:var(--color-background); color:var(--color-text-primary); }
-                            .form-input-social:focus { border-color: var(--color-accent); outline:none; }
-                        </style>
                     </form>
                 </div>
 
-                <div style="padding: 1.5rem; border-top: 1px solid var(--color-border); text-align:right;">
-                    <button type="submit" form="admin-user-form" class="btn-primary" style="padding: 10px 25px;">Guardar Todo</button>
+                <div class="admin-modal-footer">
+                    <button type="submit" form="admin-user-form" class="btn-primary">Guardar Todo</button>
                 </div>
             </div>
         </div>
@@ -314,20 +488,20 @@
         <div style="text-align: center; padding: 10px;">
             <i class="fa-brands fa-bluesky" style="font-size: 3rem; color: #0085ff; margin-bottom: 15px;"></i>
             <h3 style="margin-bottom: 10px; color: var(--color-text-primary);">Conectar con Bluesky</h3>
-            <p style="font-size: 0.9rem; color: var(--color-text-secondary); margin-bottom: 20px; line-height: 1.4;">
+            <p style="font-size: 0.9rem; color: var(--color-text-secondary); margin-bottom: 20px; line-height: 1.5;">
                 Autoriza a Epistecnología para publicar hilos de tus eventos y artículos científicos directamente en tu perfil.
             </p>
             <button id="bsky-oauth-start-btn" class="btn-primary" style="width:100%; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 12px; font-weight: 600;">
                 <i class="fa-brands fa-bluesky"></i> Autorizar con Bluesky
             </button>
-            <p style="font-size: 0.75rem; color: var(--color-text-secondary); margin-top: 15px; opacity: 0.7;">
+            <p style="font-size: 0.75rem; color: var(--color-text-secondary); margin-top: 15px; opacity: 0.8;">
                 Conexión segura vía OAuth 2.0. No guardamos tu contraseña.
             </p>
         </div>
     </template>
 
-<div id="modal-overlay-container" class="modal-overlay-container"></div>
-    
+    <div id="modal-overlay-container" class="modal-overlay-container"></div>
+
     <nav class="bottom-nav">
         <a href="/app.html" class="nav-item"><i class="fa-solid fa-house"></i><span>Inicio</span></a>
         <a href="/comunidad.html" class="nav-item"><i class="fa-solid fa-users"></i><span>Comunidad</span></a>
@@ -337,19 +511,18 @@
 
     <div class="mobile-more-menu" id="mobile-more-menu">
         <div class="mobile-more-menu__content">
-            <div id="mobile-auth-section">
-                </div>
-            
+            <div id="mobile-auth-section"></div>
+
             <a href="/servicios.html" class="mobile-more-menu__item"><i class="fa-solid fa-handshake-angle"></i><span>Servicios PRO</span></a>
             <a href="/inv/directorio.html" class="mobile-more-menu__item"><i class="fa-solid fa-address-book"></i><span>Red Investigadores</span></a>
-            
+
             <div style="padding: 15px 20px 5px; font-size: 0.75rem; color: var(--color-secondary); text-transform: uppercase; letter-spacing: 1px; font-weight: bold;">Ejes Temáticos</div>
             <a href="#" class="mobile-more-menu__item"><i class="fa-solid fa-microscope"></i><span>Histórico-Cultural</span></a>
             <a href="#" class="mobile-more-menu__item"><i class="fa-solid fa-book-open"></i><span>Científico-Tecnológico</span></a>
             <hr>
-            
+
             <a href="https://publicaciones.epistecnologia.com/" target="_blank" class="mobile-more-menu__item">
-                <i class="fa-solid fa-newspaper"></i><span>Revista Oficial</span> 
+                <i class="fa-solid fa-newspaper"></i><span>Revista Oficial</span>
                 <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.7rem; margin-left: auto; opacity: 0.5;"></i>
             </a>
 
@@ -362,6 +535,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="/js/main.js"></script>
     <script src="/js/r2-uploader.js"></script>
+    <script src="/inv/js/workspace-nav.js"></script>
     <script type="module" src="/inv/js/dashboard-main.js"></script>
 </body>
 </html>

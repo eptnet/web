@@ -52,14 +52,17 @@ const App = {
             .select('*', { count: 'exact', head: true })
             .eq('user_id', this.userId);
             
-        this.hasProjects = count > 0;
+        this.projectsCount = count || 0;
+        this.hasProjects = this.projectsCount > 0;
         this.isAdmin = this.userProfile.role === 'admin' || this.userProfile.is_admin === true;
         // -------------------------------------
 
         // --- NUEVO: OCULTAR BOTONES DE ADMINISTRADOR ---
         if (!this.isAdmin) {
+            const adminGroup = document.getElementById('sidebar-admin-group');
             const commLink = document.querySelector('.nav-link[data-section="community-section"]');
             const contLink = document.querySelector('.nav-link[data-section="content-section"]');
+            if (adminGroup) adminGroup.style.display = 'none';
             if (commLink) commLink.style.display = 'none';
             if (contLink) contLink.style.display = 'none';
         }
@@ -72,7 +75,8 @@ const App = {
         // Inicializar UI General
         Header.init(this.userProfile);
         Navigation.init(); // Esto renderiza el home-section y bsky-status-container
-        
+        DashboardWorkspace.hydrate(this.userProfile, this.projectsCount);
+
         // CAMBIO: Agregamos el await para que espere la respuesta de la red social
         await BlueskyIntegration.init(); 
     }
@@ -254,6 +258,71 @@ const Header = {
     }
 };
 
+// Hidratación contextual del Bento Summary Header y Sidebar Footer
+const DashboardWorkspace = {
+    hydrate(profile, projectsCount) {
+        const displayName = profile.display_name || profile.full_name || 'Investigador';
+        const username = (profile.username || '').trim();
+        const seed = encodeURIComponent(username || profile.id || 'ept');
+        const avatarUrl = profile.avatar_url || `https://api.dicebear.com/9.x/shapes/svg?seed=${seed}`;
+        const publicHref = username ? `/@${username}` : '/';
+
+        // Sidebar footer & public link
+        const avatarEl = document.getElementById('sidebar-user-avatar');
+        const nameEl = document.getElementById('sidebar-user-name');
+        const handleEl = document.getElementById('sidebar-user-handle');
+        const publicSidebarLink = document.getElementById('sidebar-public-profile-link');
+
+        if (avatarEl) avatarEl.src = avatarUrl;
+        if (nameEl) nameEl.textContent = displayName;
+        if (handleEl) handleEl.textContent = username ? `@${username}` : 'Completar perfil';
+        if (publicSidebarLink) {
+            publicSidebarLink.href = publicHref;
+            publicSidebarLink.title = username ? `Ver perfil público (@${username})` : 'Ver sitio público';
+        }
+
+        // Bento Summary Header pills
+        const projectsCountEl = document.getElementById('dashboard-projects-count');
+        if (projectsCountEl) projectsCountEl.textContent = String(projectsCount || 0);
+
+        const publicPill = document.getElementById('dashboard-public-pill');
+        if (publicPill) {
+            publicPill.href = publicHref;
+            publicPill.innerHTML = username
+                ? `<i class="fa-solid fa-globe"></i> /@${username}`
+                : '<i class="fa-solid fa-globe"></i> Sitio público';
+        }
+
+        const orcidPill = document.getElementById('dashboard-orcid-pill');
+        if (orcidPill) {
+            const orcidId = (profile.orcid || profile.orcid_id || '').trim();
+            if (orcidId) {
+                orcidPill.className = 'ept-badge ept-badge--success';
+                orcidPill.innerHTML = `<i class="fa-brands fa-orcid"></i> ORCID ${orcidId}`;
+            } else {
+                orcidPill.className = 'ept-badge ept-badge--warning';
+                orcidPill.innerHTML = '<i class="fa-brands fa-orcid"></i> ORCID sin vincular';
+            }
+        }
+    },
+
+    closeMobileSidebar() {
+        const sidebar = document.getElementById('dashboard-sidebar');
+        const backdrop = document.getElementById('sidebar-backdrop');
+        if (sidebar) sidebar.classList.remove('is-open');
+        if (backdrop) backdrop.classList.remove('is-open');
+    },
+
+    toggleMobileSidebar() {
+        const sidebar = document.getElementById('dashboard-sidebar');
+        const backdrop = document.getElementById('sidebar-backdrop');
+        if (!sidebar) return;
+        const willOpen = !sidebar.classList.contains('is-open');
+        sidebar.classList.toggle('is-open', willOpen);
+        if (backdrop) backdrop.classList.toggle('is-open', willOpen);
+    }
+};
+
 // ==========================================
 // TEMA Y EVENTOS GLOBALES
 // ==========================================
@@ -339,5 +408,24 @@ document.addEventListener('click', (e) => {
     // 2. Detectar clic en el botón de autorizar dentro del modal
     if (e.target.id === 'bsky-oauth-start-btn' || e.target.closest('#bsky-oauth-start-btn')) {
         BlueskyIntegration.handleConnectSubmit(e);
+    }
+
+    // 3. Drawer móvil del sidebar
+    if (e.target.closest('#mobile-sidebar-toggle')) {
+        DashboardWorkspace.toggleMobileSidebar();
+    }
+    if (e.target.closest('#mobile-sidebar-close') || e.target.id === 'sidebar-backdrop') {
+        DashboardWorkspace.closeMobileSidebar();
+    }
+    if (e.target.closest('#dashboard-sidebar .nav-link')) {
+        DashboardWorkspace.closeMobileSidebar();
+    }
+
+    // 4. Accesos rápidos del Bento Header hacia secciones del Dashboard
+    const quickBtn = e.target.closest('[data-quick-section]');
+    if (quickBtn) {
+        const targetSection = quickBtn.dataset.quickSection;
+        const navLink = document.querySelector(`.nav-link[data-section="${targetSection}"]`);
+        if (navLink) navLink.click();
     }
 });
