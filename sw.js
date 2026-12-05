@@ -1,15 +1,17 @@
-const CACHE_NAME = 'ept-pwa-v2';
+const CACHE_NAME = 'ept-pwa-v3';
 
 // 1. Instalación del Service Worker
 self.addEventListener('install', (event) => {
     self.skipWaiting(); // Obliga al SW a activarse inmediatamente
-    console.log('[Service Worker] Instalado');
 });
 
 // 2. Activación y limpieza de cachés antiguos
 self.addEventListener('activate', (event) => {
-    event.waitUntil(clients.claim());
-    console.log('[Service Worker] Activado');
+    event.waitUntil(
+        caches.keys()
+            .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+            .then(() => clients.claim())
+    );
 });
 
 // 3. Estrategia "Network First" (Primero red, luego caché si falla)

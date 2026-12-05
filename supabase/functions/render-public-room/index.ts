@@ -32,7 +32,7 @@ serve(async (req) => {
     // 4. Preparar los Metadatos
     const title = session.session_title || 'Evento en vivo de Epistecnología';
     const description = session.description || 'Únete a nuestro evento en vivo y participa en el debate.';
-    const image = session.thumbnail_url || 'https://i.ibb.co/hFRyKrxY/logo-epist-v3-1x1-c.png';
+    const image = session.thumbnail_url || 'https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png';
     const urlPage = `https://epistecnologia.com/l/${id}`;
 
     // 5. Construir el HTML mágico (El cebo para los robots de WhatsApp/Bluesky)

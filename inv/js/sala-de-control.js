@@ -257,7 +257,7 @@ const ControlRoom = {
             videoTime = `${Math.floor(diff / 3600).toString().padStart(2, '0')}:${Math.floor((diff % 3600) / 60).toString().padStart(2, '0')}:${(diff % 60).toString().padStart(2, '0')}`;
         }
         await this.supabase.from('live_chat_messages').insert([{
-            session_id: this.sessionId, user_name: displayName, user_avatar: this.userProfile?.avatar_url || 'https://i.ibb.co/61fJv24/default-avatar.png',
+            session_id: this.sessionId, user_name: displayName, user_avatar: this.userProfile?.avatar_url || `https://api.dicebear.com/9.x/shapes/svg?seed=${encodeURIComponent(this.userProfile?.username || this.user?.id || 'director')}`,
             message: text, is_director: true, video_timestamp: videoTime
         }]);
     },
@@ -318,7 +318,7 @@ const ControlRoom = {
                 const anchorStyle = isAnchor ? 'border-left: 3px solid #38bdf8; background: rgba(56, 189, 248, 0.05);' : '';
                 const anchorBadge = isAnchor ? '<span style="background:#38bdf8; color:#0f172a; font-size:0.6rem; padding:2px 4px; border-radius:4px; margin-left:5px;"><i class="fa-solid fa-thumbtack"></i></span>' : '';
                 feed.insertAdjacentHTML('beforeend', `<div class="bsky-comment" style="${anchorStyle}">
-                        <img src="${msg.author.avatar || 'https://i.ibb.co/61fJv24/default-avatar.png'}">
+                        <img src="${msg.author.avatar || `https://api.dicebear.com/9.x/shapes/svg?seed=${encodeURIComponent(msg.author.handle || msg.author.displayName || 'user')}`}">
                         <div class="bsky-comment-body">
                             <span class="bsky-author">${msg.author.displayName || msg.author.handle} ${anchorBadge} <span style="font-weight:normal; font-size:0.75rem; color:#94a3b8; margin-left:5px;">${dateStr}</span></span>
                             <p class="bsky-text" style="margin-top: 5px; font-size: 0.9rem;">${text.replace(/\n/g, '<br>')}</p>

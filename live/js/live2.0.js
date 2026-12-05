@@ -50,7 +50,7 @@ const LiveAppV2 = {
                 .single();
 
             // Pintar Avatar
-            const avatarUrl = profile?.avatar_url || 'https://api.dicebear.com/9.x/shapes/svg?seed=invitado_${randomSeed}';
+            const avatarUrl = profile?.avatar_url || `https://api.dicebear.com/9.x/shapes/svg?seed=${encodeURIComponent(profile?.username || session.user.id)}`;
             if (avatarLink) {
                 avatarLink.href = `/inv/profile.html`;
                 avatarLink.innerHTML = `<img src="${avatarUrl}" alt="Mi Perfil" style="width: 32px; height: 32px; border-radius: 50%; object-fit: cover; border: 2px solid var(--color-accent); display: block;">`;

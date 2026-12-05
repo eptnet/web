@@ -804,7 +804,7 @@ const SessionConfigApp = {
 
         resultsContainer.innerHTML = data.map(user => `
             <div class="result-item" onclick="SessionConfigApp.addParticipant('${user.id}', '${user.display_name}')">
-                <img src="${user.avatar_url || 'https://i.ibb.co/61fJv24/default-avatar.png'}" style="width:30px; height:30px; border-radius:50%; object-fit:cover;">
+                <img src="${user.avatar_url || `https://api.dicebear.com/9.x/shapes/svg?seed=${encodeURIComponent(user.username || user.id || 'user')}`}" style="width:30px; height:30px; border-radius:50%; object-fit:cover;">
                 <span>${user.display_name} (@${user.username})</span>
             </div>
         `).join('');

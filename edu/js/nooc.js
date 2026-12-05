@@ -223,7 +223,7 @@ const NoocRoom = {
 
             stage.innerHTML = `
                 <div class="course-intro bento-card glow-hover">
-                    <img src="${this.currentCourse.thumbnail_url || 'https://i.ibb.co/BV0dKC2h/Portada-EPT-WEB.jpg'}" style="width:100%; border-radius:16px; margin-bottom:20px; object-fit:cover; max-height:300px;">
+                    <img src="${this.currentCourse.thumbnail_url || 'https://cdn.img.epistecnologia.com/assets/covers/portada-ept-web.jpg'}" style="width:100%; border-radius:16px; margin-bottom:20px; object-fit:cover; max-height:300px;">
                     <span class="rank-tag" style="background: var(--color-edu-accent); color: white; padding: 5px 15px; border-radius: 50px;">Vista General</span>
                     <h1 style="font-size: 2.5rem; margin: 15px 0 10px 0;">${this.currentCourse.title}</h1>
                     <p style="opacity:0.8; font-size:1.1rem;">Selecciona un módulo en la brújula para comenzar tu aprendizaje.</p>
@@ -605,7 +605,7 @@ const NoocRoom = {
                 const author = post.author;
                 html += `
                     <div style="padding: 15px 0; border-bottom: 1px solid rgba(255,255,255,0.05); display: flex; gap: 15px;">
-                        <img src="${author.avatar || 'https://i.ibb.co/hFRyKrxY/logo-epist-v3-1x1-c.png'}" style="width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--edu-border);">
+                        <img src="${author.avatar || 'https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png'}" style="width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--edu-border);">
                         <div style="flex: 1;">
                             <div style="display: flex; gap: 10px; align-items: baseline;">
                                 <strong style="color: white; font-size: 0.95rem;">${author.displayName || author.handle}</strong>
@@ -847,8 +847,8 @@ const NoocRoom = {
         });
 
         // Cargamos los logos primero
-        const logoEdu = await loadImage('https://i.ibb.co/DHyTWkH0/LOGO-EDU.png'); 
-        const logoIcon = await loadImage('https://i.ibb.co/hFRyKrxY/logo-epist-v3-1x1-c.png');
+        const logoEdu = await loadImage('https://cdn.img.epistecnologia.com/assets/brand/logo-edu.png'); 
+        const logoIcon = await loadImage('https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png');
 
         // 1. Fondo Base
         ctx.fillStyle = '#0f172a';

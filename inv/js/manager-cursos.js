@@ -42,7 +42,7 @@ export const CoursesManager = {
         container.innerHTML = courses.map(course => `
             <div class="event-card" style="display: flex; flex-direction: column;">
                 <div class="event-card__header" style="align-items: flex-start; margin-bottom: 10px;">
-                    <img src="${course.thumbnail_url || 'https://i.ibb.co/BV0dKC2h/Portada-EPT-WEB.jpg'}" style="width: 60px; height: 60px; object-fit: cover; border-radius: 8px; margin-right: 12px; flex-shrink: 0;">
+                    <img src="${course.thumbnail_url || 'https://cdn.img.epistecnologia.com/assets/covers/portada-ept-web.jpg'}" style="width: 60px; height: 60px; object-fit: cover; border-radius: 8px; margin-right: 12px; flex-shrink: 0;">
                     <div style="flex-grow: 1; min-width: 0;">
                         <h4 style="margin: 0 0 5px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${course.title}</h4>
                         <span class="status-badge ${course.is_published ? 'published' : ''}">${course.is_published ? 'Publicado' : 'Borrador'}</span>

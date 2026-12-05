@@ -23,7 +23,8 @@ export const CommunityManager = {
             if (e.target.id === 'admin-user-search') this.filterUsers(e.target.value);
             if (e.target.id === 'edit-avatar-url') {
                 const img = document.getElementById('preview-avatar');
-                if(img) img.src = e.target.value || 'https://i.ibb.co/61fJv24/default-avatar.png';
+                const seed = document.getElementById('edit-username')?.value || document.getElementById('edit-user-id')?.value || 'user';
+                if(img) img.src = e.target.value || `https://api.dicebear.com/9.x/shapes/svg?seed=${encodeURIComponent(seed)}`;
             }
         });
 
@@ -106,7 +107,7 @@ export const CommunityManager = {
         }
 
         users.forEach(user => {
-            const avatar = user.avatar_url || 'https://i.ibb.co/61fJv24/default-avatar.png';
+            const avatar = user.avatar_url || `https://api.dicebear.com/9.x/shapes/svg?seed=${encodeURIComponent(user.username || user.id || 'user')}`;
             
             const row = document.createElement('tr');
             row.style.borderBottom = '1px solid var(--color-border)';
@@ -179,7 +180,7 @@ export const CommunityManager = {
         safeSet('edit-avatar-url', user.avatar_url);
         
         const imgPreview = document.getElementById('preview-avatar');
-        if(imgPreview) imgPreview.src = user.avatar_url || 'https://i.ibb.co/61fJv24/default-avatar.png';
+        if(imgPreview) imgPreview.src = user.avatar_url || `https://api.dicebear.com/9.x/shapes/svg?seed=${encodeURIComponent(user.username || user.id || 'user')}`;
 
         safeSet('edit-website', user.website_url);
         safeSet('edit-substack', user.substack_url);

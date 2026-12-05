@@ -64,7 +64,7 @@ const MicrositeEditorApp = {
         if (authorNames.length === 0) { container.innerHTML = '<p>No hay autores.</p>'; return; }
         container.innerHTML = authorNames.map(name => {
             const profile = profiles.find(p => p.display_name === name);
-            const avatarUrl = profile?.avatar_url || 'https://i.ibb.co/61fJv24/default-avatar.png';
+            const avatarUrl = profile?.avatar_url || `https://api.dicebear.com/9.x/shapes/svg?seed=${encodeURIComponent(name || 'researcher')}`;
             return `<div class="preview-card"><img src="${avatarUrl}" alt="Avatar"><h5>${name}</h5></div>`;
         }).join('');
     },

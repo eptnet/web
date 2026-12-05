@@ -51,7 +51,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function renderCover(project) {
         const content = project.microsite_content || {};
         document.title = project.title;
-        document.getElementById('cover-section').style.backgroundImage = `url(${content.cover?.imageUrl || 'https://i.ibb.co/Vt9tv2D/default-placeholder.png'})`;
+        document.getElementById('cover-section').style.backgroundImage = `url(${content.cover?.imageUrl || `https://api.dicebear.com/9.x/shapes/svg?seed=${encodeURIComponent(project.slug || project.id || 'project')}`})`;
         document.getElementById('cover-headline').textContent = content.cover?.headline || project.title;
         document.getElementById('project-authors-list').textContent = project.doi ? `DOI: ${project.doi}` : `Investigación por ${project.authors.join(', ')}`;
         document.getElementById('nav-project-title').textContent = project.title;
@@ -69,7 +69,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const container = document.getElementById('researchers-container');
         container.innerHTML = authors.map(name => `
             <div class="team-member" onclick="openResearcherModal('${name}')">
-                <img src="https://i.ibb.co/61fJv24/default-avatar.png" data-author="${name}" alt="Avatar">
+                <img src="https://api.dicebear.com/9.x/shapes/svg?seed=${encodeURIComponent(name || 'researcher')}" data-author="${name}" alt="Avatar">
                 <div>
                     <h4>${name}</h4>
                     <span>Investigador</span>
@@ -107,7 +107,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const date = latestEdition ? new Date(latestEdition.start_date).toLocaleDateString('es-ES', { year: 'numeric', month: 'long' }) : '';
             htmlContent += `
                 <div class="bento-box span-12 main-event-card scroll-animate" onclick="window.open('/evento.html?slug=${event.slug}', '_blank')">
-                    <img src="${event.cover_url || 'https://i.ibb.co/Vt9tv2D/default-placeholder.png'}" class="main-event-bg" alt="Fondo Evento">
+                    <img src="${event.cover_url || `https://api.dicebear.com/9.x/shapes/svg?seed=${encodeURIComponent(event.slug || event.id || 'event')}`}" class="main-event-bg" alt="Fondo Evento">
                     <div class="main-event-content">
                         <span class="badge" style="background:var(--primary-color); color:white; padding:6px 14px; border-radius:50px; font-size:0.85rem; margin-bottom:15px; display:inline-block; font-weight:bold;">✨ EVENTO PRINCIPAL</span>
                         <h3>${event.title}</h3>
@@ -127,7 +127,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         <div id="ses-carousel" class="sessions-carousel">
                             ${sessions.map(s => `
                                 <a href="/live.html?sesion=${s.id}" target="_blank" class="session-mini-card">
-                                    <img src="${s.thumbnail_url || 'https://i.ibb.co/Vt9tv2D/default-placeholder.png'}" alt="Thumb">
+                                    <img src="${s.thumbnail_url || `https://api.dicebear.com/9.x/shapes/svg?seed=${encodeURIComponent(s.id || s.session_title || 'session')}`}" alt="Thumb">
                                     <div>
                                         <h4>${s.session_title}</h4>
                                         <p style="margin:0; font-size:0.85rem; color:var(--text-muted);"><i class="fa-solid fa-clock"></i> ${new Date(s.scheduled_at).toLocaleDateString()}</p>
@@ -165,7 +165,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <span class="post-card-meta"><i class="fa-solid fa-book-open"></i> Lectura</span>
                     <h3>${p.title}</h3>
                     <div class="post-card-author">
-                        <img src="https://i.ibb.co/61fJv24/default-avatar.png" alt="Autor" data-author-avatar="${authorName}">
+                        <img src="https://api.dicebear.com/9.x/shapes/svg?seed=${encodeURIComponent(authorName || 'author')}" alt="Autor" data-author-avatar="${authorName}">
                         <span>${authorName}</span>
                     </div>
                 </div>
@@ -264,7 +264,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const orcidHtml = profile.orcid ? `<a href="${profile.orcid}" target="_blank" style="color:var(--primary-color); font-size:0.9rem; margin-top:10px; display:block;"><i class="fa-brands fa-orcid"></i> ${profile.orcid.replace('https://orcid.org/','')}</a>` : '';
 
         modalContent.innerHTML = `
-            <img src="${profile.avatar_url || 'https://i.ibb.co/61fJv24/default-avatar.png'}" style="width:100px; height:100px; border-radius:50%; object-fit:cover; margin-bottom:1rem; border: 3px solid var(--surface-hover);">
+            <img src="${profile.avatar_url || `https://api.dicebear.com/9.x/shapes/svg?seed=${encodeURIComponent(profile.username || profile.display_name || 'researcher')}`}" style="width:100px; height:100px; border-radius:50%; object-fit:cover; margin-bottom:1rem; border: 3px solid var(--surface-hover);">
             <h2 style="margin:0; color:#fff; font-family:'Playfair Display', serif;">${profile.display_name}</h2>
             ${orcidHtml}
             <p style="color:var(--text-muted); margin-top:1.5rem; line-height:1.6;">${profile.bio || 'Investigador en Epistecnología.'}</p>

@@ -130,7 +130,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (user) {
                 // El usuario ESTÁ logueado
-                const avatar = profileData?.avatar_url || user.user_metadata?.avatar_url || 'https://i.ibb.co/wzn25c8/default-avatar.png';
+                const avatar = profileData?.avatar_url || user.user_metadata?.avatar_url || `https://api.dicebear.com/9.x/shapes/svg?seed=${encodeURIComponent(user.id || 'user')}`;
                 const name = profileData?.display_name || user.user_metadata?.full_name || 'Investigador';
                 
                 authSection.innerHTML = `
@@ -182,7 +182,7 @@ document.addEventListener('DOMContentLoaded', () => {
             // 1. Renderizar Avatar en la cabecera de PC
             const avatarBtn = document.getElementById('user-avatar-link');
             if (avatarBtn && user) {
-                const avatarUrl = user.user_metadata?.avatar_url || 'https://i.ibb.co/wzn25c8/default-avatar.png';
+                const avatarUrl = user.user_metadata?.avatar_url || `https://api.dicebear.com/9.x/shapes/svg?seed=${encodeURIComponent(user.id || 'user')}`;
                 avatarBtn.innerHTML = `<img src="${avatarUrl}" alt="Perfil">`;
             }
 
@@ -465,7 +465,7 @@ window.addEventListener('beforeinstallprompt', (e) => {
             <div style="position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%); background: var(--color-surface); border: 1px solid var(--color-border); padding: 10px 15px; border-radius: 50px; box-shadow: 0 10px 25px rgba(0,0,0,0.15); z-index: 9999; display: flex; align-items: center; justify-content: space-between; width: 95%; max-width: 400px; gap: 10px;">
                 
                 <div style="display: flex; align-items: center; gap: 10px; flex-grow: 1; overflow: hidden;">
-                    <img src="https://i.ibb.co/hFRyKrxY/logo-epist-v3-1x1-c.png" style="width: 32px; height: 32px; border-radius: 8px; object-fit: cover;">
+                    <img src="https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png" style="width: 32px; height: 32px; border-radius: 8px; object-fit: cover;">
                     <div style="text-align: left; line-height: 1.2; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">
                         <p style="margin: 0; font-weight: bold; font-size: 0.9rem; color: var(--color-text-primary);">Instalar App</p>
                         <p style="margin: 0; font-size: 0.75rem; color: var(--color-text-secondary);">Experiencia nativa</p>

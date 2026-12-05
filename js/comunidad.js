@@ -1505,7 +1505,7 @@ const ComunidadApp = {
                 const rkey = post.uri.split('/').pop();
                 embedHtml = `
                     <div class="post-embed-video" style="position: relative; margin-top: 12px; cursor: pointer; border-radius: 12px; overflow: hidden; border: 1px solid var(--color-border);" onclick="window.open('https://bsky.app/profile/${author.handle}/post/${rkey}', '_blank')">
-                        <img src="${videoData.thumbnail || 'https://i.ibb.co/hFRyKrxY/logo-epist-v3-1x1-c.png'}" style="width: 100%; display: block; filter: brightness(0.85);">
+                        <img src="${videoData.thumbnail || 'https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png'}" style="width: 100%; display: block; filter: brightness(0.85);">
                         <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(0,0,0,0.6); border-radius: 50%; width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 15px rgba(0,0,0,0.3); backdrop-filter: blur(4px); transition: transform 0.2s;">
                             <i class="fa-solid fa-play" style="color: white; font-size: 1.5rem; margin-left: 5px;"></i>
                         </div>
@@ -1995,7 +1995,7 @@ const ComunidadApp = {
                 list.style.scrollbarWidth = 'none';
 
                 list.innerHTML = data.map((pub, index) => {
-                    const img = pub.image_url || 'https://i.ibb.co/BV0dKC2h/Portada-EPT-WEB.jpg';
+                    const img = pub.image_url || 'https://cdn.img.epistecnologia.com/assets/covers/portada-ept-web.jpg';
                     return `
                         <li onclick="ComunidadApp.openPublicationModal(${index})" style="min-width: 120px; width: 120px; height: 170px; border-radius: 12px; overflow: hidden; position: relative; cursor: pointer; flex-shrink: 0; border: 1px solid var(--color-border); box-shadow: var(--shadow-soft); transition: transform 0.2s;">
                             <img src="${img}" style="width: 100%; height: 100%; object-fit: cover; position: absolute; top: 0; left: 0; z-index: 1;">
@@ -2146,7 +2146,7 @@ const ComunidadApp = {
                     html += `
                         <div class="story-item" onclick="ComunidadApp.openProfileModal(${userParam})">
                             <div class="story-avatar-container">
-                                <img src="${member.avatar_url || 'https://i.ibb.co/61fJv24/default-avatar.png'}" alt="Avatar" class="story-avatar">
+                                <img src="${member.avatar_url || `https://api.dicebear.com/9.x/shapes/svg?seed=${encodeURIComponent(member.username || member.id || 'member')}`}" alt="Avatar" class="story-avatar">
                             </div>
                             <span class="story-username">${member.display_name || member.username}</span>
                         </div>
@@ -2173,7 +2173,7 @@ const ComunidadApp = {
                 // Extraemos el mp3, el título y la portada
                 const audioUrl = latestEpisode.enclosure.link;
                 const title = latestEpisode.title;
-                const imgUrl = latestEpisode.thumbnail || 'https://i.ibb.co/hFRyKrxY/logo-epist-v3-1x1-c.png';
+                const imgUrl = latestEpisode.thumbnail || 'https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png';
                 
                 // Inyectamos todo en la caja oculta
                 document.getElementById('podcast-title').textContent = title;
@@ -2304,7 +2304,7 @@ const ComunidadApp = {
                 // ... (código de renderizado de la lista queda igual)
                 const listContainer = document.getElementById('podcast-playlist-list');
                 listContainer.innerHTML = this.podcastEpisodes.map((ep, idx) => {
-                    const img = ep.thumbnail || 'https://i.ibb.co/hFRyKrxY/logo-epist-v3-1x1-c.png';
+                    const img = ep.thumbnail || 'https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png';
                     const date = new Date(ep.pubDate).toLocaleDateString('es-ES', { month: 'short', day: 'numeric', year: 'numeric' });
                     return `<li class="playlist-item" data-index="${idx}">
                                 <img src="${img}" class="playlist-item-img">
@@ -2332,7 +2332,7 @@ const ComunidadApp = {
         
         const episode = this.podcastEpisodes[index];
         const audioUrl = episode.enclosure.link;
-        const imgUrl = episode.thumbnail || 'https://i.ibb.co/hFRyKrxY/logo-epist-v3-1x1-c.png';
+        const imgUrl = episode.thumbnail || 'https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png';
         const title = episode.title;
 
         // Actualiza el Bento Box lateral
@@ -2423,7 +2423,7 @@ const ComunidadApp = {
             document.body.appendChild(modalContainer);
         }
         
-        const img = pub.image_url || 'https://i.ibb.co/BV0dKC2h/Portada-EPT-WEB.jpg';
+        const img = pub.image_url || 'https://cdn.img.epistecnologia.com/assets/covers/portada-ept-web.jpg';
         const dateStr = new Date(pub.published_at).toLocaleDateString('es-ES', { month: 'long', day: 'numeric', year: 'numeric' });
         const author = pub.author_name || 'Redacción EPT';
         

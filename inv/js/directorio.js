@@ -90,7 +90,7 @@ const DirectoryApp = {
 
         this.grid.innerHTML = profiles.map(profile => {
             // Manejo de datos nulos para evitar que se rompa la vista
-            const avatar = profile.avatar_url || 'https://i.ibb.co/wzn25c8/default-avatar.png';
+            const avatar = profile.avatar_url || `https://api.dicebear.com/9.x/shapes/svg?seed=${encodeURIComponent(profile.username || profile.id || 'user')}`;
             const nombre = profile.display_name || profile.username || 'Investigador Anónimo';
             
             // Traducción visual del rol de base de datos a español

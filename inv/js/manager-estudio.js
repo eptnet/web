@@ -146,7 +146,7 @@ export const Studio = {
             const formattedDate = startTime.toLocaleDateString('es-ES', { day: '2-digit', month: 'long', year: 'numeric' });
             const formattedStartTime = startTime.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
             const participantsHTML = session.participants.map(p => 
-                `<img src="${p.profiles.avatar_url || 'https://i.ibb.co/61fJv24/default-avatar.png'}" alt="${p.profiles.display_name}" title="${p.profiles.display_name}" class="participant-avatar">`
+                `<img src="${p.profiles.avatar_url || `https://api.dicebear.com/9.x/shapes/svg?seed=${encodeURIComponent(p.profiles.id || p.profiles.display_name || 'user')}`}" alt="${p.profiles.display_name}" title="${p.profiles.display_name}" class="participant-avatar">`
             ).join('');
             
             const directLink = `${window.location.origin}/live.html?sesion=${session.id}`;
@@ -299,7 +299,7 @@ export const Studio = {
             const formattedEndTime = endTime ? endTime.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }) : '';
             
             const organizer = session.profiles?.display_name || 'Investigador';
-            const avatar = session.profiles?.avatar_url || 'https://i.ibb.co/61fJv24/default-avatar.png';
+            const avatar = session.profiles?.avatar_url || `https://api.dicebear.com/9.x/shapes/svg?seed=${encodeURIComponent(session.profiles?.id || organizer)}`;
             
             let platformIcon = 'fas fa-satellite-dish';
             let platformColor = 'var(--color-text-secondary)';

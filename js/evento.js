@@ -105,7 +105,7 @@ document.addEventListener('DOMContentLoaded', () => {
         document.title = event.title;
         document.getElementById('og-title').setAttribute('content', event.title);
         document.getElementById('og-description').setAttribute('content', event.main_content?.about?.replace(/<[^>]*>?/gm, '').substring(0, 160) || `Evento oficial`);
-        document.getElementById('og-image').setAttribute('content', event.main_content?.seo?.imageUrl || event.cover_url || 'https://i.ibb.co/ZRmgqZ6h/eptlive-rrss.jpg');
+        document.getElementById('og-image').setAttribute('content', event.main_content?.seo?.imageUrl || event.cover_url || 'https://cdn.img.epistecnologia.com/assets/covers/eptlive-rrss.jpg');
         document.getElementById('og-url').setAttribute('content', window.location.href);
 
         document.getElementById('nav-event-title').textContent = event.title;
@@ -154,7 +154,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <div class="speakers-grid">
                 ${speakers.map(s => {
                     const speakerData = JSON.stringify(s).replace(/'/g, "&apos;");
-                    return `<button class="speaker-card" data-speaker-json='${speakerData}'><img src="${s.avatarUrl || 'https://i.ibb.co/61fJv24/default-avatar.png'}" alt="${s.name}"><h3>${s.name}</h3></button>`
+                    return `<button class="speaker-card" data-speaker-json='${speakerData}'><img src="${s.avatarUrl || `https://api.dicebear.com/9.x/shapes/svg?seed=${encodeURIComponent(s.name || 'speaker')}`}" alt="${s.name}"><h3>${s.name}</h3></button>`
                 }).join('')}
             </div>
         `;
@@ -236,7 +236,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <div class="card-grid">
                 ${sessions.map(s => `
                     <a href="/l/${s.id}" target="_blank" class="session-card">
-                        <img src="${s.thumbnail_url || 'https://i.ibb.co/Vt9tv2D/default-placeholder.png'}" alt="Miniatura" class="session-card-image">
+                        <img src="${s.thumbnail_url || `https://api.dicebear.com/9.x/shapes/svg?seed=${encodeURIComponent(s.id || s.session_title || 'session')}`}" alt="Miniatura" class="session-card-image">
                         <div class="session-card-content">
                             <h3>${s.session_title}</h3>
                             <p><i class="fa-regular fa-clock"></i> ${new Date(s.scheduled_at).toLocaleDateString('es-ES', { day: 'numeric', month: 'long' })}</p>
@@ -262,7 +262,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function openProgramModal(itemData) {
         const modal = document.getElementById('program-modal');
-        document.getElementById('modal-item-cover').src = itemData.itemCoverUrl || 'https://i.ibb.co/Vt9tv2D/default-placeholder.png';
+        document.getElementById('modal-item-cover').src = itemData.itemCoverUrl || `https://api.dicebear.com/9.x/shapes/svg?seed=${encodeURIComponent(itemData.title || 'program')}`;
         document.getElementById('modal-item-title').textContent = itemData.title;
         
         const localDate = toLocalDate(itemData.date).toLocaleDateString('es-ES', { timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric' });
@@ -272,7 +272,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const speakerContainer = document.getElementById('modal-item-speaker');
         if (itemData.speaker_details && itemData.speaker_details.name) {
             speakerContainer.classList.remove('hidden');
-            document.getElementById('modal-speaker-avatar').src = itemData.speaker_details.avatarUrl || 'https://i.ibb.co/61fJv24/default-avatar.png';
+            document.getElementById('modal-speaker-avatar').src = itemData.speaker_details.avatarUrl || `https://api.dicebear.com/9.x/shapes/svg?seed=${encodeURIComponent(itemData.speaker_details.name || 'speaker')}`;
             document.getElementById('modal-speaker-name').textContent = itemData.speaker_details.name;
             document.getElementById('modal-speaker-bio').textContent = itemData.speaker_details.bio;
         } else { speakerContainer.classList.add('hidden'); }
@@ -293,7 +293,7 @@ document.addEventListener('DOMContentLoaded', () => {
         
         document.getElementById('modal-speaker-content').innerHTML = `
             <div class="profile-header">
-                <img src="${speakerData.avatarUrl || 'https://i.ibb.co/61fJv24/default-avatar.png'}" alt="Avatar">
+                <img src="${speakerData.avatarUrl || `https://api.dicebear.com/9.x/shapes/svg?seed=${encodeURIComponent(speakerData.name || 'speaker')}`}" alt="Avatar">
                 <h2>${speakerData.name}</h2>
                 ${speakerData.email ? `<p><i class="fa-solid fa-envelope"></i> ${speakerData.email}</p>` : ''}
             </div>

@@ -43,7 +43,7 @@ document.addEventListener('mainReady', () => {
                             </p>
                             <a href="#" class="cta-button" id="welcome-cta-btn">Divulgador, a Crear 🚀</a>
                             </div>`,
-        stories: `<div class="bento-box bento-box--1x3 mobile-full-width" data-id="static-launch-stories" style="background-image: url('https://i.ibb.co/9kDJPK5K/Whisk-7b4dfc4406.jpg'); cursor: pointer; background-size: cover; background-position: center;"><div class="card-content"><span class="card-category" style="color: white;">Colección</span><h4 style="color: white;">Minuto cultural 📺</h4></div></div>`,
+        stories: `<div class="bento-box bento-box--1x3 mobile-full-width" data-id="static-launch-stories" style="background-image: url('https://cdn.img.epistecnologia.com/assets/home/video-featured-poster.jpg'); cursor: pointer; background-size: cover; background-position: center;"><div class="card-content"><span class="card-category" style="color: white;">Colección</span><h4 style="color: white;">Minuto cultural 📺</h4></div></div>`,
         quote: `<div class="bento-box bento-box--4x1 bento-style--flat mobile-full-width" data-id="static-quote" style="cursor:default;"><div class="card-content" style="text-align: center;"><p style="font-size: 1.2rem; font-style: italic;">"El conocimiento es la única riqueza que no se puede robar."</p><h4 style="margin-top: 0.5rem;">- Anónimo</h4></div></div>`,
         videoFeatured: `<div class="bento-box bento-box--2x3 mobile-full-width video-featured-module" data-id="static-video-featured"><iframe src="https://www.youtube.com/embed/-pRVgouxjwk?si=zVhtP6eUtMNJRxRE=0&modestbranding=1&playsinline=1" title="Video destacado de YouTube" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>`,
         
@@ -70,28 +70,28 @@ document.addEventListener('mainReady', () => {
             <div class="bento-box bento-box--4x2 bento-style--flat mobile-full-width logo-ticker-bento" data-id="static-logos">
                 <div class="logo-ticker-track">
                     <div class="ticker-row">
-                        <img src="https://i.ibb.co/3V9MS9N/1024px-Universita-t-Potsdam-logo-svg.png" alt="Universität Potsdam">
-                        <img src="https://i.ibb.co/QF67Hyr9/BMZ-Logo.png" alt="BMZ">
-                        <img src="https://i.ibb.co/RpLcpmxT/Culture-logo.png" alt="Culture & Cooperation">
-                        <img src="https://i.ibb.co/Xr0YxR2g/DAAD-LOGO-100-an-os.png" alt="DAAD">
-                        <img src="https://i.ibb.co/k2j629Mh/HRKEFM16.gif" alt="HRK">
+                        <img src="https://cdn.img.epistecnologia.com/assets/partners/universitat-potsdam.png" alt="Universität Potsdam">
+                        <img src="https://cdn.img.epistecnologia.com/assets/partners/bmz-logo.png" alt="BMZ">
+                        <img src="https://cdn.img.epistecnologia.com/assets/partners/culture-logo.png" alt="Culture & Cooperation">
+                        <img src="https://cdn.img.epistecnologia.com/assets/partners/daad-logo-100.png" alt="DAAD">
+                        <img src="https://cdn.img.epistecnologia.com/assets/partners/hrk-logo.gif" alt="HRK">
                         
-                        <img src="https://i.ibb.co/3V9MS9N/1024px-Universita-t-Potsdam-logo-svg.png" alt="Universität Potsdam">
-                        <img src="https://i.ibb.co/QF67Hyr9/BMZ-Logo.png" alt="BMZ">
-                        <img src="https://i.ibb.co/RpLcpmxT/Culture-logo.png" alt="Culture & Cooperation">
-                        <img src="https://i.ibb.co/Xr0YxR2g/DAAD-LOGO-100-an-os.png" alt="DAAD">
-                        <img src="https://i.ibb.co/k2j629Mh/HRKEFM16.gif" alt="HRK">
+                        <img src="https://cdn.img.epistecnologia.com/assets/partners/universitat-potsdam.png" alt="Universität Potsdam">
+                        <img src="https://cdn.img.epistecnologia.com/assets/partners/bmz-logo.png" alt="BMZ">
+                        <img src="https://cdn.img.epistecnologia.com/assets/partners/culture-logo.png" alt="Culture & Cooperation">
+                        <img src="https://cdn.img.epistecnologia.com/assets/partners/daad-logo-100.png" alt="DAAD">
+                        <img src="https://cdn.img.epistecnologia.com/assets/partners/hrk-logo.gif" alt="HRK">
                     </div>
                     <div class="ticker-row reverse">
-                        <img src="https://i.ibb.co/1YLf7HsJ/Logo-DIES-MOI-sin-10-an-os.png" alt="DIES MOI">
-                        <img src="https://i.ibb.co/NdGH67sg/NMT-Logo2021.jpg" alt="NMT">
-                        <img src="https://i.ibb.co/39j2mnth/U-Austral-de-Chile.png" alt="Universidad Austral de Chile">
-                        <img src="https://i.ibb.co/4RYrHfSR/UCSP-en-letras-negras-Arequipa-1.png" alt="UCSP">
+                        <img src="https://cdn.img.epistecnologia.com/assets/partners/dies-moi-logo.png" alt="DIES MOI">
+                        <img src="https://cdn.img.epistecnologia.com/assets/partners/nmt-logo-2021.jpg" alt="NMT">
+                        <img src="https://cdn.img.epistecnologia.com/assets/partners/u-austral-chile.png" alt="Universidad Austral de Chile">
+                        <img src="https://cdn.img.epistecnologia.com/assets/partners/ucsp-arequipa.png" alt="UCSP">
 
-                        <img src="https://i.ibb.co/1YLf7HsJ/Logo-DIES-MOI-sin-10-an-os.png" alt="DIES MOI">
-                        <img src="https://i.ibb.co/NdGH67sg/NMT-Logo2021.jpg" alt="NMT">
-                        <img src="https://i.ibb.co/39j2mnth/U-Austral-de-Chile.png" alt="Universidad Austral de Chile">
-                        <img src="https://i.ibb.co/4RYrHfSR/UCSP-en-letras-negras-Arequipa-1.png" alt="UCSP">
+                        <img src="https://cdn.img.epistecnologia.com/assets/partners/dies-moi-logo.png" alt="DIES MOI">
+                        <img src="https://cdn.img.epistecnologia.com/assets/partners/nmt-logo-2021.jpg" alt="NMT">
+                        <img src="https://cdn.img.epistecnologia.com/assets/partners/u-austral-chile.png" alt="Universidad Austral de Chile">
+                        <img src="https://cdn.img.epistecnologia.com/assets/partners/ucsp-arequipa.png" alt="UCSP">
                     </div>
                 </div>
             </div>`,
@@ -110,7 +110,7 @@ document.addEventListener('mainReady', () => {
                 </div>`,
                 
             zenodo: `
-                <div class="bento-box bento-box--2x2 zenodo-module mobile-full-width" data-id="static-zenodo" style="background-image: url('https://i.ibb.co/x8JbV61H/a-futuristic-digital-artwork-depicting-a-k9-Jb0c-3-R0u8by-Ev-GGOrw-x-Ait-Jamg-RCat9-GLc-O810jg.jpg'); cursor: pointer;">
+                <div class="bento-box bento-box--2x2 zenodo-module mobile-full-width" data-id="static-zenodo" style="background-image: url('https://cdn.img.epistecnologia.com/assets/home/community-feature.jpg'); cursor: pointer;">
                     <div class="card-content">
                         <h3>Únete a la Comunidad</h3>
                         <p>Publica tus trabajos, obtén un DOI y forma parte de nuestro ecosistema de conocimiento abierto.</p>
@@ -126,7 +126,7 @@ document.addEventListener('mainReady', () => {
             allPostsCTA: `
                 <div class="bento-box bento-box--4x3 bento-substack-featured mobile-full-width" 
                     data-url="https://publicaciones.epistecnologia.com/" 
-                    style="background-image: url('https://i.ibb.co/FL1LMXPK/7b4da18ac81f.jpg'); cursor: pointer;">
+                    style="background-image: url('https://cdn.img.epistecnologia.com/assets/home/card-feature-2.jpg'); cursor: pointer;">
                     <div class="card-content">
                         <div class="featured-text">
                             <h4>Explora Todas Nuestras Publicaciones</h4>
@@ -355,7 +355,7 @@ document.addEventListener('mainReady', () => {
             statusText = 'Esta sesión ha concluido';
         }
         
-        const thumbnailUrl = session.thumbnail_url || 'https://i.ibb.co/BV0dKC2h/Portada-EPT-WEB.jpg';
+        const thumbnailUrl = session.thumbnail_url || 'https://cdn.img.epistecnologia.com/assets/covers/portada-ept-web.jpg';
 
         // NUEVO LAYOUT: Tarjeta Dividida (Split Card)
         return `
@@ -450,7 +450,7 @@ document.addEventListener('mainReady', () => {
         const floatingList = document.getElementById('podcast-playlist-list');
         if (floatingList) {
             floatingList.innerHTML = episodes.map((ep, idx) => {
-                const img = ep.thumbnail || 'https://i.ibb.co/hFRyKrxY/logo-epist-v3-1x1-c.png';
+                const img = ep.thumbnail || 'https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png';
                 const date = new Date(ep.pubDate).toLocaleDateString('es-ES', { month: 'short', day: 'numeric' });
                 return `<li class="playlist-item" data-index="${idx}" style="cursor:pointer;">
                             <img src="${img}" class="playlist-item-img">
@@ -680,7 +680,7 @@ document.addEventListener('mainReady', () => {
             this.audio.src = track.enclosure.link;
             this.trackTitle.textContent = track.title;
             this.trackAuthor.textContent = track.author || 'Epistecnología';
-            this.trackImage.src = track.thumbnail || 'https://i.ibb.co/BV0dKC2h/Portada-EPT-WEB.jpg';
+            this.trackImage.src = track.thumbnail || 'https://cdn.img.epistecnologia.com/assets/covers/portada-ept-web.jpg';
             this.audio.play();
             this.playBtn.innerHTML = '<i class="fa-solid fa-pause"></i>';
             
@@ -816,7 +816,7 @@ document.addEventListener('mainReady', () => {
             document.dispatchEvent(new CustomEvent('launch-stories'));
         } 
         else if (dataId === "static-zenodo") {
-            const imageURL = 'https://i.ibb.co/x8JbV61H/a-futuristic-digital-artwork-depicting-a-k9-Jb0c-3-R0u8by-Ev-GGOrw-x-Ait-Jamg-RCat9-GLc-O810jg.jpg';
+            const imageURL = 'https://cdn.img.epistecnologia.com/assets/home/community-feature.jpg';
             const contentHTML = `
                 <img src="${imageURL}" alt="Comunidad Epistecnología en Zenodo" class="modal-post-image">
                 <div class="modal-padded-content">
@@ -854,7 +854,7 @@ document.addEventListener('mainReady', () => {
             if (profile) {
                 // ¡Coincidencia encontrada! Usamos los datos del perfil de Supabase
                 console.log("¡Perfil de investigador encontrado!", profile);
-                authorAvatar = profile.avatar_url || 'https://i.ibb.co/61fJv24/default-avatar.png';
+                authorAvatar = profile.avatar_url || `https://api.dicebear.com/9.x/shapes/svg?seed=${encodeURIComponent(profile.username || profile.display_name || 'author')}`;
                 authorName = profile.display_name; // Usamos el nombre principal del perfil
                 // Si el perfil tiene ORCID, preparamos el HTML para mostrarlo
                 if (profile.orcid) {
@@ -866,7 +866,7 @@ document.addEventListener('mainReady', () => {
                 }
             } else {
                 // No hubo coincidencia, usamos los datos por defecto del post
-                authorAvatar = 'https://i.ibb.co/61fJv24/default-avatar.png';
+                authorAvatar = `https://api.dicebear.com/9.x/shapes/svg?seed=${encodeURIComponent(post.author || 'author')}`;
                 authorName = post.author;
             }
 
@@ -1242,7 +1242,7 @@ document.addEventListener('mainReady', () => {
                 return `
                 <a href="${item.url}" target="_blank" class="result-card">
                     <div class="result-img-wrapper">
-                        <img src="${item.image_url || 'https://i.ibb.co/F42PGTLf/Leonardo-Phoenix-10-A-vibrant-ornate-podcast-artwork-with-a-pr-1.jpg'}" onerror="this.style.display='none'" loading="lazy">
+                        <img src="${item.image_url || 'https://cdn.img.epistecnologia.com/assets/home/podcast-artwork.jpg'}" onerror="this.style.display='none'" loading="lazy">
                         <span class="source-badge">${icon} ${label}</span>
                     </div>
                     <div class="result-info">

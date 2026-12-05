@@ -212,7 +212,7 @@ const NoocApp = {
             });
 
             const baseImg = await loadImage(this.rawImageBlob);
-            const logoEdu = await loadImage('https://i.ibb.co/DHyTWkH0/LOGO-EDU.png');
+            const logoEdu = await loadImage('https://cdn.img.epistecnologia.com/assets/brand/logo-edu.png');
 
             const canvas = document.createElement('canvas');
             canvas.width = 1280; canvas.height = 720; 
@@ -362,7 +362,7 @@ const NoocApp = {
                         postLink: courseUrl,
                         linkTitle: `NOOC: ${title}`,
                         linkDescription: document.getElementById('course-description')?.value || 'Inscríbete, aprende y valida tu conocimiento.',
-                        linkThumb: this.courseData?.thumbnail_url || 'https://i.ibb.co/BV0dKC2h/Portada-EPT-WEB.jpg'
+                        linkThumb: this.courseData?.thumbnail_url || 'https://cdn.img.epistecnologia.com/assets/covers/portada-ept-web.jpg'
                     }
                 });
                 if (troncoError || !tronco?.success) throw new Error("Error con Bluesky al crear el Tronco.");
@@ -376,7 +376,7 @@ const NoocApp = {
                 description: document.getElementById('course-description')?.value || null,
                 institution_name: isInstActive ? document.getElementById('inst-name')?.value : null,
                 institution_logo: isInstActive ? document.getElementById('inst-logo')?.value : null,
-                thumbnail_url: this.courseData?.thumbnail_url || 'https://i.ibb.co/BV0dKC2h/Portada-EPT-WEB.jpg',
+                thumbnail_url: this.courseData?.thumbnail_url || 'https://cdn.img.epistecnologia.com/assets/covers/portada-ept-web.jpg',
                 created_by: this.user.id, 
                 is_published: isPublished,
                 bsky_uri: bskyUri, bsky_cid: bskyCid,

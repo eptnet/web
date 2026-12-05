@@ -14,7 +14,7 @@
     <title>Epistecnología Hub PWA - Democratizando la Ciencia</title>
     <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#b72a1e">
-    <link rel="icon" type="image/png" href="https://i.ibb.co/hFRyKrxY/logo-epist-v3-1x1-c.png">
+    <link rel="icon" type="image/png" href="https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png">
     
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
     <link rel="stylesheet" href="/css/style.css">
@@ -38,7 +38,7 @@
     <header class="desktop-nav">
         <div class="container">
             <a href="/#inicio" class="logo">
-                <img src="https://i.ibb.co/hFRyKrxY/logo-epist-v3-1x1-c.png" alt="Epistecnología Logo">
+                <img src="https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png" alt="Epistecnología Logo">
             </a>
             
             <nav class="main-menu bento-box-nav">
@@ -128,7 +128,7 @@
                 <h4 style="font-family: 'Playfair Display', serif; font-size: 1.2rem; margin-bottom: 15px; color: var(--color-text-primary);">Última Publicación</h4>
                 
                 <a href="#" id="discovery-link" target="_blank" style="display: flex; gap: 15px; text-decoration: none; color: inherit; background: var(--color-background); border: 1px solid var(--color-border); padding: 15px; border-radius: 12px; text-align: left; width: 100%; align-items: center; transition: border-color 0.2s;">
-                    <img id="discovery-img" src="https://i.ibb.co/hFRyKrxY/logo-epist-v3-1x1-c.png" alt="Portada" style="width: 60px; height: 60px; border-radius: 8px; object-fit: cover; border: 1px solid var(--color-border);">
+                    <img id="discovery-img" src="https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png" alt="Portada" style="width: 60px; height: 60px; border-radius: 8px; object-fit: cover; border: 1px solid var(--color-border);">
                     <div style="flex-grow: 1; overflow: hidden;">
                         <span id="discovery-author" style="font-weight: 700; font-size: 0.8rem; color: var(--color-accent); text-transform: uppercase; letter-spacing: 1px;">Cargando autor...</span>
                         <h5 id="discovery-title" style="font-size: 1rem; margin: 3px 0; color: var(--color-text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Buscando en la base de datos...</h5>
@@ -220,7 +220,7 @@
 
                     if (data) {
                         document.getElementById('discovery-link').href = data.url || '#';
-                        document.getElementById('discovery-img').src = data.image_url || 'https://i.ibb.co/hFRyKrxY/logo-epist-v3-1x1-c.png';
+                        document.getElementById('discovery-img').src = data.image_url || 'https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png';
                         document.getElementById('discovery-author').textContent = data.author_name || 'Epistecnología';
                         document.getElementById('discovery-title').textContent = data.title;
                         document.getElementById('discovery-desc').textContent = data.description || '';

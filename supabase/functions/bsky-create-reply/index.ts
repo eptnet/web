@@ -65,7 +65,7 @@ serve(async (req) => {
     // Preparamos el mensaje que se enviará a todos los clientes
     const messagePayload = {
         author: {
-            avatar: profile?.avatar_url || 'https://i.ibb.co/61fJv24/default-avatar.png',
+            avatar: profile?.avatar_url || `https://api.dicebear.com/9.x/shapes/svg?seed=${encodeURIComponent(creds.handle || user.id)}`,
             displayName: profile?.display_name || 'Usuario',
             handle: creds.handle,
         },

@@ -183,7 +183,7 @@ const ProfileApp = {
             document.body.classList.toggle('public-view', !isEditable);
 
             // Poblar tarjeta lateral (sidebar)
-            document.getElementById('profile-card-avatar').src = profile.avatar_url || 'https://i.ibb.co/61fJv24/default-avatar.png';
+            document.getElementById('profile-card-avatar').src = profile.avatar_url || `https://api.dicebear.com/9.x/shapes/svg?seed=${encodeURIComponent(profile.username || profile.id || 'user')}`;
             document.getElementById('profile-card-bio').textContent = profile.bio || '';
 
             // --- LÓGICA DE GAMIFICACIÓN E INSIGNIAS ---
@@ -997,7 +997,7 @@ const ProfileApp = {
                 return `
                     <article class="feed-post" aria-labelledby="post-author-${post.cid}">
                         <div class="post-header">
-                            <img src="${author.avatar || 'https://i.ibb.co/61fJv24/default-avatar.png'}" alt="Avatar de ${author.displayName}" class="post-avatar" loading="lazy">
+                            <img src="${author.avatar || `https://api.dicebear.com/9.x/shapes/svg?seed=${encodeURIComponent(author.handle || author.displayName || 'author')}`}" alt="Avatar de ${author.displayName}" class="post-avatar" loading="lazy">
                             <div class="post-author">
                                 <strong id="post-author-${post.cid}">${author.displayName || author.handle}</strong>
                                 <span class="post-handle">@${author.handle}</span>

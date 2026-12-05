@@ -9,13 +9,13 @@
   "orientation": "portrait",
   "icons": [
     {
-      "src": "https://i.ibb.co/B2t5Fm4x/logo-epist-v3-1x1.png",
+      "src": "https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "https://i.ibb.co/B2t5Fm4x/logo-epist-v3-1x1.png",
+      "src": "https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
