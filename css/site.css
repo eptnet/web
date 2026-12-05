@@ -336,3 +336,64 @@ body.palette-light .main-event-content h3,
 body.palette-light .main-event-content p { 
     color: #ffffff !important; 
 }
+
+/* --- COMPATIBILIDAD CONTENIDO ENRIQUECIDO (QUILL.JS & EDITOR.JS) --- */
+.prose .ql-align-center,
+#summary-content .ql-align-center,
+#modal-article-content .ql-align-center { text-align: center; }
+
+.prose .ql-align-right,
+#summary-content .ql-align-right,
+#modal-article-content .ql-align-right { text-align: right; }
+
+.prose .ql-align-justify,
+#summary-content .ql-align-justify,
+#modal-article-content .ql-align-justify { text-align: justify; }
+
+.prose ul, .prose ol,
+#summary-content ul, #summary-content ol,
+#modal-article-content ul, #modal-article-content ol {
+    padding-left: 1.5rem;
+    margin: 0.75rem 0 1.15rem;
+}
+.prose li, #summary-content li, #modal-article-content li {
+    margin-bottom: 0.4rem;
+}
+.prose blockquote,
+#summary-content blockquote,
+#modal-article-content blockquote {
+    border-left: 3px solid var(--primary-color);
+    margin: 1.25rem 0;
+    padding: 0.5rem 0 0.5rem 1.2rem;
+    color: var(--text-muted);
+    font-style: italic;
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 0 8px 8px 0;
+}
+.prose img,
+#summary-content img,
+#modal-article-content img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 12px;
+    display: block;
+    margin: 1.25rem auto;
+}
+.prose figure.prose-figure,
+#modal-article-content figure.prose-figure {
+    margin: 1.5rem 0;
+    text-align: center;
+}
+.prose figure.prose-figure figcaption,
+#modal-article-content figure.prose-figure figcaption {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-top: 0.5rem;
+}
+.prose a,
+#summary-content a,
+#modal-article-content a {
+    color: var(--primary-color);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}

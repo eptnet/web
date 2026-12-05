@@ -7,6 +7,7 @@ const MicrositeEditorApp = {
     supabase: null,
     user: null,
     currentProject: null,
+    summaryEditor: null,
 
     async init() {
         const SUPABASE_URL = 'https://seyknzlheaxmwztkfxmk.supabase.co';
@@ -21,6 +22,7 @@ const MicrositeEditorApp = {
         if (!activeProjectString) { alert('Selecciona un proyecto primero.'); window.location.href='/inv/dashboard.html'; return; }
         this.currentProject = JSON.parse(activeProjectString);
 
+        this.initializeEditor();
         await this.loadMicrositeData();
         await this.loadRelatedData();
         await this.populateEventSelector();
@@ -167,12 +169,10 @@ const MicrositeEditorApp = {
             content.custom_modules.forEach(moduleData => this.createModule(moduleData.type, moduleData));
         }
 
-        // Dejar el texto listo para TinyMCE
-        document.getElementById('summary-content').value = content.summary?.content || '';
+        // Poblar contenido enriquecido en Quill.js (compatible con HTML previo)
+        if (!this.summaryEditor) this.initializeEditor();
+        this.summaryEditor?.setHTML(content.summary?.content || '');
         this.updatePublicStatusText();
-        
-        // ¡IMPORTANTE! Iniciamos TinyMCE justo DESPUÉS de poblar el contenido
-        this.initializeEditor();
     },
 
     updatePublicStatusText() {
@@ -182,31 +182,18 @@ const MicrositeEditorApp = {
         else { text.textContent = "Borrador Privado"; text.className = "status-text"; }
     },
 
-    // 3. INICIO DE TINYMCE (A prueba de balas)
+    // 3. INICIO DE QUILL.JS v2 (Tema Snow + Subida R2)
     initializeEditor() {
-        if (typeof tinymce === 'undefined') {
-            console.error("TinyMCE no cargó correctamente desde el CDN.");
+        if (this.summaryEditor) return;
+        if (!window.QuillHelper) {
+            console.error("QuillHelper no cargó correctamente.");
             return;
         }
-
-        tinymce.remove(); 
-        
-        tinymce.init({
-            selector: '#summary-content', 
-            // Eliminamos 'textcolor' de aquí porque ya es nativo en la v6
-            plugins: 'autolink lists link charmap', 
-            // 'forecolor' se encarga de pintar el texto
-            toolbar: 'undo redo | bold italic | alignleft aligncenter alignright | bullist numlist | forecolor', 
-            menubar: false, 
-            height: 300, 
+        this.summaryEditor = window.QuillHelper.create('#summary-content', {
             placeholder: 'Desarrolla el contenido central de tu investigación...',
-            skin: document.body.classList.contains('dark-theme') ? 'oxide-dark' : 'oxide',
-            content_css: document.body.classList.contains('dark-theme') ? 'dark' : 'default',
-            setup: function (editor) {
-                editor.on('change', function () {
-                    editor.save(); 
-                });
-            }
+            folder: 'microsites',
+            supabase: this.supabase,
+            minHeight: '260px',
         });
     },
 
@@ -310,7 +297,7 @@ const MicrositeEditorApp = {
             if (error) throw error;
             
             if (targetId === 'summary-content') {
-                tinymce.get('summary-content').setContent(data.text);
+                this.summaryEditor?.setHTML(data.text);
             } else {
                 document.getElementById(targetId).value = data.text.replace(/"/g, '');
             }
@@ -453,7 +440,6 @@ const MicrositeEditorApp = {
     // --- GUARDADO FINAL ---
     async handleFormSubmit(event) {
         event.preventDefault();
-        tinymce.triggerSave();
         
         const saveBtn = document.getElementById('save-btn-header');
         const originalText = saveBtn.innerHTML;
@@ -482,7 +468,7 @@ const MicrositeEditorApp = {
         const micrositeData = {
             cover: { headline: document.getElementById('cover-headline').value, imageUrl: document.getElementById('cover-image-url').value.trim() },
             seo: { imageUrl: document.getElementById('seo-image-url').value.trim() },
-            summary: { content: document.getElementById('summary-content').value },
+            summary: { content: this.summaryEditor ? this.summaryEditor.getHTML() : '' },
             custom_modules: []
         };
 

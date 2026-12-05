@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Editor de Eventos - Epistecnología</title>
     <link rel="icon" type="image/png" href="https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/quill@2/dist/quill.snow.css">
     <link rel="stylesheet" href="/inv/css/event-editor.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    <script src="https://cdn.tiny.cloud/1/wac03ii8izevsozn0if0ssfme0syw62i0zw7szp05f8trx3o/tinymce/6/tinymce.min.js" referrerpolicy="origin"></script>
 </head>
 <body class="dark-theme">
     <header class="editor-main-header">
@@ -88,7 +88,7 @@
                             <label>Sobre el Evento</label>
                             <button type="button" class="btn-ai-text" data-target="event-about"><i class="fa-solid fa-wand-magic-sparkles"></i> Mejorar redacción</button>
                         </div>
-                        <textarea id="event-about" class="tinymce-editor"></textarea>
+                        <div id="event-about" class="quill-editor-host"></div>
                     </div>
 
                     <div class="form-group mt-4">
@@ -96,13 +96,13 @@
                             <label>Llamada a Ponencias (Call for Papers)</label>
                             <button type="button" class="btn-ai-text" data-target="event-call-for-papers"><i class="fa-solid fa-wand-magic-sparkles"></i> Mejorar redacción</button>
                         </div>
-                        <textarea id="event-call-for-papers" class="tinymce-editor"></textarea>
+                        <div id="event-call-for-papers" class="quill-editor-host"></div>
                     </div>
 
                     <div class="form-group mt-4">
                         <label>Mensaje de Agradecimiento Post-Registro</label>
                         <p class="form-hint mb-2">Aparecerá en un modal cuando el usuario vuelva de registrarse con <code>&gracias=true</code> en la URL.</p>
-                        <textarea id="event-thank-you-message" class="tinymce-editor"></textarea>
+                        <div id="event-thank-you-message" class="quill-editor-host"></div>
                     </div>
                 </fieldset>
 
@@ -145,7 +145,9 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/quill@2/dist/quill.js"></script>
     <script src="/js/r2-uploader.js"></script>
+    <script src="/inv/js/quill-helper.js"></script>
     <script type="module" src="/inv/js/event-editor.js"></script>
 </body>
 </html>

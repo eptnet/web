@@ -118,3 +118,68 @@ input:checked + .slider:before { transform: translateX(22px); background-color: 
 .checkbox-item { margin-bottom: 0.5rem; display: flex; align-items: center; gap: 10px; }
 
 @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+/* QUILL.JS v2 (SNOW) - TEMA OSCURO */
+.ql-toolbar.ql-snow {
+    background: var(--bg-dark);
+    border: 1px solid var(--border-color);
+    border-bottom: none;
+    border-radius: var(--radius) var(--radius) 0 0;
+    padding: 8px 10px;
+}
+.ql-container.ql-snow {
+    background: var(--bg-input);
+    border: 1px solid var(--border-color);
+    border-radius: 0 0 var(--radius) var(--radius);
+    color: var(--text-main);
+    font-family: inherit;
+    font-size: 0.95rem;
+}
+.ql-container.ql-snow:focus-within {
+    border-color: var(--primary-color);
+}
+.ql-snow .ql-stroke { stroke: #cbd5e1; }
+.ql-snow .ql-fill { fill: #cbd5e1; }
+.ql-snow .ql-picker { color: #cbd5e1; }
+.ql-snow .ql-picker-options {
+    background: var(--bg-panel);
+    border-color: var(--border-color);
+}
+.ql-snow.ql-toolbar button:hover .ql-stroke,
+.ql-snow.ql-toolbar button.ql-active .ql-stroke,
+.ql-snow.ql-toolbar .ql-picker-label:hover .ql-stroke,
+.ql-snow.ql-toolbar .ql-picker-label.ql-active .ql-stroke { stroke: var(--primary-color); }
+.ql-snow.ql-toolbar button:hover .ql-fill,
+.ql-snow.ql-toolbar button.ql-active .ql-fill { fill: var(--primary-color); }
+.ql-snow.ql-toolbar .ql-picker-label:hover,
+.ql-snow.ql-toolbar .ql-picker-label.ql-active,
+.ql-snow.ql-toolbar .ql-picker-item:hover,
+.ql-snow.ql-toolbar .ql-picker-item.ql-selected { color: var(--primary-color); }
+.ql-editor {
+    min-height: 220px;
+    line-height: 1.7;
+    color: var(--text-main);
+}
+.ql-editor.ql-blank::before { color: var(--text-muted); font-style: normal; }
+.ql-editor a { color: #c084fc; }
+.ql-editor blockquote {
+    border-left: 3px solid var(--primary-color);
+    padding-left: 14px;
+    color: var(--text-muted);
+}
+.ql-editor img {
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--radius);
+}
+.ql-snow .ql-tooltip {
+    background-color: var(--bg-panel);
+    border-color: var(--border-color);
+    color: var(--text-main);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+}
+.ql-snow .ql-tooltip input[type="text"] {
+    background: var(--bg-dark);
+    border-color: var(--border-color);
+    color: var(--text-main);
+}

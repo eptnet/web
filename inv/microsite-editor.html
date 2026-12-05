@@ -6,9 +6,9 @@
     <title>Editor de Microsite - Epistecnología</title>
     
     <link rel="icon" type="image/png" href="https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/quill@2/dist/quill.snow.css">
     <link rel="stylesheet" href="/inv/css/style-editor.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    <script src="https://cdn.tiny.cloud/1/wac03ii8izevsozn0if0ssfme0syw62i0zw7szp05f8trx3o/tinymce/6/tinymce.min.js" referrerpolicy="origin"></script>
 </head>
 <body>
 
@@ -70,7 +70,7 @@
                             <label for="summary-content">Contenido del Proyecto:</label>
                             <button type="button" class="ai-button-text" id="ai-rewrite-summary" title="Simplificar y mejorar redacción con IA"><i class="fa-solid fa-wand-magic-sparkles"></i> Mejorar con IA</button>
                         </div>
-                        <textarea id="summary-content" class="tinymce-editor" placeholder="Desarrolla la idea central de tu investigación..."></textarea>
+                        <div id="summary-content" class="quill-editor-host"></div>
                     </div>
                 </fieldset>
 
@@ -159,7 +159,9 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/quill@2/dist/quill.js"></script>
     <script src="/js/r2-uploader.js"></script>
+    <script src="/inv/js/quill-helper.js"></script>
     <script src="/inv/js/microsite-editor.js"></script>
 </body>
 </html>

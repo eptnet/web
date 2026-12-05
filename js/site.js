@@ -57,10 +57,117 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('nav-project-title').textContent = project.title;
     }
 
+    function escapeHtml(str) {
+        return String(str || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function ensureCredentiallessIframes(html) {
+        return String(html || '').replace(/<iframe\b([^>]*)>/gi, (match, attrs) => {
+            if (/credentialless/i.test(attrs)) return match;
+            return `<iframe credentialless="true"${attrs}>`;
+        });
+    }
+
+    function renderEditorJsList(items, style) {
+        if (!Array.isArray(items) || items.length === 0) return '';
+        const tag = style === 'ordered' ? 'ol' : 'ul';
+        const liHtml = items.map(item => {
+            if (typeof item === 'string') return `<li>${item}</li>`;
+            if (item && typeof item === 'object') {
+                const nested = Array.isArray(item.items) && item.items.length > 0
+                    ? renderEditorJsList(item.items, style)
+                    : '';
+                return `<li>${item.content || ''}${nested}</li>`;
+            }
+            return '';
+        }).join('');
+        return `<${tag}>${liHtml}</${tag}>`;
+    }
+
+    function renderEditorJsBlocks(blocks) {
+        if (!Array.isArray(blocks) || blocks.length === 0) return '';
+        return blocks.map(block => {
+            if (!block || !block.type) return '';
+            const data = block.data || {};
+            switch (block.type) {
+                case 'paragraph':
+                    return data.text ? `<p>${data.text}</p>` : '';
+                case 'header': {
+                    const level = Math.min(6, Math.max(1, Number(data.level) || 2));
+                    return `<h${level}>${data.text || ''}</h${level}>`;
+                }
+                case 'list':
+                    return renderEditorJsList(data.items, data.style);
+                case 'quote': {
+                    const caption = data.caption ? `<cite style="display:block; margin-top:6px; font-style:normal; opacity:0.8;">— ${data.caption}</cite>` : '';
+                    return `<blockquote><p>${data.text || ''}</p>${caption}</blockquote>`;
+                }
+                case 'image': {
+                    const imgUrl = data.file?.url || data.url || '';
+                    if (!imgUrl) return '';
+                    const safeUrl = escapeHtml(imgUrl);
+                    const altText = escapeHtml((data.caption || 'Imagen del artículo').replace(/<[^>]*>/g, ''));
+                    const captionHtml = data.caption ? `<figcaption>${data.caption}</figcaption>` : '';
+                    return `<figure class="prose-figure"><img src="${safeUrl}" alt="${altText}" loading="lazy">${captionHtml}</figure>`;
+                }
+                case 'embed': {
+                    const embedSrc = data.embed || data.source || '';
+                    if (!embedSrc) return '';
+                    const captionHtml = data.caption ? `<figcaption>${data.caption}</figcaption>` : '';
+                    return `<figure class="prose-figure"><div class="embed-responsive"><iframe src="${escapeHtml(embedSrc)}" credentialless="true" allowfullscreen loading="lazy"></iframe></div>${captionHtml}</figure>`;
+                }
+                case 'delimiter':
+                    return '<hr>';
+                case 'code':
+                    return `<pre><code>${escapeHtml(data.code || '')}</code></pre>`;
+                case 'raw':
+                    return ensureCredentiallessIframes(data.html || '');
+                default:
+                    return data.text ? `<p>${data.text}</p>` : '';
+            }
+        }).join('');
+    }
+
+    function renderRichContent(rawContent) {
+        if (rawContent == null) return '';
+
+        // Caso 1: Objeto Editor.js ({ blocks: [...] })
+        if (typeof rawContent === 'object') {
+            if (Array.isArray(rawContent.blocks)) {
+                return renderEditorJsBlocks(rawContent.blocks);
+            }
+            return '';
+        }
+
+        // Caso 2: Cadena de texto (JSON serializado de Editor.js o HTML de Quill/legado)
+        if (typeof rawContent === 'string') {
+            const trimmed = rawContent.trim();
+            if (!trimmed) return '';
+            if (trimmed.startsWith('{')) {
+                try {
+                    const parsed = JSON.parse(trimmed);
+                    if (parsed && Array.isArray(parsed.blocks)) {
+                        return renderEditorJsBlocks(parsed.blocks);
+                    }
+                } catch {
+                    // No era JSON válido; continuar como HTML
+                }
+            }
+            return ensureCredentiallessIframes(trimmed);
+        }
+
+        return '';
+    }
+
     function renderSummary(content) {
         const bento = document.getElementById('summary-bento');
         if (!content?.summary?.content) { bento.style.display = 'none'; return; }
-        document.getElementById('summary-content').innerHTML = content.summary.content;
+        document.getElementById('summary-content').innerHTML = renderRichContent(content.summary.content);
     }
 
     function renderResearchers(authors) {
@@ -179,7 +286,7 @@ document.addEventListener('DOMContentLoaded', () => {
     window.openArticleModal = function(postJsonString) {
         const post = JSON.parse(decodeURIComponent(postJsonString));
         document.getElementById('modal-article-title').textContent = post.title;
-        document.getElementById('modal-article-content').innerHTML = post.content || '<p>Contenido no disponible.</p>';
+        document.getElementById('modal-article-content').innerHTML = renderRichContent(post.content) || '<p>Contenido no disponible.</p>';
         
         // Asignamos el DOI del proyecto si existe
         const doiElement = document.getElementById('modal-article-doi');
@@ -205,13 +312,13 @@ document.addEventListener('DOMContentLoaded', () => {
             let spanClass = (module.type === 'text' || module.type === 'subscription') ? 'span-6' : 'span-12';
             
             if (module.type === 'text') {
-                contentHtml = `<div class="prose">${module.content}</div>`;
+                contentHtml = `<div class="prose">${renderRichContent(module.content)}</div>`;
             } 
             else if (module.type === 'embed') {
                 let embedUrl = module.content;
                 if (embedUrl.includes('youtube.com/watch?v=')) embedUrl = `https://www.youtube.com/embed/${embedUrl.split('v=')[1].split('&')[0]}`;
                 else if (embedUrl.includes('youtu.be/')) embedUrl = `https://www.youtube.com/embed/${embedUrl.split('youtu.be/')[1].split('?')[0]}`;
-                contentHtml = `<div class="embed-responsive"><iframe src="${embedUrl}" allowfullscreen></iframe></div>`;
+                contentHtml = `<div class="embed-responsive"><iframe src="${embedUrl}" credentialless="true" allowfullscreen></iframe></div>`;
             } 
             else if (module.type === 'sponsors' && module.sponsors && module.sponsors.length > 0) {
                 const logosHtml = module.sponsors.map(s => `<a href="${s.siteUrl}" target="_blank"><img src="${s.logoUrl}" class="sponsor-logo" alt="Logo"></a>`).join('');
@@ -219,7 +326,7 @@ document.addEventListener('DOMContentLoaded', () => {
             } 
             else if (module.type === 'subscription') {
                 if (module.url && module.url.includes('substack.com')) {
-                    contentHtml = `<p class="prose" style="text-align:center; margin-bottom:20px;">${module.text}</p><iframe src="${module.url}/embed" width="100%" height="320" style="background:white; border-radius:12px; border:none;" frameborder="0" scrolling="no"></iframe>`;
+                    contentHtml = `<p class="prose" style="text-align:center; margin-bottom:20px;">${module.text}</p><iframe src="${module.url}/embed" credentialless="true" width="100%" height="320" style="background:white; border-radius:12px; border:none;" frameborder="0" scrolling="no"></iframe>`;
                 } else {
                     contentHtml = `<p class="prose" style="text-align:center;">${module.text}</p><div style="text-align:center;"><a href="${module.url}" target="_blank" class="btn btn-primary">Suscribirse</a></div>`;
                 }

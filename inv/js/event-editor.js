@@ -5,6 +5,7 @@ export const EventEditorApp = {
     currentEvent: null,
     currentEditions: [],
     activeEditionId: null,
+    editors: {},
 
     async init() {
         const SUPABASE_URL = 'https://seyknzlheaxmwztkfxmk.supabase.co';
@@ -18,7 +19,7 @@ export const EventEditorApp = {
         this.setupTabEvents();
         this.addEventListeners();
         this.setupImageUploads();
-        await this.initializeEditors();
+        this.initializeEditors();
 
         const activeEventString = sessionStorage.getItem('activeEvent');
         if (activeEventString) {
@@ -31,24 +32,24 @@ export const EventEditorApp = {
     },
 
     initializeEditors() {
-        return new Promise(resolve => {
-            const totalEditors = 3;
-            let initializedEditors = 0;
-            tinymce.init({
-                selector: '#event-about, #event-call-for-papers, #event-thank-you-message',
-                plugins: 'autolink lists link charmap',
-                toolbar: 'undo redo | bold italic | alignleft aligncenter alignright | bullist numlist | link | forecolor',
-                menubar: false,
-                height: 350,
-                skin: document.body.classList.contains('dark-theme') ? 'oxide-dark' : 'oxide',
-                content_css: document.body.classList.contains('dark-theme') ? 'dark' : 'default',
-                setup: (editor) => {
-                    editor.on('init', () => {
-                        initializedEditors++;
-                        if (initializedEditors >= totalEditors) resolve();
-                    });
-                }
-            });
+        if (!window.QuillHelper) {
+            console.error('QuillHelper no cargó correctamente.');
+            return;
+        }
+        const configs = [
+            { id: 'event-about', placeholder: 'Describe de qué trata el evento, objetivos y público...', minHeight: '240px' },
+            { id: 'event-call-for-papers', placeholder: 'Detalla ejes temáticos, fechas clave y requisitos para ponencias...', minHeight: '240px' },
+            { id: 'event-thank-you-message', placeholder: 'Escribe un mensaje de bienvenida tras completar el registro...', minHeight: '180px' },
+        ];
+        configs.forEach(({ id, placeholder, minHeight }) => {
+            if (!this.editors[id]) {
+                this.editors[id] = window.QuillHelper.create(`#${id}`, {
+                    placeholder,
+                    folder: 'events',
+                    supabase: this.supabase,
+                    minHeight,
+                });
+            }
         });
     },
 
@@ -63,9 +64,10 @@ export const EventEditorApp = {
         const content = this.currentEvent.main_content || {};
         document.getElementById('event-seo-image-url').value = content.seo?.imageUrl || '';
         
-        tinymce.get('event-about')?.setContent(content.about || '');
-        tinymce.get('event-call-for-papers')?.setContent(content.callForPapers || '');
-        tinymce.get('event-thank-you-message')?.setContent(this.currentEvent.registration_thank_you_message || '');
+        this.initializeEditors();
+        this.editors['event-about']?.setHTML(content.about || '');
+        this.editors['event-call-for-papers']?.setHTML(content.callForPapers || '');
+        this.editors['event-thank-you-message']?.setHTML(this.currentEvent.registration_thank_you_message || '');
 
         this.updatePublicStatusText();
         this.updatePreviewButton();
@@ -160,7 +162,7 @@ export const EventEditorApp = {
     async handleAIClick(btn) {
         const targetId = btn.dataset.target;
         const isRichText = btn.classList.contains('ai-button-text');
-        const currentContent = isRichText ? tinymce.get(targetId).getContent({format: 'text'}) : document.getElementById(targetId).value;
+        const currentContent = isRichText ? (this.editors[targetId]?.getText() || '') : document.getElementById(targetId).value;
         const projectContext = document.getElementById('event-title').value;
 
         if (!projectContext) return alert('Escribe primero el Título del Evento para darle contexto a la IA.');
@@ -181,7 +183,7 @@ export const EventEditorApp = {
             if (error) throw error;
             
             let result = data.result.replace(/^["']|["']$/g, '').trim();
-            if (isRichText) tinymce.get(targetId).setContent(result);
+            if (isRichText) this.editors[targetId]?.setHTML(result);
             else document.getElementById(targetId).value = result;
         } catch (error) {
             console.error("AI Error:", error);
@@ -397,8 +399,6 @@ export const EventEditorApp = {
         saveButton.disabled = true;
         saveButton.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Guardando...';
 
-        tinymce.triggerSave();
-
         // Limpieza de tu Slug (Si está vacío, usa el título por defecto)
         let slugInput = document.getElementById('event-slug').value.trim();
         if (!slugInput) slugInput = document.getElementById('event-title').value.trim();
@@ -427,11 +427,11 @@ export const EventEditorApp = {
             registration_url: document.getElementById('event-registration-url').value,
             is_public: document.getElementById('event-is-public').checked,
             main_content: {
-                about: tinymce.get('event-about').getContent(),
-                callForPapers: tinymce.get('event-call-for-papers').getContent(),
+                about: this.editors['event-about']?.getHTML() || '',
+                callForPapers: this.editors['event-call-for-papers']?.getHTML() || '',
                 seo: { imageUrl: document.getElementById('event-seo-image-url').value.trim() }
             },
-            registration_thank_you_message: tinymce.get('event-thank-you-message').getContent(),
+            registration_thank_you_message: this.editors['event-thank-you-message']?.getHTML() || '',
             user_id: this.user.id
         };
 
