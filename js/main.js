@@ -172,13 +172,28 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         };
 
+        // Helper seguro para abrir el modal de acceso (sin depender de #login-modal-trigger)
+        const openLoginModal = () => {
+            const modalOverlay = document.getElementById('login-modal-overlay');
+            if (modalOverlay) {
+                modalOverlay.classList.add('is-visible');
+                return;
+            }
+            document.getElementById('login-modal-trigger')?.click();
+        };
+
         // --- Funciones de UI Principales ---
         const showUserUI = async (user) => {
             const guestView = document.getElementById('guest-view');
             const userView = document.getElementById('user-view');
             if (guestView) guestView.style.display = 'none';
             if (userView) userView.style.display = 'flex';
-            
+
+            const dropdownContainer = document.getElementById('create-dropdown-container');
+            if (dropdownContainer && document.body.classList.contains('ept-public-page')) {
+                dropdownContainer.style.display = 'inline-flex';
+            }
+
             // 1. Renderizar Avatar en la cabecera de PC
             const avatarBtn = document.getElementById('user-avatar-link');
             if (avatarBtn && user) {
@@ -190,29 +205,37 @@ document.addEventListener('DOMContentLoaded', () => {
             try {
                 const { data: profile } = await window.supabaseClient
                     .from('profiles')
-                    .select('orcid, display_name, avatar_url')
+                    .select('orcid, display_name, avatar_url, username')
                     .eq('id', user.id)
                     .single();
+
+                if (avatarBtn && profile?.avatar_url) {
+                    avatarBtn.innerHTML = `<img src="${profile.avatar_url}" alt="Perfil">`;
+                }
+
+                const publicProfileLink = document.getElementById('header-public-profile-link');
+                if (publicProfileLink && profile?.username) {
+                    publicProfileLink.href = `/@${encodeURIComponent(profile.username)}`;
+                }
 
                 // Actualiza el menú móvil inteligentemente
                 updateMobileMenuForUser(user, profile);
 
                 const btnCreate = document.getElementById('btn-global-create');
                 const createIcon = document.getElementById('create-icon');
-                const dropdownContainer = document.getElementById('create-dropdown-container'); 
 
                 if (btnCreate && dropdownContainer) {
                     if (profile && profile.orcid && profile.orcid !== '0000') {
                         // ROL: AUTOR (Desbloqueado)
                         btnCreate.classList.remove('create-locked');
                         btnCreate.classList.add('create-unlocked');
-                        createIcon.className = 'fa-solid fa-circle-plus';
-                        btnCreate.onclick = null; 
+                        if (createIcon) createIcon.className = 'fa-solid fa-circle-plus';
+                        btnCreate.onclick = null;
                         dropdownContainer.style.pointerEvents = 'auto';
                     } else {
                         // ROL: USUARIO/PARTICIPANTE (Bloqueado)
-                        dropdownContainer.style.pointerEvents = 'none'; 
-                        btnCreate.style.pointerEvents = 'auto'; 
+                        dropdownContainer.style.pointerEvents = 'none';
+                        btnCreate.style.pointerEvents = 'auto';
                         btnCreate.onclick = () => showToast("💡 Solo autores con ORCID validado pueden crear contenido. Ve a tu perfil para activarlo.");
                     }
                 }
@@ -224,19 +247,24 @@ document.addEventListener('DOMContentLoaded', () => {
             const userView = document.getElementById('user-view');
             if (userView) userView.style.display = 'none';
             if (guestView) guestView.style.display = 'flex';
-            
+
             // Limpia el menú móvil
             updateMobileMenuForUser(null, null);
 
             const btnCreate = document.getElementById('btn-global-create');
             const dropdownContainer = document.getElementById('create-dropdown-container');
-            
+
+            if (dropdownContainer && document.body.classList.contains('ept-public-page')) {
+                dropdownContainer.style.display = 'none';
+                return;
+            }
+
             if (btnCreate && dropdownContainer) {
-                dropdownContainer.style.pointerEvents = 'none'; 
+                dropdownContainer.style.pointerEvents = 'none';
                 btnCreate.style.pointerEvents = 'auto';
                 btnCreate.onclick = () => {
                     showToast("🔑 Inicia sesión para comenzar a crear contenido.");
-                    setTimeout(() => document.getElementById('login-modal-trigger')?.click(), 1500);
+                    setTimeout(openLoginModal, 1200);
                 };
             }
         };
@@ -244,13 +272,8 @@ document.addEventListener('DOMContentLoaded', () => {
         // MULTI-TRIGGER GLOBAL PARA EL MODAL DE ACCESO
         document.addEventListener('click', (e) => {
             if (e.target.closest('.trigger-login-modal')) {
-                e.preventDefault(); 
-                const modalOverlay = document.getElementById('login-modal-overlay');
-                if (modalOverlay) {
-                    modalOverlay.classList.add('is-visible'); 
-                } else {
-                    document.getElementById('login-modal-trigger')?.click();
-                }
+                e.preventDefault();
+                openLoginModal();
             }
         });
 
@@ -266,8 +289,10 @@ document.addEventListener('DOMContentLoaded', () => {
         const applyTheme = (theme) => {
             document.body.classList.toggle("dark-theme", theme === "dark");
             const iconClass = theme === "dark" ? "fa-sun" : "fa-moon";
-            if (themeSwitcherDesktop) themeSwitcherDesktop.querySelector('i').className = `fa-solid ${iconClass}`;
-            if (themeSwitcherMobile) themeSwitcherMobile.querySelector('i').className = `fa-solid ${iconClass}`;
+            const desktopIcon = themeSwitcherDesktop?.querySelector('i');
+            const mobileIcon = themeSwitcherMobile?.querySelector('i');
+            if (desktopIcon) desktopIcon.className = `fa-solid ${iconClass}`;
+            if (mobileIcon) mobileIcon.className = `fa-solid ${iconClass}`;
         };
         
         const toggleTheme = () => {
@@ -284,7 +309,10 @@ document.addEventListener('DOMContentLoaded', () => {
         // --- Asignación de eventos ---
         if (themeSwitcherDesktop) themeSwitcherDesktop.addEventListener("click", toggleTheme);
         if (themeSwitcherMobile) themeSwitcherMobile.addEventListener("click", toggleTheme);
-        if (logoutBtn) logoutBtn.addEventListener('click', async () => { await window.supabaseClient.auth.signOut(); });
+        if (logoutBtn) logoutBtn.addEventListener('click', async (e) => {
+            e.preventDefault();
+            await window.supabaseClient.auth.signOut();
+        });
         
         const loginModalTrigger = document.getElementById('login-modal-trigger');
         const loginModalOverlay = document.getElementById('login-modal-overlay');
@@ -380,7 +408,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (session) {
                 window.open(communityUrl, '_blank');
             } else {
-                document.getElementById('login-modal-trigger')?.click();
+                openLoginModal();
             }
         };
 
@@ -395,9 +423,9 @@ document.addEventListener('DOMContentLoaded', () => {
         if (invitationToken) {
             sessionStorage.setItem('invitation_token', invitationToken);
             window.history.replaceState({}, document.title, window.location.pathname);
-            document.getElementById('login-modal-trigger')?.click();
+            openLoginModal();
         } else if (authAction === 'open') {
-            document.getElementById('login-modal-trigger')?.click();
+            openLoginModal();
             window.history.replaceState({}, document.title, window.location.pathname);
         }
 

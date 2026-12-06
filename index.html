@@ -7,15 +7,15 @@
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
-
     gtag('config', 'G-MBEXC7T1EF');
     </script>
 
+    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Epistecnología | Plataforma de Divulgación Científica y Cultural</title>
+    <title>Epistecnología | Ecosistema Multimedia de Divulgación Científica y Cultural</title>
     <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#b72a1e">
-    <meta name="description" content="Epistecnología: Un ecosistema para la divulgación de conocimiento hecho con Sabiduría.">
+    <meta name="description" content="Epistecnología: Un ecosistema multimedia para la divulgación científica y cultural con rigor citable (ORCID, Zenodo DOI, ISSN 3119-7108).">
 
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://epistecnologia.com/">
@@ -32,325 +32,441 @@
     <link rel="icon" type="image/png" href="https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png">
     <link rel="apple-touch-icon" href="https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png">
 
-    <link rel="stylesheet" href="/css/style.css">
-    <link rel="stylesheet" href="/css/video-player.css">
-    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+
+    <link rel="stylesheet" href="/css/ept-design-system.css">
+    <link rel="stylesheet" href="/css/home-editorial.css">
 </head>
-<body>
-    <!-- Live Bar Persistente -->
+<body class="ept-public-page">
+
+    <!-- Live Bar Persistente (gestionada por /js/applive.js) -->
     <div id="live-announcement-bar" class="live-bar hidden">
         <div class="live-bar-container">
-            <!-- Mini Reproductor (Solo visible en Desktop) -->
             <div id="live-mini-player" class="live-mini-player hidden-mobile"></div>
-            
             <div class="live-info">
                 <span class="live-badge">EN VIVO</span>
                 <p id="live-bar-title" class="live-title">Cargando transmisión...</p>
             </div>
-
             <div class="live-actions">
                 <a href="#" id="live-bar-link" class="btn-live-go">Ir a la sala <i class="fa-solid fa-arrow-right"></i></a>
                 <button id="close-live-bar" class="btn-close-bar" aria-label="Cerrar">&times;</button>
             </div>
         </div>
     </div>
-    <div id="global-plexus-bg" style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -1;">
-        <canvas id="plexus-canvas"></canvas>
-    </div>
 
-    <section class="hero-modern" id="section-hero">
-            <div class="hero-modern-overlay"></div>
-            <canvas id="plexus-canvas" style="position: absolute; inset: 0; z-index: 1; opacity: 0.3;"></canvas>
-
-            <div class="container hero-modern-content">
-                <h1 class="hero-main-title">Tu conocimiento es tu legado.<br><span class="text-gradient">Haz que perdure para siempre.</span></h1>
-                <p class="hero-main-subtitle">Unimos la Sabiduría Cultural con el rigor de la Ciencia. Encuentra, publica y respalda tu trabajo con tecnología de vanguardia y preservación eterna.</p>
-                
-                <div class="hero-search-box">
-                    <div class="search-bar-wrapper modern-search">
-                        <input type="text" class="search-input-cine" placeholder="Busca por autor, tema o escribe una duda..." id="main-search-input">
-                        <button class="search-btn-cine" aria-label="Buscar">
-                            <i class="fa-solid fa-magnifying-glass"></i>
-                        </button>
-                    </div>
-                    
-                    <div class="hero-tags">
-                        <span class="tag-pill" onclick="window.fillSearch('Inteligencia Artificial')">#InteligenciaArtificial</span>
-                        <span class="tag-pill" onclick="window.fillSearch('Filosofía')">#Filosofía</span>
-                        <span class="tag-pill" onclick="window.fillSearch('Tomás de Aquino')">#Tomás de Aquino</span>
-                    </div>
-
-                    <div id="search-results-area" style="display: none; width: 100%; margin-top: 1.5rem; text-align: left; z-index: 20; position: relative;"></div>
-                </div>
-
-                <div class="hero-btn-group mt-4">
-                    <button class="btn-glow-primary trigger-login-modal" onclick="document.getElementById('login-modal-trigger').click()">
-                        <i class="fa-solid fa-user-astronaut"></i> Crear mi Cuenta / Acceder
-                    </button>
-                    <button class="btn-glow-secondary" onclick="document.getElementById('section-infrastructure').scrollIntoView({behavior: 'smooth'})">
-                        Descubrir más <i class="fa-solid fa-arrow-down"></i>
-                    </button>
-                </div>
-            </div>
-        </section>
-
-        <section class="section-padding" id="section-infrastructure" style="background: var(--color-background); position: relative; z-index: 10;">
-            <div class="container">
-                <div class="text-center" style="margin-bottom: 3rem; text-align: center;">
-                    <h2 class="font-display" style="font-size: 2.5rem; margin-bottom: 1rem;">Preserva tu conocimiento</h2>
-                    <p style="color: var(--color-secondary); font-size: 1.1rem; max-width: 700px; margin: 0 auto;">
-                        <i class="fa-solid fa-triangle-exclamation" style="color: #f59e0b;"></i> <strong>Hay una fragilidad digital latente:</strong> Guardar tu trabajo e identidad, en redes sociales es construir sobre arena y para otros. Los algoritmos cambian y el contenido desaparece. <strong style="color: var(--color-primary);">Tu legado merece el búnker digital más seguro del mundo.</strong>
-                    </p>
-                </div>
-
-                <div class="bento-grid-3">
-                    <div class="bento-card-tech">
-                        <img src="https://cdn.img.epistecnologia.com/assets/partners/cern-logo.png" alt="CERN" class="tech-logo">
-                        <h4>Infraestructura CERN</h4>
-                        <p>Tus archivos se guardan en los mismos servidores seguros del Gran Colisionador de Hadrones. Diseñados para durar siglos.</p>
-                    </div>
-                    <div class="bento-card-tech">
-                        <img src="https://about.zenodo.org/static/img/logos/zenodo-gradient-200.png" alt="Zenodo" class="tech-logo" style="height: 30px;">
-                        <h4>DOI Oficial Citable</h4>
-                        <p>Obtén un Identificador de Objeto Digital (DOI) único que hace tu trabajo citable internacionalmente y lo protege contra el plagio.</p>
-                    </div>
-                    <div class="bento-card-tech">
-                        <img src="https://explore.openaire.eu/assets/common-assets/common/Logo_Horizontal.png" alt="OpenAIRE" class="tech-logo" style="height: 30px;">
-                        <h4>Red OpenAIRE (UE)</h4>
-                        <p>Indexación automática y conexión directa con la red de ciencia abierta de la Unión Europea.</p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section class="section-padding" id="section-magazine" style="background: var(--color-surface); border-top: 1px solid var(--color-border); border-bottom: 1px solid var(--color-border);">
-            <div class="container">
-                <div class="magazine-modern-layout">
-                    <div class="magazine-modern-info">
-                        <span class="badge-accent">LA REVISTA OFICIAL</span>
-                        <h2 class="font-display" style="font-size: 2.8rem; margin: 1rem 0;">Epistecnología</h2>
-                        <h3 style="font-weight: 400; font-size: 1.2rem; color: var(--color-secondary); margin-bottom: 2rem;">Revista Internacional de Divulgación Científica y Cultural.</h3>
-                        
-                        <ul class="magazine-features-list">
-                            <li><i class="fa-solid fa-building-columns"></i> Indexada en la <strong>Biblioteca Nacional del Perú</strong></li>
-                            <li><i class="fa-solid fa-fingerprint"></i> <strong>ISSN:</strong> 3119-7108 (En línea)</li>
-                            <li><i class="fa-solid fa-certificate"></i> <strong>Depósito Legal:</strong> 2025-10424</li>
-                        </ul>
-                        
-                        <a href="https://publicaciones.epistecnologia.com" target="_blank" class="btn-glow-primary mt-3" style="display: inline-block;">
-                            <i class="fa-solid fa-book-open"></i> Explorar Hemeroteca
-                        </a>
-                    </div>
-
-                    <div class="magazine-modern-covers">
-                        <div class="cover-stack">
-                            <img src="https://cdn.img.epistecnologia.com/assets/magazine/revista-n02.png" class="m-cover cover-back-left" alt="Edición 3">
-                            <img src="https://cdn.img.epistecnologia.com/assets/magazine/revista-n01.jpg" class="m-cover cover-back-right" alt="Edición 1">
-                            <img src="https://cdn.img.epistecnologia.com/assets/covers/portada-ept-web.jpg" class="m-cover cover-front" alt="Edición Actual">
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-    <div id="inicio"></div>
-
-    </div>
-
-    <header class="desktop-nav">
-        <div class="container">
-            <a href="/" class="logo">
-                <img src="https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png" alt="Epistecnologia Logo">
+    <!-- Header Global Sticky desde el pixel 0 -->
+    <header class="ept-global-header">
+        <div class="ept-container ept-header-inner">
+            <a href="/" class="ept-brand">
+                <img src="https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png" alt="Epistecnología">
+                <span class="ept-brand-wordmark">Epistecnología</span>
             </a>
-            
-            <nav class="main-menu bento-box-nav">
-                <a href="/" class="nav-icon active"><i class="fa-solid fa-house"></i> <span class="nav-text">Inicio</span></a>
-                <a href="/comunidad.html" class="nav-icon"><i class="fa-solid fa-users"></i> <span class="nav-text">Comunidad</span></a>
-                <a href="/live.html" class="nav-icon"><i class="fa-solid fa-tower-broadcast"></i> <span class="nav-text">Live</span></a>
-                
-                <div class="nav-dropdown">
-                    <button class="nav-icon">
-                        <i class="fa-solid fa-layer-group"></i> <span class="nav-text">Ejes</span> <i class="fa-solid fa-chevron-down" style="font-size: 0.7rem;"></i>
-                    </button>
-                    <div class="dropdown-content">
-                        <a href="#"><i class="fa-solid fa-microscope"></i> Histórico-Cultural</a>
-                        <a href="#"><i class="fa-solid fa-book-open"></i> Científico-Tecnológico</a>
-                    </div>
-                </div>
 
-                <a href="/servicios.html" class="nav-icon" font-weight: bold;">
-                    <i class="fa-solid fa-handshake-angle"></i> <span class="nav-text">Servicios</span>
+            <nav class="ept-nav-links" aria-label="Navegación principal">
+                <a href="/" class="ept-nav-link active">Inicio</a>
+                <a href="/live.html" class="ept-nav-link">Live</a>
+                <a href="/comunidad.html" class="ept-nav-link">Comunidad</a>
+                <a href="/edu/index.html" class="ept-nav-link">Campus EDU</a>
+                <a href="/inv/directorio.html" class="ept-nav-link">Directorio</a>
+                <a href="https://publicaciones.epistecnologia.com/" target="_blank" rel="noopener noreferrer" class="ept-nav-link">
+                    Revista <i class="fa-solid fa-arrow-up-right-from-square"></i>
                 </a>
-
-                <a href="https://publicaciones.epistecnologia.com/" class="nav-icon" target="_blank"><i class="fa-solid fa-newspaper"></i> <span class="nav-text">Revista</span></a>
             </nav>
 
-            <div class="actions-area bento-box-nav">
-                
-                <div class="nav-dropdown" id="create-dropdown-container">
-                    <button id="btn-global-create" class="nav-icon create-locked">
-                        <i class="fa-solid fa-lock" id="create-icon"></i> <span class="nav-text">Crear</span>
+            <div class="ept-header-actions">
+                <button type="button" id="btn-reopen-welcome" class="ept-header-pill" title="¿Qué es Epistecnología?">
+                    <i class="fa-regular fa-circle-question"></i>
+                    <span class="hide-sm">¿Qué es EPT?</span>
+                </button>
+
+                <button type="button" class="ept-header-pill ept-header-pill--radio" data-radio-toggle="true" title="Abrir Radio EPT" aria-label="Abrir Radio EPT">
+                    <i class="fa-solid fa-radio" aria-hidden="true"></i>
+                    <span class="ept-radio-eq" aria-hidden="true"><span></span><span></span><span></span></span>
+                    <span class="hide-sm">Radio EPT</span>
+                </button>
+
+                <div class="ept-dropdown" id="create-dropdown-container" style="display: none;">
+                    <button type="button" id="btn-global-create" class="ept-btn ept-btn--secondary ept-btn--sm create-locked">
+                        <i class="fa-solid fa-lock" id="create-icon"></i> <span class="hide-sm">Crear</span>
                     </button>
-                    <div class="dropdown-content dropdown-right" id="create-options">
-                        <a href="/inv/dashboard.html"><i class="fa-solid fa-pen-to-square"></i> Publicar Artículo</a>
-                        <a href="/inv/dashboard.html"><i class="fa-solid fa-calendar-plus"></i> Agendar Evento</a>
+                    <div class="ept-dropdown-menu" id="create-options">
+                        <a href="/inv/dashboard.html"><i class="fa-solid fa-table-columns"></i> Ir al Dashboard</a>
+                        <a href="/inv/editor.html"><i class="fa-solid fa-pen-to-square"></i> Publicar Artículo</a>
+                        <a href="/inv/event-editor.html"><i class="fa-solid fa-calendar-plus"></i> Agendar Evento</a>
                         <a href="/comunidad.html"><i class="fa-solid fa-bolt"></i> Directo Rápido</a>
                     </div>
                 </div>
 
-                <a href="#" class="nav-icon" id="notifications-bell-icon"><i class="fa-solid fa-bell"></i></a>
-                
+                <button type="button" class="ept-icon-btn" id="notifications-bell-icon" title="Notificaciones" aria-label="Notificaciones">
+                    <i class="fa-regular fa-bell"></i>
+                </button>
+
+                <button type="button" class="ept-icon-btn" id="theme-switcher-desktop" title="Cambiar tema claro / oscuro" aria-label="Cambiar tema">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+
                 <div id="guest-view">
-                    <button class="btn-nav-access trigger-login-modal">Acceder</button>
+                    <button type="button" class="ept-btn ept-btn--primary ept-btn--sm trigger-login-modal">Acceder</button>
                 </div>
-                
+
                 <div id="user-view" style="display: none;">
-                    <div class="nav-dropdown">
-                        <button id="user-avatar-link" class="nav-icon-avatar"></button>
-                        <div class="dropdown-content dropdown-right">
-                            <a href="/inv/profile.html"><i class="fa-solid fa-user"></i> Mi Perfil</a>
-                            <a href="#" id="logout-btn-header" style="color: #ef4444;"><i class="fa-solid fa-right-from-bracket"></i> Cerrar Sesión</a>
+                    <div class="ept-dropdown">
+                        <button type="button" id="user-avatar-link" class="ept-avatar-btn" aria-label="Menú de usuario"></button>
+                        <div class="ept-dropdown-menu">
+                            <a href="/inv/dashboard.html"><i class="fa-solid fa-table-columns"></i> Mi Dashboard</a>
+                            <a href="/inv/profile.html"><i class="fa-solid fa-id-card"></i> Mi Perfil</a>
+                            <a href="/" id="header-public-profile-link" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-globe"></i> Ver mi perfil público</a>
+                            <a href="/servicios.html"><i class="fa-solid fa-handshake-angle"></i> Servicios</a>
+                            <hr>
+                            <a href="#" id="logout-btn-header" style="color: var(--ept-danger);"><i class="fa-solid fa-right-from-bracket"></i> Cerrar sesión</a>
                         </div>
                     </div>
                 </div>
-
-                <button class="theme-switcher nav-icon" id="theme-switcher-desktop"><i class="fa-solid fa-moon"></i></button>
             </div>
         </div>
     </header>
 
     <div id="global-toast" class="toast-hidden"></div>
 
-    <main class="container">
-        <div class="bento-grid" id="bento-grid"></div>
-    </main>
+    <!-- Experiencia de Bienvenida Descartable (primera visita + reabrible desde "¿Qué es EPT?") -->
+    <section id="ept-welcome-stage" class="ept-welcome-stage is-hidden" aria-label="Bienvenida a Epistecnología">
+        <div class="ept-container">
+            <div class="ept-welcome-card">
+                <div class="ept-welcome-top">
+                    <span class="ept-welcome-kicker"><i class="fa-solid fa-sparkles"></i> Crea · Divulga · Comparte</span>
+                    <button type="button" id="btn-close-welcome" class="ept-welcome-close" title="Cerrar bienvenida" aria-label="Cerrar bienvenida">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
 
-    <div id="immersion-modal-overlay" class="modal-overlay">
-        <div id="modal-container" class="modal-container">
-            <button id="modal-close-btn" class="modal-close-btn" aria-label="Cerrar">&times;</button>
-            <div id="modal-content" class="modal-content"></div>
-             <div id="modal-share-footer" class="modal-share-footer">
-                <button class="share-btn" data-sharer="facebook" aria-label="Compartir en Facebook"><i class="fa-brands fa-facebook-f"></i></button>
-                <button class="share-btn" data-sharer="linkedin" aria-label="Compartir en LinkedIn"><i class="fa-brands fa-linkedin-in"></i></button>
-                <button class="share-btn" data-sharer="whatsapp" aria-label="Compartir en WhatsApp"><i class="fa-brands fa-whatsapp"></i></button>
-                <button class="share-btn" data-sharer="x" aria-label="Compartir en X"><i class="fa-brands fa-x-twitter"></i></button>
-                <button class="share-btn" data-sharer="bluesky" aria-label="Compartir en Bluesky"><i class="fa-brands fa-bluesky"></i></button>
-                <button class="share-btn" id="copy-link" aria-label="Copiar enlace"><i class="fa-solid fa-link"></i></button>
-            </div>
-        </div>
-    </div>
-    
-    <nav class="bottom-nav">
-        <a href="/#inicio" class="nav-item active"><i class="fa-solid fa-house"></i><span>Inicio</span></a>
-        <a href="/comunidad.html" class="nav-item"><i class="fa-solid fa-users"></i><span>Comunidad</span></a>
-        <a href="/live.html" class="nav-item"><i class="fa-solid fa-tower-broadcast"></i><span>Live</span></a>
-        <button class="nav-item" id="mobile-menu-toggle-btn"><i class="fa-solid fa-bars"></i><span>Más</span></button>
-    </nav>
+                <div class="ept-welcome-head">
+                    <h1>Tu conocimiento es tu legado.<br><em>Haz que perdure para siempre.</em></h1>
+                    <p class="ept-welcome-subtitle">Unimos el Saber Cultural con el rigor de la Ciencia. Encuentra, publica y respalda tu trabajo con tecnología de vanguardia y preservación eterna.</p>
+                </div>
 
-    <div class="mobile-more-menu" id="mobile-more-menu">
-        <div class="mobile-more-menu__content">
-            
-            <div id="mobile-auth-section">
-                <a href="#" data-provider="google" id="login-google-btn-mobile" class="mobile-more-menu__item login-provider-btn"><i class="fa-brands fa-google"></i><span>Iniciar con Google</span></a>
-                <a href="#" data-provider="github" id="login-github-btn-mobile" class="mobile-more-menu__item login-provider-btn"><i class="fa-brands fa-github"></i><span>Iniciar con GitHub</span></a>
-                <a href="#" class="mobile-more-menu__item is-disabled"><i class="fa-brands fa-orcid"></i><span>ORCID (Próximamente)</span></a>
-                <hr>
-            </div>
+                <p class="ept-welcome-story">
+                    Te damos la bienvenida a <strong>Epistecnología</strong>, una plataforma abierta de divulgación científica y cultural que pone la tecnología al servicio del conocimiento con Sabiduría. Aquí, investigadores, docentes, divulgadores y curiosos del saber encuentran un espacio para crear, explorar y compartir contenidos académicos y culturales. Como investigador, únete y crea desde artículos, pósteres, podcasts hasta videos, eventos híbridos, transmisiones en vivo y mucho más, dales un DOI y haz que tus creaciones sean citables.
+                </p>
 
-            <a href="/servicios.html" class="mobile-more-menu__item" style="color: var(--color-accent); font-weight: bold;">
-                <i class="fa-solid fa-handshake-angle"></i><span>Servicios y Producción</span>
-            </a>
-            
-            <div style="padding: 15px 20px 5px; font-size: 0.75rem; color: var(--color-secondary); text-transform: uppercase; letter-spacing: 1px; font-weight: bold;">Ejes Temáticos</div>
-            <a href="#" class="mobile-more-menu__item"><i class="fa-solid fa-microscope"></i><span>Histórico-Cultural</span></a>
-            <a href="#" class="mobile-more-menu__item"><i class="fa-solid fa-book-open"></i><span>Científico-Tecnológico</span></a>
-            
-            <hr>
-            
-            <a href="https://publicaciones.epistecnologia.com/" target="_blank" class="mobile-more-menu__item">
-                <i class="fa-solid fa-newspaper"></i><span>Revista</span> 
-                <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.7rem; margin-left: auto; opacity: 0.5;"></i>
-            </a>
+                <div class="ept-welcome-pillars">
+                    <article class="ept-pillar">
+                        <span class="ept-pillar__icon"><i class="fa-solid fa-tower-broadcast"></i></span>
+                        <h3>Medio Vivo</h3>
+                        <p>Revista digital en Substack, <strong>Radio EPT</strong> y podcasts (<em>DiCiencia</em> y <em>EPT Talk</em>), video-podcasts y transmisiones en vivo en <strong>EPT Live</strong>.</p>
+                    </article>
+                    <article class="ept-pillar">
+                        <span class="ept-pillar__icon"><i class="fa-solid fa-certificate"></i></span>
+                        <h3>Rigor Citable</h3>
+                        <p>Publicación abierta con <strong>DOI oficial</strong> preservado en <strong>CERN / Zenodo / OpenAIRE</strong>, identidad <strong>ORCID</strong> y revista con <strong>ISSN 3119-7108</strong>.</p>
+                    </article>
+                    <article class="ept-pillar">
+                        <span class="ept-pillar__icon"><i class="fa-solid fa-layer-group"></i></span>
+                        <h3>Fábrica para Creadores</h3>
+                        <p>Workspace propio para investigadores: micrositios de proyectos, estudio de redacción con IA, organización de congresos, cursos NOOC y ágora comunitaria.</p>
+                    </article>
+                </div>
 
-            <hr>
-            <button class="mobile-more-menu__item" id="theme-switcher-mobile"><i class="fa-solid fa-moon"></i><span>Cambiar Tema</span></button>
-            <button class="mobile-more-menu__item" id="mobile-more-menu-close"><i class="fa-solid fa-xmark"></i><span>Cerrar Menú</span></button>
-        </div>
-    </div>
-    
-    <div class="overlay" id="overlay"></div>
-    
-    <!-- *** INICIO DEL REPRODUCTOR Y RADIO FLOTANTE *** -->
-    <!-- Botón Flotante para invocar la Radio (Animado) -->
-    <button id="floating-radio-btn" class="radio-fab-animated" aria-label="Abrir Radio">
-        <!-- SVG para el texto giratorio -->
-        <svg viewBox="0 0 100 100" class="radio-text-ring">
-            <path id="textPath" d="M 50, 50 m -35, 0 a 35,35 0 1,1 70,0 a 35,35 0 1,1 -70,0" fill="transparent" />
-            <text>
-                <textPath href="#textPath" startOffset="0" class="radio-text">
-                    EPT-RADIO 📻 24/7 🎙️ EPT RADIO 24/7 
-                </textPath>
-            </text>
-        </svg>
-        <!-- Círculo central con el icono -->
-        <div class="radio-fab-inner">
-            <i class="fa-solid fa-radio"></i>
-        </div>
-    </button>
-
-    <div id="persistent-audio-player" class="persistent-audio-player" style="display: none;">
-        
-        <!-- Panel de Lista de Reproducción (Oculto por defecto) -->
-        <div id="podcast-playlist-panel" class="podcast-playlist-panel" style="display: none;">
-            <div class="playlist-header">
-                <h4>📻 EPT Radio</h4>
-                <button id="close-playlist-btn" title="Cerrar lista">&times;</button>
-            </div>
-            <ul id="podcast-playlist-list">
-                <!-- Se inyecta desde JS -->
-            </ul>
-        </div>
-
-        <div id="player-content" class="player-content">
-            <button id="player-minimize-btn" title="Minimizar reproductor"><i class="fa-solid fa-chevron-down"></i></button>
-            
-            <div class="track-info">
-                <img id="player-track-image" src="https://placehold.co/56x56/242526/e4e6eb?text=EPT" alt="Carátula">
-                <div class="track-text">
-                    <p id="player-track-title">Selecciona un episodio</p>
-                    <p id="player-track-author">Epistecnología Podcast</p>
+                <div class="ept-welcome-actions">
+                    <button type="button" id="btn-welcome-explore" class="ept-btn ept-btn--primary">
+                        Explorar el medio <i class="fa-solid fa-arrow-down"></i>
+                    </button>
+                    <button type="button" id="btn-welcome-author" class="ept-btn ept-btn--secondary">
+                        <i class="fa-solid fa-feather-pointed"></i> Soy investigador / Quiero divulgar
+                    </button>
+                    <span class="ept-welcome-note">ISSN 3119-7108 · Depósito Legal 2025-10424 · CERN / Zenodo</span>
                 </div>
             </div>
-            <div class="player-controls">
-                <button id="player-rewind-btn" title="Anterior"><i class="fa-solid fa-backward-step"></i></button>
-                <button id="player-play-btn" title="Reproducir/Pausa"><i class="fa-solid fa-play"></i></button>
-                <button id="player-forward-btn" title="Siguiente"><i class="fa-solid fa-forward-step"></i></button>
-                <button id="player-playlist-btn" title="Ver Lista"><i class="fa-solid fa-list-ul"></i></button>
-            </div>
-            <div class="player-timeline">
-                <span id="player-current-time">0:00</span>
-                <input type="range" id="player-timeline-slider" value="0" min="0" max="100">
-                <span id="player-duration">0:00</span>
-            </div>
-            <div class="player-volume">
-                <i class="fa-solid fa-volume-high"></i>
-                <input type="range" id="player-volume-slider" value="100" min="0" max="100">
-            </div>
-            <button id="player-close-btn" title="Cerrar reproductor">&times;</button>
         </div>
-    </div>
-    <!-- *** FIN DEL REPRODUCTOR *** -->
+    </section>
 
+    <main id="inicio">
+        <!-- 1. Banda Condicional En Vivo / Próximo Evento -->
+        <div class="ept-container">
+            <section id="next-event-bento" class="ept-next-event-band" style="display: none;" aria-label="Próxima transmisión"></section>
+        </div>
+
+        <!-- 2. Cabecera Editorial + Buscador sobre knowledge_base -->
+        <section class="ept-masthead" aria-label="Cabecera y búsqueda editorial">
+            <div class="ept-container">
+                <div class="ept-masthead-grid">
+                    <div>
+                        <span class="ept-masthead-kicker">Divulgación científica y cultural · Edición abierta</span>
+                        <h1 class="ept-masthead-title">Conocimiento hecho con Sabiduría.</h1>
+                        <p class="ept-masthead-sub">Ensayos, investigaciones, podcasts y transmisiones firmados por investigadores y divulgadores verificados.</p>
+                    </div>
+
+                    <div class="ept-search-box">
+                        <div class="ept-search-field">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="text" id="main-search-input" placeholder="Buscar artículos, autores o temas en el archivo..." autocomplete="off">
+                            <button type="button" id="main-search-clear" class="ept-search-clear" aria-label="Limpiar búsqueda">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </div>
+                        <div class="ept-search-tags">
+                            <span class="ept-search-tags__label">Explorar:</span>
+                            <button type="button" class="ept-topic-pill" onclick="window.fillSearch('Inteligencia Artificial')">Inteligencia Artificial</button>
+                            <button type="button" class="ept-topic-pill" onclick="window.fillSearch('Filosofía')">Filosofía</button>
+                            <button type="button" class="ept-topic-pill" onclick="window.fillSearch('Ciencia')">Ciencia</button>
+                            <button type="button" class="ept-topic-pill" onclick="window.fillSearch('Educación')">Educación</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="search-results-area" class="ept-search-results" aria-live="polite"></div>
+            </div>
+        </section>
+
+        <!-- 3. Primera Plana (Revista → Substack en nueva pestaña) -->
+        <section class="ept-section" id="seccion-revista" aria-label="Primera plana de la Revista">
+            <div class="ept-container">
+                <div class="ept-section-header">
+                    <div class="ept-section-header__copy">
+                        <span>Revista Epistecnología · ISSN 3119-7108</span>
+                        <h2>Primera Plana</h2>
+                    </div>
+                    <a href="https://publicaciones.epistecnologia.com/" target="_blank" rel="noopener noreferrer" class="ept-section-link">
+                        Explorar hemeroteca completa <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                    </a>
+                </div>
+
+                <div class="ept-frontpage-hero" id="frontpage-hero">
+                    <div id="frontpage-lead">
+                        <div class="ept-skeleton" style="aspect-ratio: 16/9; margin-bottom: 1rem;"></div>
+                        <div class="ept-skeleton" style="height: 28px; width: 80%; margin-bottom: 0.65rem;"></div>
+                        <div class="ept-skeleton" style="height: 16px; width: 100%;"></div>
+                    </div>
+                    <aside class="ept-recent-stack" id="frontpage-recent">
+                        <p class="ept-recent-stack__label">Publicaciones recientes</p>
+                        <div class="ept-skeleton" style="height: 92px; margin-bottom: 0.9rem;"></div>
+                        <div class="ept-skeleton" style="height: 92px; margin-bottom: 0.9rem;"></div>
+                        <div class="ept-skeleton" style="height: 92px;"></div>
+                    </aside>
+                </div>
+
+                <div class="ept-editorial-grid" id="frontpage-grid">
+                    <div class="ept-skeleton" style="height: 310px;"></div>
+                    <div class="ept-skeleton" style="height: 310px;"></div>
+                    <div class="ept-skeleton" style="height: 310px;"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. Escaparate Multimedia Destacado (Audio Podcasts + Video-Podcast / EPT Live) -->
+        <section class="ept-section" id="seccion-multimedia" aria-label="Escaparate multimedia de audio y video">
+            <div class="ept-container">
+                <div class="ept-section-header">
+                    <div class="ept-section-header__copy">
+                        <span>Audio y Audiovisual</span>
+                        <h2>Radio, Podcasts y EPT Live</h2>
+                    </div>
+                    <a href="/live.html" class="ept-section-link">
+                        Ir a EPT Live y grabaciones <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                </div>
+
+                <div class="ept-multimedia-layout">
+                    <!-- Columna Audio: DiCiencia & EPT Talk -->
+                    <div class="ept-media-panel">
+                        <div class="ept-media-panel__head">
+                            <h3><i class="fa-solid fa-podcast"></i> Podcasts &amp; Radio EPT</h3>
+                            <button type="button" class="ept-btn ept-btn--secondary ept-btn--sm" data-radio-toggle="true">
+                                <i class="fa-solid fa-radio"></i> Abrir Radio
+                            </button>
+                        </div>
+
+                        <div id="multimedia-podcast-list" class="ept-podcast-list">
+                            <div class="ept-skeleton" style="height: 70px;"></div>
+                            <div class="ept-skeleton" style="height: 70px;"></div>
+                            <div class="ept-skeleton" style="height: 70px;"></div>
+                        </div>
+
+                        <div class="ept-media-panel__foot">
+                            <span style="font-size: 0.78rem; color: var(--ept-text-muted);">Reproducción persistente mientras navegas</span>
+                            <a href="https://publicaciones.epistecnologia.com/s/diciencias" target="_blank" rel="noopener noreferrer" class="ept-section-link">
+                                Todos los episodios <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Columna Video: Video-Podcasts horizontales 16:9 (ondemand_videos) -->
+                    <div class="ept-media-panel">
+                        <div class="ept-media-panel__head">
+                            <h3><i class="fa-brands fa-youtube"></i> Video-Podcasts y Sesiones</h3>
+                            <a href="/live.html" class="ept-section-link">Ver biblioteca <i class="fa-solid fa-arrow-right"></i></a>
+                        </div>
+
+                        <div id="multimedia-video-grid" class="ept-video-grid">
+                            <div class="ept-skeleton" style="aspect-ratio: 16/9;"></div>
+                            <div class="ept-skeleton" style="aspect-ratio: 16/9;"></div>
+                        </div>
+
+                        <div class="ept-media-panel__foot">
+                            <span style="font-size: 0.78rem; color: var(--ept-text-muted);">Debates sociotécnicos, charlas y conferencias abiertas</span>
+                            <a href="https://www.youtube.com/@epistecnologia?sub_confirmation=1" target="_blank" rel="noopener noreferrer" class="ept-section-link">
+                                Canal de YouTube <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. Invitación a Autores y Respaldo Institucional (The Conversation) -->
+        <section class="ept-section ept-section--flush-bottom" id="seccion-autores" aria-label="Invitación a investigadores y autores">
+            <div class="ept-container">
+                <div class="ept-authors-band">
+                    <div class="ept-authors-copy">
+                        <span class="ept-authors-kicker">Crea · Divulga · Comparte</span>
+                        <h2>Tu conocimiento es tu legado. Haz de Epistecnología tu casa de divulgación.</h2>
+                        <p>Unimos el Saber Cultural con el rigor de la Ciencia. Publicar únicamente en redes sociales construye sobre arena; aquí tus artículos, pósteres, podcasts, videos y eventos híbridos obtienen respaldo permanente, DOI citable y preservación eterna.</p>
+
+                        <ul class="ept-authors-benefits">
+                            <li><i class="fa-solid fa-check"></i> <span><strong>DOI oficial vía Zenodo / CERN</strong> para hacer citable cada obra.</span></li>
+                            <li><i class="fa-solid fa-check"></i> <span><strong>Micrositios dedicados</strong> (`/p/proyecto`) y perfil `/@usuario` con ORCID.</span></li>
+                            <li><i class="fa-solid fa-check"></i> <span><strong>Estudio con IA</strong> para transformar papers en artículos, hilos y guiones.</span></li>
+                            <li><i class="fa-solid fa-check"></i> <span><strong>EPT Live y Congresos</strong> con salas propias, ponentes y comunidad abierta.</span></li>
+                        </ul>
+
+                        <div class="ept-authors-actions">
+                            <button type="button" id="btn-authors-cta" class="ept-btn ept-btn--primary">
+                                <i class="fa-solid fa-user-plus"></i> Crear mi cuenta de autor
+                            </button>
+                            <a href="/comunidad.html" class="ept-btn ept-btn--secondary">
+                                <i class="fa-solid fa-users"></i> Explorar Comunidad
+                            </a>
+                            <a href="/inv/directorio.html" class="ept-btn ept-btn--ghost">
+                                Ver Red de Investigadores
+                            </a>
+                        </div>
+
+                        <div class="ept-trust-seals">
+                            <span class="ept-trust-seals__label">Preservación e identidad respaldadas por estándares abiertos</span>
+                            <span class="ept-trust-seal">
+                                <img src="https://cdn.img.epistecnologia.com/assets/partners/cern-logo.png" alt="CERN"> CERN
+                            </span>
+                            <span class="ept-trust-seal"><i class="fa-solid fa-fingerprint"></i> Zenodo DOI</span>
+                            <span class="ept-trust-seal"><i class="fa-solid fa-earth-europe"></i> OpenAIRE</span>
+                            <span class="ept-trust-seal"><i class="fa-brands fa-orcid"></i> ORCID</span>
+                        </div>
+                    </div>
+
+                    <aside class="ept-magazine-showcase" aria-label="Revista Oficial Epistecnología">
+                        <div class="ept-magazine-covers">
+                            <img src="https://cdn.img.epistecnologia.com/assets/magazine/revista-n01.jpg" alt="Revista Epistecnología N°1" loading="lazy">
+                            <img src="https://cdn.img.epistecnologia.com/assets/magazine/revista-n02.png" alt="Revista Epistecnología N°2" loading="lazy">
+                            <img src="https://cdn.img.epistecnologia.com/assets/covers/portada-ept-web.jpg" alt="Edición Actual Epistecnología" loading="lazy">
+                        </div>
+
+                        <div>
+                            <h3 style="margin: 0 0 0.25rem 0; font-family: var(--ept-font-serif); font-size: 1.2rem;">Revista Oficial Epistecnología</h3>
+                            <p style="margin: 0 0 0.85rem 0; font-size: 0.84rem; color: var(--ept-text-secondary);">Revista Internacional de Divulgación Científica y Cultural.</p>
+                            <ul class="ept-magazine-credentials">
+                                <li><i class="fa-solid fa-building-columns"></i> Indexada en la <strong>Biblioteca Nacional del Perú</strong></li>
+                                <li><i class="fa-solid fa-fingerprint"></i> <strong>ISSN:</strong> 3119-7108 (En línea)</li>
+                                <li><i class="fa-solid fa-certificate"></i> <strong>Depósito Legal:</strong> 2025-10424</li>
+                            </ul>
+                        </div>
+
+                        <a href="https://publicaciones.epistecnologia.com/" target="_blank" rel="noopener noreferrer" class="ept-btn ept-btn--secondary" style="width: 100%;">
+                            <i class="fa-solid fa-book-open"></i> Explorar Hemeroteca
+                        </a>
+                    </aside>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer Global Unificado -->
+    <footer class="ept-global-footer">
+        <div class="ept-footer-allies">
+            <div class="ept-container">
+                <p class="ept-footer-allies__label">Redes, instituciones y aliados académicos</p>
+                <div class="ept-footer-allies__grid">
+                    <img src="https://cdn.img.epistecnologia.com/assets/partners/cern-logo.png" alt="CERN" loading="lazy">
+                    <img src="https://cdn.img.epistecnologia.com/assets/partners/universitat-potsdam.png" alt="Universität Potsdam" loading="lazy">
+                    <img src="https://cdn.img.epistecnologia.com/assets/partners/daad-logo-100.png" alt="DAAD" loading="lazy">
+                    <img src="https://cdn.img.epistecnologia.com/assets/partners/hrk-logo.gif" alt="HRK" loading="lazy">
+                    <img src="https://cdn.img.epistecnologia.com/assets/partners/dies-moi-logo.png" alt="DIES MOI" loading="lazy">
+                    <img src="https://cdn.img.epistecnologia.com/assets/partners/u-austral-chile.png" alt="Universidad Austral de Chile" loading="lazy">
+                    <img src="https://cdn.img.epistecnologia.com/assets/partners/ucsp-arequipa.png" alt="UCSP" loading="lazy">
+                    <img src="https://cdn.img.epistecnologia.com/assets/partners/bmz-logo.png" alt="BMZ" loading="lazy">
+                </div>
+            </div>
+        </div>
+
+        <div class="ept-container">
+            <div class="ept-footer-grid">
+                <div class="ept-footer-brand">
+                    <a href="/" class="ept-brand">
+                        <img src="https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png" alt="Epistecnología">
+                        <span class="ept-brand-wordmark">Epistecnología</span>
+                    </a>
+                    <p>Ecosistema digital donde la tecnología se pone al servicio de la divulgación científica y cultural con Sabiduría.</p>
+                    <div class="ept-footer-socials">
+                        <a href="https://www.linkedin.com/in/henryamarquezm/" target="_blank" rel="noopener noreferrer" class="ept-icon-btn" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+                        <a href="https://www.youtube.com/@epistecnologia?sub_confirmation=1" target="_blank" rel="noopener noreferrer" class="ept-icon-btn" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+                        <a href="https://publicaciones.epistecnologia.com/" target="_blank" rel="noopener noreferrer" class="ept-icon-btn" aria-label="Substack"><i class="fa-solid fa-newspaper"></i></a>
+                    </div>
+                </div>
+
+                <div class="ept-footer-col">
+                    <h4>Ecosistema</h4>
+                    <div class="ept-footer-links">
+                        <a href="/">Inicio</a>
+                        <a href="https://publicaciones.epistecnologia.com/" target="_blank" rel="noopener noreferrer">Revista Oficial</a>
+                        <a href="/live.html">EPT Live y Grabaciones</a>
+                        <a href="/comunidad.html">Comunidad Global</a>
+                        <a href="/edu/index.html">Campus EDU</a>
+                        <a href="/inv/directorio.html">Directorio de Investigadores</a>
+                    </div>
+                </div>
+
+                <div class="ept-footer-col">
+                    <h4>Identidad Intelectual</h4>
+                    <div class="ept-footer-links">
+                        <a href="https://doi.org/10.5281/zenodo.16403615" target="_blank" rel="noopener noreferrer" title="DOI de la Plataforma">
+                            <img src="https://zenodo.org/badge/DOI/10.5281/zenodo.16403615.svg" alt="DOI Plataforma" class="ept-footer-doi-badge">
+                        </a>
+                        <a href="https://orcid.org/0009-0008-3022-5207" target="_blank" rel="noopener noreferrer">
+                            <i class="fa-brands fa-orcid" style="color: var(--ept-orcid);"></i> ORCID Director
+                        </a>
+                        <span style="font-size: 0.82rem; color: var(--ept-text-muted);">ISSN 3119-7108 · Depósito Legal 2025-10424</span>
+                        <span style="font-size: 0.82rem; color: var(--ept-text-muted);"><strong>Director:</strong> Henry Márquez</span>
+                    </div>
+                </div>
+
+                <div class="ept-footer-col">
+                    <h4>Autores y Contacto</h4>
+                    <div class="ept-footer-links">
+                        <a href="/inv/dashboard.html">Workspace del Investigador</a>
+                        <a href="/servicios.html">Servicios y Producción</a>
+                        <a href="mailto:hmarquez@epistecnologia.com">
+                            <i class="fa-solid fa-envelope" style="color: var(--ept-accent);"></i> hmarquez@epistecnologia.com
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="ept-footer-bottom">
+                <span>&copy; <span id="ept-footer-year"></span> Epistecnología. Todos los derechos reservados.</span>
+                <span>Ciencia abierta · Preservación digital</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modal de Acceso -->
     <div id="login-modal-overlay" class="modal-overlay">
         <div class="modal login-modal">
             <header class="modal-header">
                 <h2>Accede a Epistecnología</h2>
-                <button id="login-modal-close-btn" class="modal-close-btn">&times;</button>
+                <button id="login-modal-close-btn" class="modal-close-btn" aria-label="Cerrar">&times;</button>
             </header>
             <main class="modal-content">
-                <p>Usa tu cuenta preferida para continuar. Al iniciar sesión, podrás acceder a tu panel de investigador y participar en la comunidad.</p>
+                <p>Usa tu cuenta preferida para continuar. Al iniciar sesión podrás acceder a tu panel de investigador, validar tu ORCID y participar en la comunidad.</p>
                 <div class="login-options">
                     <a href="#" class="login-provider-btn" data-provider="google">
                         <i class="fa-brands fa-google"></i> Continuar con Google
@@ -363,80 +479,55 @@
         </div>
     </div>
 
-    <footer class="site-footer">
-        <div class="container footer-content">
-            <div class="footer-column" style="max-width: 300px;">
-                <img src="https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png" alt="Epistecnología Logo" style="height: 45px; margin-bottom: 1rem;">
-                <p class="footer-logo-text" style="font-family: 'Playfair Display', serif; font-size: 1.5rem; color: var(--color-text-primary);">Epistecnología</p>
-                <p style="margin-bottom: 1.5rem;">Un ecosistema digital donde la tecnología se pone al servicio de la divulgación académica y cultural.</p>
-                <div class="social-footer">
-                    <a href="#" aria-label="X"><i class="fa-brands fa-x-twitter"></i></a>
-                    <a href="https://www.linkedin.com/in/henryamarquezm/" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
-                    <a href="https://www.youtube.com/@epistecnologia?sub_confirmation=1" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
-                </div>
+    <!-- Navegación Móvil PWA -->
+    <nav class="bottom-nav" aria-label="Navegación móvil">
+        <a href="/" class="nav-item active"><i class="fa-solid fa-house"></i><span>Inicio</span></a>
+        <a href="/comunidad.html" class="nav-item"><i class="fa-solid fa-users"></i><span>Comunidad</span></a>
+        <a href="/live.html" class="nav-item"><i class="fa-solid fa-tower-broadcast"></i><span>Live</span></a>
+        <button type="button" class="nav-item" id="mobile-menu-toggle-btn"><i class="fa-solid fa-bars"></i><span>Más</span></button>
+    </nav>
+
+    <div class="mobile-more-menu" id="mobile-more-menu">
+        <div class="mobile-more-menu__content">
+            <div id="mobile-auth-section">
+                <a href="#" data-provider="google" id="login-google-btn-mobile" class="mobile-more-menu__item login-provider-btn"><i class="fa-brands fa-google"></i><span>Iniciar con Google</span></a>
+                <a href="#" data-provider="github" id="login-github-btn-mobile" class="mobile-more-menu__item login-provider-btn"><i class="fa-brands fa-github"></i><span>Iniciar con GitHub</span></a>
+                <hr>
             </div>
 
-            <div class="footer-column">
-                <h4 class="footer-heading">Navegación</h4>
-                <div class="footer-badges">
-                    <a href="/" class="footer-link">Inicio</a>
-                    <a href="https://publicaciones.epistecnologia.com/" target="_blank" class="footer-link">Revista Oficial</a>
-                    <a href="/comunidad.html" class="footer-link">Comunidad Global</a>
-                    <a href="/live.html" class="footer-link">Ágoras y Eventos</a>
-                </div>
-            </div>
-
-            <div class="footer-column">
-                <h4 class="footer-heading">Identidad Intelectual</h4>
-                <div class="footer-badges">
-                    <a href="https://doi.org/10.5281/zenodo.16403615" target="_blank" rel="noopener noreferrer" title="DOI de la Plataforma">
-                        <img src="https://zenodo.org/badge/DOI/10.5281/zenodo.16403615.svg" alt="DOI" style="margin-bottom: 5px;">
-                    </a>
-                    <a href="https://orcid.org/0009-0008-3022-5207" class="footer-link" target="_blank" rel="noopener noreferrer" title="Perfil ORCID">
-                        <i class="fa-brands fa-orcid" style="color:#A6CE39;"></i> ORCID Director
-                    </a>
-                    <p style="font-size: 0.8rem; margin-top: 10px; color: var(--color-text-secondary);"><strong>Director:</strong> Henry Márquez</p>
-                </div>
-            </div>
-
-            <div class="footer-column">
-                <h4 class="footer-heading">Contacto Editorial</h4>
-                <a href="mailto:hmarquez@epistecnologia.com" class="footer-link">
-                    <i class="fa-solid fa-envelope" style="color: var(--color-accent);"></i> hmarquez@epistecnologia.com
-                </a>
-            </div>
+            <button type="button" class="mobile-more-menu__item" id="btn-reopen-welcome-mobile"><i class="fa-regular fa-circle-question"></i><span>¿Qué es Epistecnología?</span></button>
+            <a href="/edu/index.html" class="mobile-more-menu__item"><i class="fa-solid fa-graduation-cap"></i><span>Campus EDU</span></a>
+            <a href="/inv/directorio.html" class="mobile-more-menu__item"><i class="fa-solid fa-address-book"></i><span>Directorio de Investigadores</span></a>
+            <a href="https://publicaciones.epistecnologia.com/" target="_blank" rel="noopener noreferrer" class="mobile-more-menu__item">
+                <i class="fa-solid fa-newspaper"></i><span>Revista Oficial</span>
+                <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.72rem; margin-left: auto; opacity: 0.55;"></i>
+            </a>
+            <a href="/servicios.html" class="mobile-more-menu__item"><i class="fa-solid fa-handshake-angle"></i><span>Servicios y Producción</span></a>
+            <hr>
+            <button type="button" class="mobile-more-menu__item" id="theme-switcher-mobile"><i class="fa-solid fa-moon"></i><span>Cambiar Tema</span></button>
+            <button type="button" class="mobile-more-menu__item" id="mobile-more-menu-close"><i class="fa-solid fa-xmark"></i><span>Cerrar Menú</span></button>
         </div>
-        
-        <div class="footer-bottom-bar">
-            <div class="container" style="text-align: center; border-top: 1px solid var(--color-border); padding-top: 2rem; margin-top: 2rem;">
-                <p>&copy; <script>document.write(new Date().getFullYear())</script> Epistecnología. Todos los derechos reservados.</p>
-            </div>
-        </div>
-    </footer>
+    </div>
 
     <!-- Scripts -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
-    <script src="https://unpkg.com/wavesurfer.js@7"></script>
-    
+
     <script src="/js/main.js"></script>
+    <script src="/js/ept-radio-player.js"></script>
     <script src="/js/app.js"></script>
     <script src="/js/applive.js"></script>
-    <script src="/js/video-player.js"></script>
 
     <script>
+        const yearEl = document.getElementById('ept-footer-year');
+        if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
                 navigator.serviceWorker.register('/sw.js')
-                    .then(registration => {
-                        console.log('Service Worker registrado con éxito:', registration.scope);
-                    })
-                    .catch(error => {
-                        console.log('Error al registrar el Service Worker:', error);
-                    });
+                    .then(reg => console.log('Service Worker registrado con éxito:', reg.scope))
+                    .catch(err => console.log('Error al registrar el Service Worker:', err));
             });
         }
     </script>
-
 </body>
 </html>
