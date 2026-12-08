@@ -682,49 +682,29 @@
     });
 
     // =========================================================================
-    // 9. HERRAMIENTA DE SINCRONIZACIÓN MANUAL (Admin en consola)
+    // 9. HERRAMIENTA DE SINCRONIZACIÓN MANUAL (Admin en consola via Edge Functions)
     // =========================================================================
     window.syncContent = async function () {
-        console.log('🚀 Iniciando sincronización masiva...');
-        const articlesUrl = 'https://api.rss2json.com/v1/api.json?rss_url=https%3A%2F%2Feptnews.substack.com%2Ffeed&api_key=rmd6o3ot92w3dujs1zgxaj8b0dfbg6tqizykdrua&count=50';
-        const podcastUrl = 'https://api.rss2json.com/v1/api.json?rss_url=https%3A%2F%2Fapi.substack.com%2Ffeed%2Fpodcast%2F2867518%2Fs%2F186951.rss&api_key=rmd6o3ot92w3dujs1zgxaj8b0dfbg6tqizykdrua&count=50';
+        if (!window.supabaseClient) {
+            console.error('Supabase no inicializado.');
+            return;
+        }
+        console.log('🚀 Iniciando sincronización vía Edge Functions (sync-substack + sync-youtube)...');
 
-        let added = 0;
+        const [substackRes, youtubeRes] = await Promise.allSettled([
+            window.supabaseClient.functions.invoke('sync-substack', { body: {} }),
+            window.supabaseClient.functions.invoke('sync-youtube', { body: {} })
+        ]);
 
-        const process = async (url, type) => {
-            try {
-                const res = await fetch(url);
-                const data = await res.json();
-                if (data.status !== 'ok') return;
+        const substackCount = substackRes.status === 'fulfilled' && !substackRes.value.error
+            ? (substackRes.value.data?.count ?? 'OK')
+            : `Error (${substackRes.reason?.message || substackRes.value?.error?.message || 'desconocido'})`;
 
-                for (const item of data.items) {
-                    const cleanText = stripHtml(item.description || item.content || '').slice(0, 600);
-                    let img = item.thumbnail;
-                    if (!img && item.enclosure?.link) img = item.enclosure.link;
+        const youtubeCount = youtubeRes.status === 'fulfilled' && !youtubeRes.value.error
+            ? (youtubeRes.value.data?.inserted ?? youtubeRes.value.data?.count ?? 'OK')
+            : `Error (${youtubeRes.reason?.message || youtubeRes.value?.error?.message || 'desconocido'})`;
 
-                    const payload = {
-                        title: item.title,
-                        description: cleanText,
-                        url: item.link,
-                        image_url: img,
-                        published_at: item.pubDate,
-                        author_name: item.author || 'Epistecnología',
-                        source_type: type
-                    };
-
-                    const { error } = await window.supabaseClient
-                        .from('knowledge_base')
-                        .upsert(payload, { onConflict: 'url' });
-
-                    if (!error) added++;
-                }
-            } catch (e) {
-                console.error('Error sync:', e);
-            }
-        };
-
-        await Promise.all([process(articlesUrl, 'article'), process(podcastUrl, 'podcast')]);
-        alert(`✅ Sincronización finalizada. ${added} elementos procesados/actualizados.`);
+        alert(`✅ Sincronización finalizada.\n• Substack/Podcasts: ${substackCount}\n• YouTube: ${youtubeCount}`);
         location.reload();
     };
 })();
