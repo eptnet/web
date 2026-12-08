@@ -118,6 +118,30 @@
             document.getElementById('mobile-more-menu')?.classList.remove('is-visible');
             openWelcome();
         });
+
+        // Interacción 3D holográfica sutil del mockup de revista (respeta reduced-motion)
+        const magStage = document.getElementById('ept-mag-stage');
+        const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (magStage && !prefersReduced) {
+            magStage.addEventListener('pointermove', (e) => {
+                if (e.pointerType === 'touch') return;
+                const rect = magStage.getBoundingClientRect();
+                const px = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+                const py = Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height));
+                const ry = ((px - 0.5) * 24) - 8;
+                const rx = (0.5 - py) * 16;
+                magStage.style.setProperty('--mx', `${Math.round(px * 100)}%`);
+                magStage.style.setProperty('--my', `${Math.round(py * 100)}%`);
+                magStage.style.setProperty('--rx', `${rx.toFixed(1)}deg`);
+                magStage.style.setProperty('--ry', `${ry.toFixed(1)}deg`);
+            });
+            magStage.addEventListener('pointerleave', () => {
+                magStage.style.setProperty('--mx', '50%');
+                magStage.style.setProperty('--my', '40%');
+                magStage.style.setProperty('--rx', '4deg');
+                magStage.style.setProperty('--ry', '-14deg');
+            });
+        }
     }
 
     // =========================================================================

@@ -720,6 +720,9 @@ const ComunidadApp = {
                 const podcastContainer = document.getElementById('native-podcast-player');
 
                 if (type === 'video') {
+                    if (window.EPTRadio?.audio && !window.EPTRadio.audio.paused) {
+                        window.EPTRadio.audio.pause();
+                    }
                     podcastContainer.style.display = 'none';
                     iframeContainer.style.display = 'block';
                     iframeContainer.src = channelBtn.dataset.src;
@@ -1976,18 +1979,33 @@ const ComunidadApp = {
         const list = document.getElementById('feed-publications-stories');
         if (!list) return;
         try {
-            // Traemos TODOS los datos de la base de conocimiento para armar el resumen
+            // Traemos estrictamente artículos de texto (sin audio_url ni podcasts)
             const { data, error } = await this.supabase
                 .from('knowledge_base')
-                .select('title, url, image_url, description, author_name, published_at')
+                .select('title, url, image_url, description, author_name, published_at, source_type, audio_url')
+                .in('source_type', ['article', 'publicación'])
+                .is('audio_url', null)
                 .order('published_at', { ascending: false })
-                .limit(8);
+                .limit(16);
 
             if (error) throw error;
 
-            if (data && data.length > 0) {
-                // Guardamos los datos en la app para que el modal los pueda leer después
-                this.currentStoriesData = data;
+            const textOnlyArticles = (data || []).filter((pub) => {
+                const url = String(pub.url || '').toLowerCase();
+                const title = String(pub.title || '').toLowerCase();
+                if (!url) return false;
+                if (pub.audio_url) return false;
+                if (url.includes('/s/diciencias') || url.includes('/s/ept-talk') || url.includes('/podcast') || url.endsWith('.rss')) {
+                    return false;
+                }
+                if (title.startsWith('diciencia |') || title.startsWith('ept talk |')) {
+                    return false;
+                }
+                return true;
+            }).slice(0, 8);
+
+            if (textOnlyArticles.length > 0) {
+                this.currentStoriesData = textOnlyArticles;
 
                 list.style.display = 'flex';
                 list.style.gap = '12px';
@@ -1995,18 +2013,22 @@ const ComunidadApp = {
                 list.style.paddingBottom = '10px';
                 list.style.scrollbarWidth = 'none';
 
-                list.innerHTML = data.map((pub, index) => {
+                list.innerHTML = textOnlyArticles.map((pub) => {
                     const img = pub.image_url || 'https://cdn.img.epistecnologia.com/assets/covers/portada-ept-web.jpg';
+                    const safeTitle = String(pub.title || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                    const safeUrl = String(pub.url || 'https://publicaciones.epistecnologia.com/').replace(/"/g, '&quot;');
                     return `
-                        <li onclick="ComunidadApp.openPublicationModal(${index})" style="min-width: 120px; width: 120px; height: 170px; border-radius: 12px; overflow: hidden; position: relative; cursor: pointer; flex-shrink: 0; border: 1px solid var(--color-border); box-shadow: var(--shadow-soft); transition: transform 0.2s;">
-                            <img src="${img}" style="width: 100%; height: 100%; object-fit: cover; position: absolute; top: 0; left: 0; z-index: 1;">
-                            <div style="position: absolute; bottom: 0; left: 0; width: 100%; padding: 30px 10px 10px 10px; background: linear-gradient(to top, rgba(0,0,0,0.95), rgba(0,0,0,0.4), transparent); z-index: 2;">
-                                <span style="display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; color: white; font-size: 0.75rem; font-weight: 700; line-height: 1.3; text-shadow: 0 1px 3px rgba(0,0,0,0.8);">${pub.title}</span>
-                            </div>
+                        <li style="min-width: 126px; width: 126px; height: 170px; border-radius: 12px; overflow: hidden; position: relative; flex-shrink: 0; border: 1px solid var(--color-border); box-shadow: var(--shadow-soft); transition: transform 0.2s;">
+                            <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" title="Leer en Substack: ${safeTitle}" style="display: block; width: 100%; height: 100%; position: relative; text-decoration: none;">
+                                <img src="${img}" alt="${safeTitle}" loading="lazy" style="width: 100%; height: 100%; object-fit: cover; position: absolute; top: 0; left: 0; z-index: 1;">
+                                <div style="position: absolute; bottom: 0; left: 0; width: 100%; padding: 30px 10px 10px 10px; background: linear-gradient(to top, rgba(0,0,0,0.92), rgba(0,0,0,0.45), transparent); z-index: 2;">
+                                    <span style="display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; color: white; font-size: 0.75rem; font-weight: 700; line-height: 1.3; text-shadow: 0 1px 3px rgba(0,0,0,0.8);">${safeTitle}</span>
+                                </div>
+                            </a>
                         </li>
                     `;
                 }).join('');
-                
+
                 list.querySelectorAll('li').forEach(item => {
                     item.addEventListener('mouseenter', () => item.style.transform = 'scale(1.03)');
                     item.addEventListener('mouseleave', () => item.style.transform = 'scale(1)');
@@ -2162,207 +2184,148 @@ const ComunidadApp = {
         }
     },
 
-    // 3. Obtener el Podcast vía RSS (Al estilo app.js)
+    // 3. Puente limpio con Radio EPT Persistente (js/ept-radio-player.js) + Minuto Cultural (Shorts)
+    radioBridgeReady: false,
+    shortsBridgeReady: false,
+
     async fetchLatestPodcast() {
-        try {
-            const rssUrl = 'https://api.rss2json.com/v1/api.json?rss_url=https%3A%2F%2Fapi.substack.com%2Ffeed%2Fpodcast%2F2867518%2Fs%2F186951.rss&api_key=rmd6o3ot92w3dujs1zgxaj8b0dfbg6tqizykdrua';            const response = await fetch(rssUrl);
-            const data = await response.json();
-            
-            if (data.status === 'ok' && data.items.length > 0) {
-                const latestEpisode = data.items[0];
-                
-                // Extraemos el mp3, el título y la portada
-                const audioUrl = latestEpisode.enclosure.link;
-                const title = latestEpisode.title;
-                const imgUrl = latestEpisode.thumbnail || 'https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png';
-                
-                // Inyectamos todo en la caja oculta
-                document.getElementById('podcast-title').textContent = title;
-                document.getElementById('podcast-audio').src = audioUrl;
-                document.getElementById('podcast-cover').src = imgUrl;
-            } else {
-                document.getElementById('podcast-title').textContent = "No hay episodios disponibles.";
-            }
-        } catch (error) {
-            console.error("Error al cargar el podcast:", error);
-            document.getElementById('podcast-title').textContent = "Error de conexión con el Podcast.";
-        }
+        this.initRadioBridge();
+        this.initMinutoCultural();
     },
 
-    // ==========================================
-    // LÓGICA DEL REPRODUCTOR DE PODCAST (LISTA DE REPRODUCCIÓN)
-    // ==========================================
-    podcastEpisodes: [],
-    currentEpisodeIndex: 0,
+    initRadioBridge() {
+        const updateCard = (episodes, state) => {
+            const titleEl = document.getElementById('podcast-title');
+            const coverEl = document.getElementById('podcast-cover');
+            const btnEl = document.getElementById('btn-launch-podcast');
+            if (!titleEl) return;
 
-    setupAudioPlayer() {
-        // --- NUEVO: Lógica de Minimizar en Móvil ---
-        const minimizeBtn = document.getElementById('player-minimize-btn');
-        const playerContainer = document.getElementById('persistent-audio-player');
-        
-        if (minimizeBtn) {
-            minimizeBtn.addEventListener('click', () => {
-                playerContainer.classList.toggle('is-minimized');
+            const activeEp = (state && state.currentEpisode) || (episodes && episodes[0]) || null;
+            if (activeEp) {
+                titleEl.textContent = activeEp.title;
+                if (coverEl && activeEp.thumbnail) coverEl.src = activeEp.thumbnail;
+                if (btnEl) {
+                    const playing = Boolean(state && state.isPlaying);
+                    btnEl.innerHTML = playing
+                        ? '<i class="fa-solid fa-pause"></i> Pausar Radio EPT'
+                        : '<i class="fa-solid fa-play"></i> Escuchar Episodio';
+                }
+            } else {
+                titleEl.textContent = 'Radio EPT · DiCiencia & EPT Talk';
+            }
+        };
+
+        if (!this.radioBridgeReady) {
+            this.radioBridgeReady = true;
+
+            document.addEventListener('ept-radio:ready', (e) => {
+                updateCard(e.detail?.episodes || [], null);
+            });
+            document.addEventListener('ept-radio:state', (e) => {
+                updateCard(window.EPTRadio?.getEpisodes?.() || [], e.detail);
+            });
+
+            const launchBtn = document.getElementById('btn-launch-podcast');
+            launchBtn?.addEventListener('click', () => {
+                const iframe = document.getElementById('ept-tv-iframe');
+                if (iframe) iframe.src = '';
+                if (!window.EPTRadio) return;
+                if (window.EPTRadio.currentIndex === -1) {
+                    window.EPTRadio.playByIndex(0);
+                } else {
+                    window.EPTRadio.open();
+                    window.EPTRadio.togglePlay();
+                }
+            });
+
+            // Puente del enlace lateral de Notificaciones al icono único del header
+            document.getElementById('sidebar-notifications-link')?.addEventListener('click', (e) => {
+                e.preventDefault();
+                document.getElementById('notifications-bell-icon')?.click();
             });
         }
-        const audioEl = document.getElementById('hidden-audio-source');
-        const playBtn = document.getElementById('player-play-btn');
-        const closeBtn = document.getElementById('player-close-btn');
-        const timeline = document.getElementById('player-timeline-slider');
-        const currentTimeEl = document.getElementById('player-current-time');
-        const durationEl = document.getElementById('player-duration');
-        const volumeSlider = document.getElementById('player-volume-slider');
-        //*const playerContainer = document.getElementById('persistent-audio-player');*//
-        const playlistPanel = document.getElementById('podcast-playlist-panel');
-        
-        // 1. Play / Pause
-        playBtn.addEventListener('click', () => {
-            if (audioEl.paused) { audioEl.play(); playBtn.innerHTML = '<i class="fa-solid fa-pause"></i>'; } 
-            else { audioEl.pause(); playBtn.innerHTML = '<i class="fa-solid fa-play"></i>'; }
-        });
 
-        // 2. AVANZAR Y RETROCEDER ENTRE EPISODIOS
-        document.getElementById('player-rewind-btn').addEventListener('click', () => {
-            if (this.currentEpisodeIndex > 0) this.loadEpisodeIntoPlayer(this.currentEpisodeIndex - 1);
-        });
-        document.getElementById('player-forward-btn').addEventListener('click', () => {
-            if (this.currentEpisodeIndex < this.podcastEpisodes.length - 1) this.loadEpisodeIntoPlayer(this.currentEpisodeIndex + 1);
-        });
-
-        // 3. Menú Flotante de la Lista de Reproducción
-        document.getElementById('player-playlist-btn').addEventListener('click', () => {
-            playlistPanel.style.display = playlistPanel.style.display === 'none' ? 'flex' : 'none';
-        });
-        document.getElementById('close-playlist-btn').addEventListener('click', () => {
-            playlistPanel.style.display = 'none';
-        });
-
-        // Delegación de clics en la lista para reproducir uno específico
-        document.getElementById('podcast-playlist-list').addEventListener('click', (e) => {
-            const item = e.target.closest('.playlist-item');
-            if (item) {
-                const index = parseInt(item.dataset.index);
-                this.loadEpisodeIntoPlayer(index);
-                // Si la lista molesta al usuario tras elegir, la podemos ocultar:
-                // playlistPanel.style.display = 'none'; 
-            }
-        });
-
-        // 4. Controles de tiempo y cierre...
-        closeBtn.addEventListener('click', () => {
-            audioEl.pause(); playlistPanel.style.display = 'none';
-            playerContainer.classList.remove('is-visible');
-            setTimeout(() => { playerContainer.style.display = 'none'; }, 400); 
-        });
-
-        audioEl.addEventListener('timeupdate', () => {
-            const currentM = Math.floor(audioEl.currentTime / 60);
-            const currentS = Math.floor(audioEl.currentTime - currentM * 60);
-            currentTimeEl.textContent = `${currentM}:${currentS.toString().padStart(2, '0')}`;
-            
-            if (audioEl.duration) {
-                const durationM = Math.floor(audioEl.duration / 60);
-                const durationS = Math.floor(audioEl.duration - durationM * 60);
-                durationEl.textContent = `${durationM}:${durationS.toString().padStart(2, '0')}`;
-                timeline.value = (audioEl.currentTime / audioEl.duration) * 100;
-            }
-        });
-
-        timeline.addEventListener('input', () => { if(audioEl.duration) audioEl.currentTime = (timeline.value / 100) * audioEl.duration; });
-        volumeSlider.addEventListener('input', () => { audioEl.volume = volumeSlider.value / 100; });
-
-        // Auto-reproducir siguiente episodio al terminar (CON BUCLE)
-        audioEl.addEventListener('ended', () => {
-            if (this.currentEpisodeIndex < this.podcastEpisodes.length - 1) {
-                this.loadEpisodeIntoPlayer(this.currentEpisodeIndex + 1);
-            } else {
-                // Si llegó al final, vuelve a reproducir el episodio 0
-                this.loadEpisodeIntoPlayer(0);
-            }
-        });
-
-        // Lanzar desde Bento Box
-        document.getElementById('btn-launch-podcast').addEventListener('click', () => {
-            const iframe = document.getElementById('ept-tv-iframe');
-            if(iframe) iframe.src = ''; 
-            audioEl.play(); playBtn.innerHTML = '<i class="fa-solid fa-pause"></i>';
-            playerContainer.style.display = 'block';
-            setTimeout(() => playerContainer.classList.add('is-visible'), 10);
-        });
-    },
-
-    async fetchLatestPodcast() {
-        try {
-            const rssUrl = 'https://api.rss2json.com/v1/api.json?rss_url=https%3A%2F%2Fapi.substack.com%2Ffeed%2Fpodcast%2F2867518%2Fs%2F186951.rss&api_key=rmd6o3ot92w3dujs1zgxaj8b0dfbg6tqizykdrua';
-            const response = await fetch(rssUrl);
-            
-            if (!response.ok) throw new Error("Servidor RSS caído"); // Capturamos el error 500
-            
-            const data = await response.json();
-            
-            if (data.status === 'ok' && data.items.length > 0) {
-                this.podcastEpisodes = data.items; 
-                // ... (código de renderizado de la lista queda igual)
-                const listContainer = document.getElementById('podcast-playlist-list');
-                listContainer.innerHTML = this.podcastEpisodes.map((ep, idx) => {
-                    const img = ep.thumbnail || 'https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png';
-                    const date = new Date(ep.pubDate).toLocaleDateString('es-ES', { month: 'short', day: 'numeric', year: 'numeric' });
-                    return `<li class="playlist-item" data-index="${idx}">
-                                <img src="${img}" class="playlist-item-img">
-                                <div class="playlist-item-info">
-                                    <p class="playlist-item-title">${ep.title}</p>
-                                    <p class="playlist-item-date">${date}</p>
-                                </div>
-                            </li>`;
-                }).join('');
-
-                this.loadEpisodeIntoPlayer(0);
-                this.setupAudioPlayer();
-            } else {
-                throw new Error("No hay items");
-            }
-        } catch (error) { 
-            console.warn("Aviso controlado - Podcast:", error.message); 
-            document.getElementById('podcast-title').textContent = "Podcast temporalmente no disponible";
+        if (window.EPTRadio && window.EPTRadio.isReady) {
+            const episodes = window.EPTRadio.getEpisodes();
+            updateCard(episodes, {
+                currentEpisode: episodes[window.EPTRadio.currentIndex] || null,
+                isPlaying: Boolean(window.EPTRadio.audio && !window.EPTRadio.audio.paused)
+            });
         }
     },
 
-    loadEpisodeIntoPlayer(index) {
-        if (index < 0 || index >= this.podcastEpisodes.length) return;
-        this.currentEpisodeIndex = index;
-        
-        const episode = this.podcastEpisodes[index];
-        const audioUrl = episode.enclosure.link;
-        const imgUrl = episode.thumbnail || 'https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png';
-        const title = episode.title;
+    async initMinutoCultural() {
+        if (this.shortsBridgeReady) return;
+        this.shortsBridgeReady = true;
 
-        // Actualiza el Bento Box lateral
-        document.getElementById('podcast-title').textContent = title;
-        document.getElementById('podcast-cover').src = imgUrl;
+        const rail = document.getElementById('comunidad-shorts-rail');
+        const overlay = document.getElementById('immersion-modal-overlay');
+        const box = document.getElementById('modal-container-shorts');
+        const content = document.getElementById('shorts-modal-content');
+        const closeBtn = document.getElementById('shorts-modal-close-btn');
+        const launchAllBtn = document.getElementById('btn-launch-community-shorts');
 
-        // Actualiza el reproductor persistente
-        const audioEl = document.getElementById('hidden-audio-source');
-        const isPlaying = !audioEl.paused;
-        
-        audioEl.src = audioUrl;
-        document.getElementById('player-track-title').textContent = title;
-        document.getElementById('player-track-image').src = imgUrl;
+        const openShorts = (startIndex = 0) => {
+            if (window.EPTRadio?.audio && !window.EPTRadio.audio.paused) {
+                window.EPTRadio.audio.pause();
+            }
+            document.dispatchEvent(new CustomEvent('launch-stories', { detail: { startIndex } }));
+        };
 
-        // Marcar visualmente el episodio activo en la lista
-        document.querySelectorAll('.playlist-item').forEach((item, i) => {
-            if (i === index) item.classList.add('active');
-            else item.classList.remove('active');
+        const closeShorts = () => {
+            if (!overlay || !overlay.classList.contains('is-visible')) return;
+            document.dispatchEvent(new CustomEvent('close-shorts-player'));
+            overlay.classList.remove('is-visible');
+            box?.classList.remove('modal-container--video');
+            if (content) content.innerHTML = '';
+            document.body.style.overflow = '';
+        };
+
+        launchAllBtn?.addEventListener('click', () => openShorts(0));
+        rail?.addEventListener('click', (e) => {
+            const tile = e.target.closest('.comunidad-short-tile');
+            if (!tile) return;
+            const idx = parseInt(tile.dataset.shortIdx || '0', 10);
+            openShorts(isNaN(idx) ? 0 : idx);
         });
 
-        // Si ya estaba sonando otro, que este arranque automáticamente
-        if (isPlaying || document.getElementById('persistent-audio-player').classList.contains('is-visible')) {
-            audioEl.play().catch(e => console.log("Autoplay bloquedo", e));
-            document.getElementById('player-play-btn').innerHTML = '<i class="fa-solid fa-pause"></i>';
+        document.addEventListener('stories-ready', (e) => {
+            if (!overlay || !content) return;
+            box?.classList.add('modal-container--video');
+            content.innerHTML = e.detail?.html || '';
+            overlay.classList.add('is-visible');
+            document.body.style.overflow = 'hidden';
+        });
+
+        closeBtn?.addEventListener('click', closeShorts);
+        overlay?.addEventListener('click', (e) => {
+            if (e.target === overlay) closeShorts();
+        });
+
+        // Cargar miniaturas 9:16 reales desde Supabase shorts
+        if (rail && this.supabase) {
+            try {
+                const { data, error } = await this.supabase
+                    .from('shorts')
+                    .select('youtube_video_id, thumbnail_url')
+                    .order('created_at', { ascending: false })
+                    .limit(6);
+
+                if (!error && Array.isArray(data) && data.length > 0) {
+                    rail.innerHTML = data.map((item, idx) => {
+                        const thumb = item.thumbnail_url || `https://i.ytimg.com/vi/${encodeURIComponent(item.youtube_video_id)}/hqdefault.jpg`;
+                        return `
+                            <button type="button" class="comunidad-short-tile" data-short-idx="${idx}" aria-label="Ver cápsula de Minuto Cultural">
+                                <img src="${thumb}" alt="Minuto Cultural" loading="lazy">
+                                <span class="comunidad-short-tile__play"><i class="fa-solid fa-play"></i></span>
+                            </button>
+                        `;
+                    }).join('');
+                }
+            } catch (err) {
+                console.warn('[Comunidad] No se pudieron cargar miniaturas de Shorts:', err);
+            }
         }
-        
-        // Expandir automáticamente si estaba minimizado
-        const playerContainer = document.getElementById('persistent-audio-player');
-        if (playerContainer) playerContainer.classList.remove('is-minimized');
     },
 
     openProfileModal(username) {

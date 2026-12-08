@@ -18,74 +18,80 @@
     <meta name="theme-color" content="#b72a1e">
 
     <link rel="icon" type="image/png" href="https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
-    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+    <link rel="stylesheet" href="/css/ept-design-system.css">
     <link rel="stylesheet" href="/css/comunidad.css">
-    <link rel="stylesheet" href="/inv/css/profile.css">
+    <link rel="stylesheet" href="/css/video-player.css">
 </head>
-<body>
-    <div id="global-plexus-bg" style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -1;">
-        <canvas id="plexus-canvas"></canvas>
-    </div>
+<body class="ept-public-page comunidad-page">
 
-    <header class="desktop-nav">
-        <div class="container">
-            <a href="/" class="logo">
-                <img src="https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png" alt="Epistecnologia Logo">
+    <!-- Header Global Sticky Unificado -->
+    <header class="ept-global-header">
+        <div class="ept-container ept-header-inner">
+            <a href="/" class="ept-brand">
+                <img src="https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png" alt="Epistecnología">
+                <span class="ept-brand-wordmark">Epistecnología</span>
             </a>
-            
-            <nav class="main-menu bento-box-nav">
-                <a href="/#inicio" class="nav-icon"><i class="fa-solid fa-house"></i> <span class="nav-text">Inicio</span></a>
-                <a href="/comunidad.html" class="nav-icon active"><i class="fa-solid fa-users"></i> <span class="nav-text">Comunidad</span></a>
-                <a href="/live.html" class="nav-icon"><i class="fa-solid fa-tower-broadcast"></i> <span class="nav-text">Live</span></a>
-                
-                <div class="nav-dropdown">
-                    <button class="nav-icon">
-                        <i class="fa-solid fa-layer-group"></i> <span class="nav-text">Ejes</span> <i class="fa-solid fa-chevron-down" style="font-size: 0.7rem;"></i>
-                    </button>
-                    <div class="dropdown-content">
-                        <a href="#"><i class="fa-solid fa-microscope"></i> Histórico-Cultural</a>
-                        <a href="#"><i class="fa-solid fa-book-open"></i> Científico-Tecnológico</a>
-                    </div>
-                </div>
 
-                <a href="/servicios.html" class="nav-icon" font-weight: bold;">
-                    <i class="fa-solid fa-handshake-angle"></i> <span class="nav-text">Servicios</span>
+            <nav class="ept-nav-links" aria-label="Navegación principal">
+                <a href="/" class="ept-nav-link">Inicio</a>
+                <a href="/live.html" class="ept-nav-link">Live</a>
+                <a href="/comunidad.html" class="ept-nav-link active">Comunidad</a>
+                <a href="/edu/index.html" class="ept-nav-link">Campus EDU</a>
+                <a href="/inv/directorio.html" class="ept-nav-link">Directorio</a>
+                <a href="https://publicaciones.epistecnologia.com/" target="_blank" rel="noopener noreferrer" class="ept-nav-link">
+                    Revista <i class="fa-solid fa-arrow-up-right-from-square"></i>
                 </a>
-
-                <a href="https://publicaciones.epistecnologia.com/" class="nav-icon" target="_blank"><i class="fa-solid fa-newspaper"></i> <span class="nav-text">Revista</span></a>
             </nav>
 
-            <div class="actions-area bento-box-nav">
-                
-                <div class="nav-dropdown" id="create-dropdown-container">
-                    <button id="btn-global-create" class="nav-icon create-locked">
-                        <i class="fa-solid fa-lock" id="create-icon"></i> <span class="nav-text">Crear</span>
+            <div class="ept-header-actions">
+                <button type="button" class="ept-header-pill ept-header-pill--radio" data-radio-toggle="true" title="Abrir Radio EPT" aria-label="Abrir Radio EPT">
+                    <i class="fa-solid fa-radio" aria-hidden="true"></i>
+                    <span class="ept-radio-eq" aria-hidden="true"><span></span><span></span><span></span></span>
+                    <span class="hide-sm">Radio EPT</span>
+                </button>
+
+                <div class="ept-dropdown" id="create-dropdown-container" style="display: none;">
+                    <button type="button" id="btn-global-create" class="ept-btn ept-btn--secondary ept-btn--sm create-locked">
+                        <i class="fa-solid fa-lock" id="create-icon"></i> <span class="hide-sm">Crear</span>
                     </button>
-                    <div class="dropdown-content dropdown-right" id="create-options">
-                        <a href="/inv/dashboard.html"><i class="fa-solid fa-pen-to-square"></i> Publicar Artículo</a>
-                        <a href="/inv/dashboard.html"><i class="fa-solid fa-calendar-plus"></i> Agendar Evento</a>
+                    <div class="ept-dropdown-menu" id="create-options">
+                        <a href="/inv/dashboard.html"><i class="fa-solid fa-table-columns"></i> Ir al Dashboard</a>
+                        <a href="/inv/editor.html"><i class="fa-solid fa-pen-to-square"></i> Publicar Artículo</a>
+                        <a href="/inv/event-editor.html"><i class="fa-solid fa-calendar-plus"></i> Agendar Evento</a>
                         <a href="/comunidad.html"><i class="fa-solid fa-bolt"></i> Directo Rápido</a>
                     </div>
                 </div>
 
-                <a href="#" class="nav-icon" id="notifications-bell-icon"><i class="fa-solid fa-bell"></i></a>
-                
+                <button type="button" class="ept-icon-btn" id="notifications-bell-icon" title="Notificaciones" aria-label="Notificaciones">
+                    <i class="fa-regular fa-bell"></i>
+                </button>
+
+                <button type="button" class="ept-icon-btn" id="theme-switcher-desktop" title="Cambiar tema claro / oscuro" aria-label="Cambiar tema">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+
                 <div id="guest-view">
-                    <button class="btn-action trigger-login-modal">Acceder</button>
+                    <button type="button" class="ept-btn ept-btn--primary ept-btn--sm trigger-login-modal">Acceder</button>
                 </div>
-                
+
                 <div id="user-view" style="display: none;">
-                    <div class="nav-dropdown">
-                        <button id="user-avatar-link" class="nav-icon-avatar"></button>
-                        <div class="dropdown-content dropdown-right">
-                            <a href="/inv/profile.html"><i class="fa-solid fa-user"></i> Mi Perfil</a>
-                            <a href="#" id="logout-btn-header" style="color: #ef4444;"><i class="fa-solid fa-right-from-bracket"></i> Cerrar Sesión</a>
+                    <div class="ept-dropdown">
+                        <button type="button" id="user-avatar-link" class="ept-avatar-btn" aria-label="Menú de usuario"></button>
+                        <div class="ept-dropdown-menu">
+                            <a href="/inv/dashboard.html"><i class="fa-solid fa-table-columns"></i> Mi Dashboard</a>
+                            <a href="/inv/profile.html"><i class="fa-solid fa-id-card"></i> Mi Perfil</a>
+                            <a href="/" id="header-public-profile-link" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-globe"></i> Ver mi perfil público</a>
+                            <a href="/servicios.html"><i class="fa-solid fa-handshake-angle"></i> Servicios</a>
+                            <hr>
+                            <a href="#" id="logout-btn-header" style="color: var(--ept-danger);"><i class="fa-solid fa-right-from-bracket"></i> Cerrar sesión</a>
                         </div>
                     </div>
                 </div>
-
-                <button class="theme-switcher nav-icon" id="theme-switcher-desktop"><i class="fa-solid fa-moon"></i></button>
             </div>
         </div>
     </header>
@@ -163,7 +169,7 @@
                 <div class="bento-box nav-panel-box">
                     <nav class="community-nav">
                         <a href="/" class="community-nav-link active"><i class="fa-solid fa-house"></i> Inicio</a>
-                        <a href="#" class="community-nav-link" id="notifications-bell-icon"><i class="fa-solid fa-bell"></i> Notificaciones</a>
+                        <a href="#" class="community-nav-link" id="sidebar-notifications-link"><i class="fa-solid fa-bell"></i> Notificaciones</a>
                         <a href="#" class="community-nav-link"><i class="fa-solid fa-bookmark"></i> Guardados</a>
                         <a href="#" class="community-nav-link"><i class="fa-solid fa-circle-info"></i> Reglas</a>
                     </nav>
@@ -266,6 +272,20 @@
                         <button class="channel-btn active" data-type="podcast" title="Podcast Oficial"><i class="fa-solid fa-podcast"></i></button>
                         <button class="channel-btn" data-type="video" data-src="https://www.youtube.com/embed/jfKfPfyJRdk?autoplay=1&mute=1&controls=1" title="EPT TV (Canal Principal)"><i class="fa-solid fa-tower-broadcast"></i></button>
                         <button class="channel-btn" data-type="video" data-src="https://www.youtube.com/embed/PgRfV6NKcHU?autoplay=1&mute=1&controls=1" title="Radio Relax (Lofi)"><i class="fa-solid fa-radio"></i></button>
+                    </div>
+                </div>
+
+                <!-- Minuto Cultural (YouTube Shorts 9:16 integrados limpiamente en Comunidad) -->
+                <div class="bento-box comunidad-shorts-card">
+                    <div class="comunidad-shorts-head">
+                        <h4><i class="fa-solid fa-clapperboard"></i> Minuto Cultural</h4>
+                        <button type="button" id="btn-launch-community-shorts" class="ept-btn ept-btn--ghost ept-btn--sm">Ver todo</button>
+                    </div>
+                    <div id="comunidad-shorts-rail" class="comunidad-shorts-rail">
+                        <button type="button" class="comunidad-short-tile" data-launch-short="true" aria-label="Abrir Minuto Cultural">
+                            <img src="https://cdn.img.epistecnologia.com/assets/home/video-featured-poster.jpg" alt="Minuto Cultural" loading="lazy">
+                            <span class="comunidad-short-tile__play"><i class="fa-solid fa-play"></i></span>
+                        </button>
                     </div>
                 </div>
 
@@ -497,43 +517,11 @@
         </div>
     </template>
 
-    <div id="persistent-audio-player" class="persistent-audio-player" style="display: none;">
-        <audio id="hidden-audio-source" style="display: none;"></audio> 
-        
-        <div id="podcast-playlist-panel" class="podcast-playlist-panel" style="display: none;">
-            <div class="playlist-header">
-                <h4>Episodios de Podcast</h4>
-                <button id="close-playlist-btn" title="Cerrar lista">&times;</button>
-            </div>
-            <ul id="podcast-playlist-list">
-                </ul>
-        </div>
-
-        <div id="player-content" class="player-content">
-            <button id="player-minimize-btn" title="Minimizar reproductor"><i class="fa-solid fa-chevron-down"></i></button>
-            
-            <div class="track-info">
-                <img id="player-track-image" src="https://placehold.co/56x56/242526/e4e6eb?text=EPT" alt="Carátula">
-                <div class="track-text"> <p id="player-track-title">Selecciona un episodio</p>
-                    <p id="player-track-author">Epistecnología Podcast</p>
-                </div>
-            </div>
-            <div class="player-controls">
-                <button id="player-rewind-btn" title="Episodio Anterior"><i class="fa-solid fa-backward-step"></i></button>
-                <button id="player-play-btn" title="Reproducir/Pausa"><i class="fa-solid fa-play"></i></button>
-                <button id="player-forward-btn" title="Episodio Siguiente"><i class="fa-solid fa-forward-step"></i></button>
-                <button id="player-playlist-btn" title="Ver Lista de Episodios"><i class="fa-solid fa-list-ul"></i></button>
-            </div>
-            <div class="player-timeline">
-                <span id="player-current-time">0:00</span>
-                <input type="range" id="player-timeline-slider" value="50" min="0" max="100">
-                <span id="player-duration">0:00</span>
-            </div>
-            <div class="player-volume">
-                <i class="fa-solid fa-volume-high"></i>
-                <input type="range" id="player-volume-slider" value="50" min="0" max="100">
-            </div>
-            <button id="player-close-btn" title="Cerrar reproductor">&times;</button>
+    <!-- Modal vertical exclusivo para Minuto Cultural (Shorts - /js/video-player.js) -->
+    <div id="immersion-modal-overlay" class="modal-overlay">
+        <div id="modal-container-shorts" class="modal-container">
+            <button id="shorts-modal-close-btn" class="modal-close-btn" aria-label="Cerrar">&times;</button>
+            <div id="shorts-modal-content" class="modal-content"></div>
         </div>
     </div>
 
@@ -585,41 +573,31 @@
         </div>
     </div>
 
-    <nav class="bottom-nav">
-        <a href="/app.html" class="nav-item"><i class="fa-solid fa-house"></i><span></span></a>
-        <a href="/comunidad.html" class="nav-item active"><i class="fa-solid fa-users"></i><span></span></a>
-        <a href="/live.html" class="nav-item"><i class="fa-solid fa-tower-broadcast"></i><span></span></a>
-        <button class="nav-item" id="mobile-menu-toggle-btn"><i class="fa-solid fa-bars"></i><span></span></button>
+    <nav class="bottom-nav" aria-label="Navegación móvil">
+        <a href="/" class="nav-item"><i class="fa-solid fa-house"></i><span>Inicio</span></a>
+        <a href="/comunidad.html" class="nav-item active"><i class="fa-solid fa-users"></i><span>Comunidad</span></a>
+        <a href="/live.html" class="nav-item"><i class="fa-solid fa-tower-broadcast"></i><span>Live</span></a>
+        <button type="button" class="nav-item" id="mobile-menu-toggle-btn"><i class="fa-solid fa-bars"></i><span>Más</span></button>
     </nav>
 
     <div class="mobile-more-menu" id="mobile-more-menu">
         <div class="mobile-more-menu__content">
-            
             <div id="mobile-auth-section">
                 <a href="#" data-provider="google" id="login-google-btn-mobile" class="mobile-more-menu__item login-provider-btn"><i class="fa-brands fa-google"></i><span>Iniciar con Google</span></a>
                 <a href="#" data-provider="github" id="login-github-btn-mobile" class="mobile-more-menu__item login-provider-btn"><i class="fa-brands fa-github"></i><span>Iniciar con GitHub</span></a>
-                <a href="#" class="mobile-more-menu__item is-disabled"><i class="fa-brands fa-orcid"></i><span>ORCID (Próximamente)</span></a>
                 <hr>
             </div>
 
-            <a href="/servicios.html" class="mobile-more-menu__item" style="color: var(--color-accent); font-weight: bold;">
-                <i class="fa-solid fa-handshake-angle"></i><span>Servicios y Producción</span>
+            <a href="/edu/index.html" class="mobile-more-menu__item"><i class="fa-solid fa-graduation-cap"></i><span>Campus EDU</span></a>
+            <a href="/inv/directorio.html" class="mobile-more-menu__item"><i class="fa-solid fa-address-book"></i><span>Directorio de Investigadores</span></a>
+            <a href="https://publicaciones.epistecnologia.com/" target="_blank" rel="noopener noreferrer" class="mobile-more-menu__item">
+                <i class="fa-solid fa-newspaper"></i><span>Revista Oficial</span>
+                <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.72rem; margin-left: auto; opacity: 0.55;"></i>
             </a>
-            
-            <div style="padding: 15px 20px 5px; font-size: 0.75rem; color: var(--color-secondary); text-transform: uppercase; letter-spacing: 1px; font-weight: bold;">Ejes Temáticos</div>
-            <a href="#" class="mobile-more-menu__item"><i class="fa-solid fa-microscope"></i><span>Histórico-Cultural</span></a>
-            <a href="#" class="mobile-more-menu__item"><i class="fa-solid fa-book-open"></i><span>Científico-Tecnológico</span></a>
-            
+            <a href="/servicios.html" class="mobile-more-menu__item"><i class="fa-solid fa-handshake-angle"></i><span>Servicios y Producción</span></a>
             <hr>
-            
-            <a href="https://publicaciones.epistecnologia.com/" target="_blank" class="mobile-more-menu__item">
-                <i class="fa-solid fa-newspaper"></i><span>Revista</span> 
-                <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.7rem; margin-left: auto; opacity: 0.5;"></i>
-            </a>
-
-            <hr>
-            <button class="mobile-more-menu__item" id="theme-switcher-mobile"><i class="fa-solid fa-moon"></i><span>Cambiar Tema</span></button>
-            <button class="mobile-more-menu__item" id="mobile-more-menu-close"><i class="fa-solid fa-xmark"></i><span>Cerrar Menú</span></button>
+            <button type="button" class="mobile-more-menu__item" id="theme-switcher-mobile"><i class="fa-solid fa-moon"></i><span>Cambiar Tema</span></button>
+            <button type="button" class="mobile-more-menu__item" id="mobile-more-menu-close"><i class="fa-solid fa-xmark"></i><span>Cerrar Menú</span></button>
         </div>
     </div>
 
@@ -643,53 +621,64 @@
         </div>
     </div>
 
-    <footer class="site-footer">
-        <div class="container footer-content">
-            <div class="footer-column" style="max-width: 300px;">
-                <img src="https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png" alt="Epistecnología Logo" style="height: 45px; margin-bottom: 1rem;">
-                <p class="footer-logo-text" style="font-family: 'Playfair Display', serif; font-size: 1.5rem; color: var(--color-text-primary);">Epistecnología</p>
-                <p style="margin-bottom: 1.5rem;">Un ecosistema digital donde la tecnología se pone al servicio de la divulgación académica y cultural.</p>
-                <div class="social-footer">
-                    <a href="#" aria-label="X"><i class="fa-brands fa-x-twitter"></i></a>
-                    <a href="https://www.linkedin.com/in/henryamarquezm/" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
-                    <a href="https://www.youtube.com/@epistecnologia?sub_confirmation=1" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
-                </div>
-            </div>
-
-            <div class="footer-column">
-                <h4 class="footer-heading">Navegación</h4>
-                <div class="footer-badges">
-                    <a href="/" class="footer-link">Inicio</a>
-                    <a href="https://publicaciones.epistecnologia.com/" target="_blank" class="footer-link">Revista Oficial</a>
-                    <a href="/comunidad.html" class="footer-link">Comunidad Global</a>
-                    <a href="/live.html" class="footer-link">Ágoras y Eventos</a>
-                </div>
-            </div>
-
-            <div class="footer-column">
-                <h4 class="footer-heading">Identidad Intelectual</h4>
-                <div class="footer-badges">
-                    <a href="https://doi.org/10.5281/zenodo.16403615" target="_blank" rel="noopener noreferrer" title="DOI de la Plataforma">
-                        <img src="https://zenodo.org/badge/DOI/10.5281/zenodo.16403615.svg" alt="DOI" style="margin-bottom: 5px;">
+    <!-- Footer Global Unificado -->
+    <footer class="ept-global-footer">
+        <div class="ept-container">
+            <div class="ept-footer-grid">
+                <div class="ept-footer-brand">
+                    <a href="/" class="ept-brand">
+                        <img src="https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png" alt="Epistecnología">
+                        <span class="ept-brand-wordmark">Epistecnología</span>
                     </a>
-                    <a href="https://orcid.org/0009-0008-3022-5207" class="footer-link" target="_blank" rel="noopener noreferrer" title="Perfil ORCID">
-                        <i class="fa-brands fa-orcid" style="color:#A6CE39;"></i> ORCID Director
-                    </a>
-                    <p style="font-size: 0.8rem; margin-top: 10px; color: var(--color-text-secondary);"><strong>Director:</strong> Henry Márquez</p>
+                    <p>Ecosistema digital donde la tecnología se pone al servicio de la divulgación científica y cultural con Sabiduría.</p>
+                    <div class="ept-footer-socials">
+                        <a href="https://www.linkedin.com/in/henryamarquezm/" target="_blank" rel="noopener noreferrer" class="ept-icon-btn" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+                        <a href="https://www.youtube.com/@epistecnologia?sub_confirmation=1" target="_blank" rel="noopener noreferrer" class="ept-icon-btn" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+                        <a href="https://publicaciones.epistecnologia.com/" target="_blank" rel="noopener noreferrer" class="ept-icon-btn" aria-label="Substack"><i class="fa-solid fa-newspaper"></i></a>
+                    </div>
+                </div>
+
+                <div class="ept-footer-col">
+                    <h4>Ecosistema</h4>
+                    <div class="ept-footer-links">
+                        <a href="/">Inicio</a>
+                        <a href="https://publicaciones.epistecnologia.com/" target="_blank" rel="noopener noreferrer">Revista Oficial</a>
+                        <a href="/live.html">EPT Live y Grabaciones</a>
+                        <a href="/comunidad.html">Comunidad Global</a>
+                        <a href="/edu/index.html">Campus EDU</a>
+                        <a href="/inv/directorio.html">Directorio de Investigadores</a>
+                    </div>
+                </div>
+
+                <div class="ept-footer-col">
+                    <h4>Identidad Intelectual</h4>
+                    <div class="ept-footer-links">
+                        <a href="https://doi.org/10.5281/zenodo.16403615" target="_blank" rel="noopener noreferrer" title="DOI de la Plataforma">
+                            <img src="https://zenodo.org/badge/DOI/10.5281/zenodo.16403615.svg" alt="DOI Plataforma" class="ept-footer-doi-badge">
+                        </a>
+                        <a href="https://orcid.org/0009-0008-3022-5207" target="_blank" rel="noopener noreferrer">
+                            <i class="fa-brands fa-orcid" style="color: var(--ept-orcid);"></i> ORCID Director
+                        </a>
+                        <span style="font-size: 0.82rem; color: var(--ept-text-muted);">ISSN 3119-7108 · Depósito Legal 2025-10424</span>
+                        <span style="font-size: 0.82rem; color: var(--ept-text-muted);"><strong>Director:</strong> Henry Márquez</span>
+                    </div>
+                </div>
+
+                <div class="ept-footer-col">
+                    <h4>Autores y Contacto</h4>
+                    <div class="ept-footer-links">
+                        <a href="/inv/dashboard.html">Workspace del Investigador</a>
+                        <a href="/servicios.html">Servicios y Producción</a>
+                        <a href="mailto:hmarquez@epistecnologia.com">
+                            <i class="fa-solid fa-envelope" style="color: var(--ept-accent);"></i> hmarquez@epistecnologia.com
+                        </a>
+                    </div>
                 </div>
             </div>
 
-            <div class="footer-column">
-                <h4 class="footer-heading">Contacto Editorial</h4>
-                <a href="mailto:hmarquez@epistecnologia.com" class="footer-link">
-                    <i class="fa-solid fa-envelope" style="color: var(--color-accent);"></i> hmarquez@epistecnologia.com
-                </a>
-            </div>
-        </div>
-        
-        <div class="footer-bottom-bar">
-            <div class="container" style="text-align: center; border-top: 1px solid var(--color-border); padding-top: 2rem; margin-top: 2rem;">
-                <p>&copy; <script>document.write(new Date().getFullYear())</script> Epistecnología. Todos los derechos reservados.</p>
+            <div class="ept-footer-bottom">
+                <span>&copy; <span id="ept-footer-year"></span> Epistecnología. Todos los derechos reservados.</span>
+                <span>Ciencia abierta · Preservación digital</span>
             </div>
         </div>
     </footer>
@@ -721,10 +710,16 @@
     <script type="module" src="https://cdn.jsdelivr.net/npm/emoji-picker-element@1/index.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="/js/main.js"></script> 
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    <script src="/js/main.js"></script>
+    <script src="/js/ept-radio-player.js"></script>
+    <script src="/js/video-player.js"></script>
     <script src="/js/comunidad.js"></script>
 
     <script>
+        const yearEl = document.getElementById('ept-footer-year');
+        if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
                 navigator.serviceWorker.register('/sw.js')

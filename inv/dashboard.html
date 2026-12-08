@@ -321,24 +321,26 @@
         <div class="page-header-row">
             <div class="page-header">
                 <h2><i class="fas fa-photo-film"></i> Gestión de Contenido</h2>
-                <p>Añade o elimina los videos On-Demand y Shorts que se muestran en la página pública.</p>
+                <p>Separa estrictamente los videos horizontales (16:9) para la Portada y los Shorts verticales (9:16) para Minuto Cultural en Comunidad.</p>
             </div>
         </div>
         <div class="content-management-layout">
             <div class="content-column ept-bento-card">
-                <h3>Videos On-Demand</h3>
+                <h3><i class="fa-brands fa-youtube" style="color: var(--color-accent);"></i> Videos On-Demand (solo horizontales 16:9)</h3>
+                <p style="margin: -0.4rem 0 1rem; font-size: 0.82rem; color: var(--color-text-secondary);">Se muestran en la franja audiovisual de la Portada. No agregues enlaces <code>/shorts/</code> aquí.</p>
                 <form id="add-ondemand-form" class="add-content-form">
-                    <input type="text" name="title" placeholder="Título del video" required>
-                    <input type="text" name="youtube_video_id" placeholder="ID del video de YouTube" required>
-                    <button type="submit" class="btn-secondary">Añadir Video</button>
+                    <input type="text" name="title" placeholder="Título del video horizontal (16:9)" required>
+                    <input type="text" name="youtube_video_id" placeholder="URL de YouTube o ID de 11 caracteres (16:9)" required>
+                    <button type="submit" class="btn-secondary">Añadir Video 16:9</button>
                 </form>
                 <div id="ondemand-list-container" class="video-list"></div>
             </div>
             <div class="content-column ept-bento-card">
-                <h3>Shorts</h3>
+                <h3><i class="fa-solid fa-clapperboard" style="color: var(--color-accent);"></i> Shorts / Minuto Cultural (solo verticales 9:16)</h3>
+                <p style="margin: -0.4rem 0 1rem; font-size: 0.82rem; color: var(--color-text-secondary);">Se muestran exclusivamente en <strong>Minuto Cultural</strong> dentro de Comunidad.</p>
                 <form id="add-short-form" class="add-content-form">
-                    <input type="text" name="youtube_video_id" placeholder="ID del Short de YouTube" required>
-                    <button type="submit" class="btn-secondary">Añadir Short</button>
+                    <input type="text" name="youtube_video_id" placeholder="URL /shorts/... o ID del Short (vertical 9:16)" required>
+                    <button type="submit" class="btn-secondary">Añadir Short 9:16</button>
                 </form>
                 <div id="shorts-list-container" class="video-list"></div>
             </div>

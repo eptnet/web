@@ -181,6 +181,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             document.getElementById('login-modal-trigger')?.click();
         };
+        window.openLoginModal = openLoginModal;
 
         // --- Funciones de UI Principales ---
         const showUserUI = async (user) => {
@@ -490,7 +491,7 @@ window.addEventListener('beforeinstallprompt', (e) => {
         const banner = document.createElement('div');
         banner.id = 'pwa-install-banner';
         banner.innerHTML = `
-            <div style="position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%); background: var(--color-surface); border: 1px solid var(--color-border); padding: 10px 15px; border-radius: 50px; box-shadow: 0 10px 25px rgba(0,0,0,0.15); z-index: 9999; display: flex; align-items: center; justify-content: space-between; width: 95%; max-width: 400px; gap: 10px;">
+            <div style="position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%); background: var(--color-surface); border: 1px solid var(--color-border); padding: 10px 15px; border-radius: 50px; box-shadow: 0 10px 25px rgba(0,0,0,0.15); z-index: 1050; display: flex; align-items: center; justify-content: space-between; width: 92%; max-width: 390px; gap: 10px;">
                 
                 <div style="display: flex; align-items: center; gap: 10px; flex-grow: 1; overflow: hidden;">
                     <img src="https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png" style="width: 32px; height: 32px; border-radius: 8px; object-fit: cover;">
