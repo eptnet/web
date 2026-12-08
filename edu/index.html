@@ -1,478 +1,666 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-MBEXC7T1EF"></script>
+    <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-MBEXC7T1EF');
+    </script>
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EPT Edu | Dashboard de Aprendizaje Social</title>
+    <title>Campus EDU | Epistecnología — Micro-Aprendizaje Abierto (NOOCs)</title>
+    <meta name="theme-color" content="#b72a1e">
+    <meta name="description" content="Domina la divulgación científica, la ciencia abierta y las herramientas digitales con nano-cursos interactivos (NOOCs) gamificados en Campus EDU de Epistecnología.">
+
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://epistecnologia.com/edu/">
+    <meta property="og:title" content="Campus EDU | Epistecnología">
+    <meta property="og:description" content="Aprende ciencia abierta y comunicación científica con NOOCs interactivos y progreso verificado.">
+    <meta property="og:image" content="https://cdn.img.epistecnologia.com/assets/covers/portada-ept-web.jpg">
+
     <link rel="icon" type="image/png" href="https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png">
-    
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    <link rel="stylesheet" href="/css/style.css">
-    
+    <link rel="apple-touch-icon" href="https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+
+    <link rel="stylesheet" href="/css/ept-design-system.css">
+
     <style>
-        /* FORZAMOS EL MODO INMERSIVO GAMING (Ignora el modo claro) */
+        /* =====================================================================
+           Campus EDU — Puente Editorial sobre /css/ept-design-system.css
+           Conserva tokens --color-edu-* consumidos por /edu/js/campus.js
+           ===================================================================== */
         :root {
-            --color-edu-dark: #070a13; 
-            --color-edu-glow: rgba(183, 42, 30, 0.5);
-            --color-edu-accent: #ff3e3e;
-            --color-edu-surface: rgba(20, 25, 40, 0.7);
+            --color-edu-accent: var(--ept-accent);
+            --color-edu-surface: #141418; /* Superficie oscura de alto contraste para modales JS y tarjeta XP */
         }
 
-        body { 
-            background-color: var(--color-edu-dark) !important; 
-            color: #ffffff !important; 
-            margin: 0;
-            overflow-x: hidden;
+        body.edu-page {
+            background-color: var(--ept-bg);
+            color: var(--ept-text-primary);
+            overflow-x: clip;
         }
 
-        .edu-wrapper { position: relative; z-index: 1; background: transparent; }
-
-        /* EL LIENZO DEL PLEXUS AHORA SÍ ES VISIBLE */
-        #edu-canvas { 
-            position: fixed; 
-            top: 0; left: 0; 
-            width: 100vw; height: 100vh;
-            z-index: 0; 
-            pointer-events: none; 
+        .edu-main {
+            min-height: calc(100vh - 220px);
         }
 
-        /* HEADER */
-        .edu-nav {
-            background: rgba(7, 10, 19, 0.85) !important;
-            backdrop-filter: blur(15px);
-            border-bottom: 1px solid rgba(255,255,255,0.1);
-            position: fixed; width: 100%; top: 0; z-index: 1000;
-        }
-
-        /* HERO DIVERTIDO Y GAMIFICADO */
+        /* --- HERO EDITORIAL DEL CAMPUS --- */
         .edu-hero {
-            text-align: center;
-            padding: 140px 20px 40px 20px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            position: relative;
-            z-index: 2;
+            padding: 3rem 0 2.25rem;
+            border-bottom: 1px solid var(--ept-border);
+            background-color: var(--ept-surface);
         }
 
-        .xp-badge {
-            background: var(--color-edu-accent);
-            color: white;
-            padding: 6px 16px;
-            border-radius: 50px;
-            font-size: 0.8rem;
-            font-weight: 900;
+        .edu-hero__inner {
+            max-width: 780px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .edu-kicker {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.3rem 0.85rem;
+            border-radius: var(--ept-radius-full);
+            background-color: var(--ept-accent-soft);
+            border: 1px solid var(--ept-accent-border);
+            color: var(--ept-accent);
+            font-size: 0.74rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
             text-transform: uppercase;
-            box-shadow: 0 0 15px var(--color-edu-glow);
-            letter-spacing: 1px;
-            margin-bottom: 20px;
+            margin-bottom: 1rem;
         }
 
         .edu-hero h1 {
-            font-size: clamp(2.5rem, 8vw, 4.5rem);
-            font-weight: 900;
-            text-transform: uppercase;
-            letter-spacing: -2px;
-            margin-bottom: 1rem;
-            text-shadow: 0 0 30px var(--color-edu-glow);
-            line-height: 1.1;
+            margin: 0 0 0.85rem;
+            font-family: var(--ept-font-serif);
+            font-size: clamp(2rem, 4.2vw, 3.1rem);
+            font-weight: 700;
+            line-height: 1.12;
+            color: var(--ept-text-primary);
+        }
+
+        .edu-hero h1 em {
+            color: var(--ept-accent);
+            font-style: italic;
         }
 
         .edu-hero p {
-            font-size: 1.15rem;
-            opacity: 0.8;
-            max-width: 650px;
+            margin: 0 auto 1.75rem;
+            max-width: 620px;
+            font-size: 1.02rem;
             line-height: 1.6;
-            margin-bottom: 2rem;
+            color: var(--ept-text-secondary);
         }
 
-        /* BUSCADOR HERO */
-        .search-container {
-            width: 100%;
-            max-width: 600px;
+        /* Buscador de NOOCs */
+        .edu-search-box {
             position: relative;
-            margin-top: 10px;
+            max-width: 540px;
+            margin: 0 auto;
         }
 
-        .search-input {
-            width: 100%;
-            padding: 18px 20px 18px 55px;
-            border-radius: 50px;
-            border: 1px solid rgba(255,255,255,0.2);
-            background: rgba(0,0,0,0.5);
-            color: #fff;
-            font-size: 1.1rem;
-            outline: none;
-            backdrop-filter: blur(10px);
-            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-        }
-
-        .search-input:focus {
-            border-color: var(--color-edu-accent);
-            box-shadow: 0 0 25px var(--color-edu-glow);
-            transform: scale(1.02);
-        }
-
-        .search-icon {
+        .edu-search-box i {
             position: absolute;
-            left: 25px;
+            left: 1.15rem;
             top: 50%;
             transform: translateY(-50%);
-            color: rgba(255,255,255,0.5);
-            font-size: 1.2rem;
+            color: var(--ept-text-muted);
+            font-size: 0.92rem;
+            pointer-events: none;
         }
 
-        /* BENTO GRID */
-        .edu-grid {
+        #nooc-search {
+            width: 100%;
+            padding: 0.85rem 1.15rem 0.85rem 2.85rem;
+            border-radius: var(--ept-radius-full);
+            border: 1px solid var(--ept-border-strong);
+            background-color: var(--ept-bg);
+            color: var(--ept-text-primary);
+            font-family: var(--ept-font-sans);
+            font-size: 0.95rem;
+            transition: border-color var(--ept-transition-fast), box-shadow var(--ept-transition-fast);
+        }
+
+        #nooc-search:focus {
+            outline: none;
+            border-color: var(--ept-accent);
+            box-shadow: 0 0 0 3px var(--ept-accent-soft);
+        }
+
+        /* --- LAYOUT BENTO DEL CATÁLOGO (Perfil XP + Tarjetas NOOC) --- */
+        .edu-catalog-section {
+            padding: 2.5rem 0 4.5rem;
+        }
+
+        .campus-bento-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-            grid-auto-rows: minmax(180px, auto);
-            gap: 25px;
-            padding: 20px;
-            max-width: 1300px;
-            margin: 0 auto 4rem auto;
-            position: relative;
-            z-index: 2;
+            grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+            gap: 1.5rem;
+            align-items: start;
         }
 
         .edu-card {
-            background: var(--color-edu-surface);
-            border: 1px solid rgba(255,255,255,0.08);
-            border-radius: 20px;
-            padding: 25px;
-            backdrop-filter: blur(10px);
-            transition: all 0.3s ease;
-            position: relative;
-            overflow: hidden;
+            background-color: var(--ept-surface);
+            border: 1px solid var(--ept-border);
+            border-radius: var(--ept-radius-lg);
+            padding: 1.5rem;
+            box-shadow: var(--ept-shadow-sm);
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            transition: transform var(--ept-transition-fast), border-color var(--ept-transition-fast), box-shadow var(--ept-transition-fast);
         }
 
         .edu-card:hover {
-            border-color: var(--color-edu-accent);
-            box-shadow: 0 10px 30px var(--color-edu-glow);
-            transform: translateY(-5px);
+            border-color: var(--ept-border-strong);
+            box-shadow: var(--ept-shadow-md);
+            transform: translateY(-2px);
         }
 
-        /* PERFIL VISITANTE */
+        /* Tarjeta de Progreso y Misiones (contraste oscuro elegante en ambos temas para compatibilidad 100% con campus.js) */
         .visitor-profile-card {
-            background: linear-gradient(145deg, rgba(20,25,40,0.9), rgba(7,10,19,0.9));
-            border: 2px dashed rgba(255,255,255,0.2);
-            display: flex;
-            flex-direction: column;
+            background-color: #141418;
+            border-color: #27272a;
+            color: #f4f4f5;
             align-items: center;
             text-align: center;
+            gap: 0.35rem;
         }
 
-        .avatar-placeholder {
-            width: 80px; height: 80px;
-            border-radius: 50%;
-            background: rgba(255,255,255,0.05);
-            border: 2px solid rgba(255,255,255,0.1);
-            display: flex; align-items: center; justify-content: center;
-            font-size: 2rem; color: rgba(255,255,255,0.3);
-            margin-bottom: 15px;
-            position: relative;
+        .visitor-profile-card:hover {
+            border-color: #3f3f46;
+        }
+
+        .visitor-profile-card h3 {
+            margin: 0.4rem 0 0.25rem;
+            font-family: var(--ept-font-serif);
+            font-size: 1.4rem;
+            color: #ffffff;
+        }
+
+        .visitor-profile-card p {
+            margin: 0 0 1rem;
+            font-size: 0.9rem;
+            color: #a1a1aa;
         }
 
         .level-tag {
-            position: absolute; bottom: -5px; right: -5px;
-            background: #222; color: #fff;
-            padding: 2px 8px; border-radius: 10px; font-size: 0.6rem; font-weight: bold;
-            border: 1px solid rgba(255,255,255,0.2);
+            display: inline-block;
+            padding: 0.24rem 0.8rem;
+            border-radius: var(--ept-radius-full);
+            background-color: rgba(183, 42, 30, 0.22);
+            border: 1px solid rgba(224, 71, 58, 0.45);
+            color: #fca5a5;
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
         }
 
-        /* CAJA DE MISIONES */
-        .missions-box {
-            background: rgba(0,0,0,0.3);
-            padding: 15px;
-            border-radius: 12px;
-            margin-top: 15px;
+        .xp-label-row {
             width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #d4d4d8;
+            margin-bottom: 0.4rem;
+        }
+
+        .xp-container {
+            width: 100%;
+            height: 10px;
+            border-radius: var(--ept-radius-full);
+            background-color: rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+            margin-bottom: 1.25rem;
+        }
+
+        .xp-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: var(--ept-radius-full);
+            background: linear-gradient(90deg, var(--ept-accent), #ff5b4d);
+            transition: width 0.6s ease;
+        }
+
+        .btn-action {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            width: 100%;
+            padding: 0.78rem 1.15rem;
+            border-radius: var(--ept-radius-full);
+            border: 1px solid var(--ept-accent);
+            background-color: var(--ept-accent);
+            color: #ffffff;
+            font-family: var(--ept-font-sans);
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all var(--ept-transition-fast);
+        }
+
+        .btn-action:hover {
+            background-color: var(--ept-accent-hover);
+            border-color: var(--ept-accent-hover);
+        }
+
+        .missions-box {
+            width: 100%;
+            margin-top: 1.15rem;
+            padding: 1rem;
+            border-radius: var(--ept-radius-md);
+            background-color: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
             text-align: left;
-            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .missions-box h4 {
+            margin: 0 0 0.6rem;
+            font-size: 0.76rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #a1a1aa;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
         }
 
         .missions-box ul {
-            font-size: 0.85rem;
-            color: rgba(255,255,255,0.7);
-            margin: 10px 0 0 0;
-            padding-left: 20px;
+            margin: 0;
+            padding-left: 1.1rem;
+            font-size: 0.84rem;
+            line-height: 1.5;
+            color: #d4d4d8;
         }
 
-        /* NOOC CARDS */
-        .nooc-thumb-card { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
-        .nooc-image { height: 180px; width: 100%; object-fit: cover; transition: 0.5s; opacity: 0.8; }
-        .nooc-thumb-card:hover .nooc-image { opacity: 1; transform: scale(1.05); }
-        .nooc-content { padding: 25px; }
+        /* Contenedor transparente para que los cursos fluyan en el grid junto a la tarjeta de perfil */
+        #dynamic-courses-container {
+            display: contents;
+        }
 
-        /* XP PROGRESS */
-        .xp-container { width: 100%; height: 8px; background: rgba(255,255,255,0.1); border-radius: 10px; margin: 10px 0; overflow: hidden; }
-        .xp-fill { height: 100%; background: linear-gradient(90deg, #b72a1e, #ff3e3e); width: 0%; transition: 1.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); box-shadow: 0 0 10px var(--color-edu-accent); }
+        /* Tarjetas de NOOC renderizadas por campus.js */
+        .nooc-thumb-card {
+            padding: 0;
+            overflow: hidden;
+        }
 
-        .btn-action {
-            background: var(--color-edu-accent); color: white;
-            border: none; padding: 14px 20px; border-radius: 50px;
-            font-weight: 900; cursor: pointer; font-size: 0.95rem;
-            width: 100%; margin-top: 20px; transition: 0.3s;
+        .nooc-image {
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            height: 195px;
+            object-fit: cover;
+            display: block;
+            background-color: var(--ept-surface-subtle);
+            border-bottom: 1px solid var(--ept-border);
+        }
+
+        .nooc-content {
+            padding: 1.25rem 1.35rem 1.35rem;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        .nooc-title {
+            font-family: var(--ept-font-serif);
+            color: var(--ept-text-primary);
+            line-height: 1.25;
+        }
+
+        .nooc-desc {
+            color: var(--ept-text-secondary);
+        }
+
+        .xp-badge {
+            display: inline-block;
+            border-radius: var(--ept-radius-full);
+            font-weight: 700;
             text-transform: uppercase;
+            letter-spacing: 0.05em;
         }
-        .btn-action:hover { box-shadow: 0 0 25px var(--color-edu-accent); transform: scale(1.03); }
 
-        /* FOOTER FORZADO A MODO OSCURO PARA QUE ENCAJE */
-        .site-footer {
-            background: #05070e !important;
-            border-top: 1px solid rgba(255,255,255,0.1);
-            color: #fff !important;
-            position: relative;
-            z-index: 10;
+        .campus-loading-card {
+            text-align: center;
+            padding: 2.5rem 1.5rem;
+            color: var(--ept-text-secondary);
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
         }
-        .footer-logo-text, .footer-heading { color: #fff !important; }
-        .footer-link, .footer-bottom-bar p { color: rgba(255,255,255,0.6) !important; }
-        .footer-link:hover { color: var(--color-edu-accent) !important; }
 
+        .campus-loading-card i {
+            font-size: 1.65rem;
+            color: var(--ept-accent);
+        }
+
+        /* Asegurar legibilidad en el modal dinámico de vista previa de curso */
+        #course-preview-modal .edu-card {
+            background-color: var(--ept-surface);
+            color: var(--ept-text-primary);
+        }
+
+        #course-preview-modal h2 {
+            font-family: var(--ept-font-serif);
+            color: var(--ept-text-primary);
+        }
+
+        #bsky-connect-modal {
+            color: #f4f4f5;
+        }
+
+        @media (max-width: 768px) {
+            .edu-hero {
+                padding: 2rem 0 1.5rem;
+            }
+
+            .edu-catalog-section {
+                padding: 1.75rem 0 5.5rem;
+            }
+
+            .campus-bento-grid {
+                grid-template-columns: 1fr;
+            }
+        }
     </style>
 </head>
-<body>
+<body class="ept-public-page edu-page">
 
-    <canvas id="edu-canvas"></canvas>
+    <!-- Header Global Sticky Unificado -->
+    <header class="ept-global-header">
+        <div class="ept-container ept-header-inner">
+            <a href="/" class="ept-brand">
+                <img src="https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png" alt="Epistecnología">
+                <span class="ept-brand-wordmark">Epistecnología</span>
+            </a>
 
-    <div class="edu-wrapper">
-        <header class="edu-nav">
-            <div class="container" style="display: flex; justify-content: space-between; align-items: center; padding: 15px 20px;">
-                <a href="/" style="display: flex; align-items: center; text-decoration: none; gap: 10px;">
-                    <img src="https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png" style="height: 35px;">
-                    <span style="font-weight: 900; font-size: 1.4rem; color: #fff; letter-spacing: -1px;">EPT <span style="color: var(--color-edu-accent);">EDU</span></span>
+            <nav class="ept-nav-links" aria-label="Navegación principal">
+                <a href="/" class="ept-nav-link">Inicio</a>
+                <a href="/live.html" class="ept-nav-link">Live</a>
+                <a href="/comunidad.html" class="ept-nav-link">Comunidad</a>
+                <a href="/edu/index.html" class="ept-nav-link active">Campus EDU</a>
+                <a href="/inv/directorio.html" class="ept-nav-link">Directorio</a>
+                <a href="https://publicaciones.epistecnologia.com/" target="_blank" rel="noopener noreferrer" class="ept-nav-link">
+                    Revista <i class="fa-solid fa-arrow-up-right-from-square"></i>
                 </a>
-                
-                <div style="display: flex; align-items: center; gap: 15px;">
-                    <button class="btn-action trigger-login-modal" style="margin: 0; padding: 8px 20px; font-size: 0.8rem; width: auto; box-shadow: none;">MI CUENTA</button>
+            </nav>
+
+            <div class="ept-header-actions">
+                <button type="button" class="ept-header-pill ept-header-pill--radio" data-radio-toggle="true" title="Abrir Radio EPT" aria-label="Abrir Radio EPT">
+                    <i class="fa-solid fa-radio" aria-hidden="true"></i>
+                    <span class="ept-radio-eq" aria-hidden="true"><span></span><span></span><span></span></span>
+                    <span class="hide-sm">Radio EPT</span>
+                </button>
+
+                <div class="ept-dropdown" id="create-dropdown-container" style="display: none;">
+                    <button type="button" id="btn-global-create" class="ept-btn ept-btn--secondary ept-btn--sm create-locked">
+                        <i class="fa-solid fa-lock" id="create-icon"></i> <span class="hide-sm">Crear</span>
+                    </button>
+                    <div class="ept-dropdown-menu" id="create-options">
+                        <a href="/inv/dashboard.html"><i class="fa-solid fa-table-columns"></i> Ir al Dashboard</a>
+                        <a href="/inv/editor.html"><i class="fa-solid fa-pen-to-square"></i> Publicar Artículo</a>
+                        <a href="/inv/event-editor.html"><i class="fa-solid fa-calendar-plus"></i> Agendar Evento</a>
+                        <a href="/comunidad.html"><i class="fa-solid fa-bolt"></i> Directo Rápido</a>
+                    </div>
+                </div>
+
+                <button type="button" class="ept-icon-btn" id="notifications-bell-icon" title="Notificaciones" aria-label="Notificaciones">
+                    <i class="fa-regular fa-bell"></i>
+                </button>
+
+                <button type="button" class="ept-icon-btn" id="theme-switcher-desktop" title="Cambiar tema claro / oscuro" aria-label="Cambiar tema">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+
+                <div id="guest-view">
+                    <button type="button" class="ept-btn ept-btn--primary ept-btn--sm trigger-login-modal">Acceder</button>
+                </div>
+
+                <div id="user-view" style="display: none;">
+                    <div class="ept-dropdown">
+                        <button type="button" id="user-avatar-link" class="ept-avatar-btn" aria-label="Menú de usuario"></button>
+                        <div class="ept-dropdown-menu">
+                            <a href="/inv/dashboard.html"><i class="fa-solid fa-table-columns"></i> Mi Dashboard</a>
+                            <a href="/inv/profile.html"><i class="fa-solid fa-id-card"></i> Mi Perfil</a>
+                            <a href="/" id="header-public-profile-link" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-globe"></i> Ver mi perfil público</a>
+                            <a href="/servicios.html"><i class="fa-solid fa-handshake-angle"></i> Servicios</a>
+                            <hr>
+                            <a href="#" id="logout-btn-header" style="color: var(--ept-danger);"><i class="fa-solid fa-right-from-bracket"></i> Cerrar sesión</a>
+                        </div>
+                    </div>
                 </div>
             </div>
-        </header>
+        </div>
+    </header>
 
+    <div id="global-toast" class="toast-hidden"></div>
+
+    <main class="edu-main">
+        <!-- HERO EDITORIAL CAMPUS EDU -->
         <section class="edu-hero">
-            <span class="xp-badge">Social Learning Gamificado</span>
-            <h1>Aprende. Comparte.<br><span style="color: var(--color-edu-accent);">Sube de Nivel.</span></h1>
-            <p>La primera plataforma de nano-cursos donde tu conocimiento se valida en la red y tu progreso te otorga estatus académico real.</p>
-            
-            <div class="search-container">
-                <i class="fa-solid fa-magnifying-glass search-icon"></i>
-                <input type="text" id="nooc-search" class="search-input" placeholder="Buscar cursos, temas o habilidades...">
+            <div class="ept-container">
+                <div class="edu-hero__inner">
+                    <span class="edu-kicker"><i class="fa-solid fa-graduation-cap"></i> Epistecnología EDU · Nano-Cursos Abiertos</span>
+                    <h1>Aprende Ciencia Abierta a tu ritmo con <em>NOOCs</em> interactivos</h1>
+                    <p>Supera retos cortos diseñados por investigadores, participa en el debate descentralizado en Bluesky, acumula experiencia (XP) y certifica tus competencias.</p>
+
+                    <div class="edu-search-box">
+                        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                        <input type="text" id="nooc-search" placeholder="Buscar un nano-curso por tema o palabra clave..." aria-label="Buscar nano-cursos">
+                    </div>
+                </div>
             </div>
         </section>
 
-        <div class="edu-grid" id="courses-grid">
-            
-            <div class="edu-card visitor-profile-card" style="grid-row: span 2;" data-type="profile">
-                <div class="avatar-placeholder">
-                    <i class="fa-solid fa-user-astronaut"></i>
-                    <div class="level-tag">LVL 0</div>
-                </div>
-                <h3 style="margin: 0; font-size: 1.4rem;">Estado: Recluta</h3>
-                <p style="font-size: 0.9rem; opacity: 0.6; margin: 5px 0 15px 0;">Identidad no vinculada</p>
-                
-                <div style="width: 100%; text-align: left;">
-                    <div style="display: flex; justify-content: space-between; font-size: 0.8rem; font-weight: bold;">
-                        <span>EXPERIENCIA (XP)</span>
-                        <span style="color: var(--color-edu-accent);">0 / 100 XP</span>
+        <!-- CATÁLOGO Y EXPEDIENTE DE PROGRESO -->
+        <section class="edu-catalog-section">
+            <div class="ept-container">
+                <div id="courses-grid" class="campus-bento-grid">
+
+                    <!-- Tarjeta de Expediente y Misiones (controlada por /edu/js/campus.js) -->
+                    <aside class="edu-card visitor-profile-card" data-type="profile">
+                        <span class="level-tag">INVITADO</span>
+                        <h3>Tu Expediente EDU</h3>
+                        <p>Inicia sesión para guardar tu progreso, ganar XP y desbloquear los NOOCs.</p>
+
+                        <div class="xp-label-row">
+                            <span>PROGRESO DE RANGO</span>
+                            <span style="color: #fca5a5;">0 / 100 XP</span>
+                        </div>
+                        <div class="xp-container">
+                            <div class="xp-fill" id="visitor-xp" style="width: 0%;"></div>
+                        </div>
+
+                        <button type="button" class="btn-action trigger-login-modal">
+                            <i class="fa-solid fa-bolt"></i> Activar mi Expediente (+30 XP)
+                        </button>
+
+                        <div class="missions-box">
+                            <h4><i class="fa-solid fa-flag-checkered"></i> Misiones Iniciales</h4>
+                            <ul>
+                                <li><strong>Misión 1:</strong> Inicia sesión en Epistecnología (+30 XP).</li>
+                                <li><strong>Misión 2:</strong> Vincula tu cuenta de Bluesky para entrar al aula (+70 XP).</li>
+                            </ul>
+                        </div>
+                    </aside>
+
+                    <!-- Contenedor Dinámico de Cursos NOOC -->
+                    <div id="dynamic-courses-container">
+                        <div class="edu-card campus-loading-card">
+                            <i class="fa-solid fa-circle-notch fa-spin"></i>
+                            <p style="margin: 0;">Cargando catálogo de nano-cursos...</p>
+                        </div>
                     </div>
-                    <div class="xp-container"><div class="xp-fill" id="visitor-xp"></div></div>
+
                 </div>
-
-                <div class="missions-box">
-                    <strong style="font-size: 0.9rem; color: #fff;">🚀 TUS PRIMERAS MISIONES:</strong>
-                    <ul>
-                        <li><strong>Misión 1:</strong> Regístrate en la plataforma.</li>
-                        <li><strong>Misión 2:</strong> Conecta tu cuenta Bluesky.</li>
-                    </ul>
-                    <div style="margin-top: 12px; font-size: 0.85rem; color: var(--color-edu-accent); font-weight: 900; text-align: center;">
-                        Recompensa: +100 XP y Nivel 1
-                    </div>
-                </div>
-
-                <button class="btn-action trigger-login-modal"><i class="fa-brands fa-space-awesome"></i> Iniciar Misiones</button>
             </div>
+        </section>
+    </main>
 
-            <div id="dynamic-courses-container" style="display: contents;">
-                <p style="grid-column: span 2; opacity: 0.5; text-align: center; margin-top: 50px;">Buscando expedientes en la red...</p>
-            </div>
-
-            <div class="edu-card nooc-item" style="background: rgba(183, 42, 30, 0.05); border: 1px dashed var(--color-edu-accent);">
-                <h3 class="nooc-title" style="font-size: 1.3rem; margin-bottom: 10px;"><i class="fa-solid fa-shield-halved"></i> Compromiso Ético</h3>
-                <p class="nooc-desc" style="font-size: 0.95rem; opacity: 0.8; line-height: 1.5;">Toda interacción dentro de los cursos se rige por las normas de nuestra <strong>comunidad</strong>. Respeto, rigor científico y empatía digital.</p>
-            </div>
-
+    <!-- Template Conexión Bluesky OAuth -->
+    <template id="bsky-connect-template">
+        <div style="text-align: center; padding: 1rem;">
+            <i class="fa-brands fa-bluesky" style="font-size: 3rem; color: #0085ff; margin-bottom: 1rem;"></i>
+            <h3 style="margin: 0 0 0.5rem;">Conecta tu Identidad</h3>
+            <p style="margin-bottom: 1.5rem; font-size: 0.9rem; opacity: 0.85;">
+                Serás redirigido de forma segura a los servidores oficiales de <strong>Bluesky</strong> para autorizar la conexión y desbloquear +70 XP.
+            </p>
+            <button type="button" id="bsky-oauth-start-btn" class="btn-action" style="background-color: #0085ff; border-color: #0085ff; width: 100%;">
+                <i class="fa-brands fa-bluesky"></i> Autorizar con Bluesky
+            </button>
         </div>
+    </template>
 
-        <template id="bsky-connect-template">
-            <div style="text-align: center; padding: 10px;">
-                <i class="fa-brands fa-bluesky" style="font-size: 3rem; color: #0085ff; margin-bottom: 15px;"></i>
-                <h3 style="margin-bottom: 10px; color: white;">Conectar con Bluesky</h3>
-                <p style="font-size: 0.9rem; color: #a0aab5; margin-bottom: 20px; line-height: 1.4;">
-                    Autoriza a Epistecnología para participar en los hilos de debate y validar tu identidad académica.
-                </p>
-                <button id="bsky-oauth-start-btn" class="btn-action" style="width:100%; background: #0085ff; display: flex; align-items: center; justify-content: center; gap: 10px;">
-                    <i class="fa-brands fa-bluesky"></i> Autorizar con Bluesky
-                </button>
-            </div>
-        </template>
-
-        <div id="login-modal-overlay" class="modal-overlay">
-            <div class="modal login-modal">
-                <header class="modal-header">
-                    <h2>Accede a Epistecnología</h2>
-                    <button id="login-modal-close-btn" class="modal-close-btn">&times;</button>
-                </header>
-                <main class="modal-content">
-                    <p>Usa tu cuenta preferida para continuar y GANAR tus primeros XP. Al iniciar sesión, podrás acceder a tu perfil y participar en la comunidad.</p>
-                    <div class="login-options">
-                        <a href="#" class="login-provider-btn" data-provider="google">
-                            <i class="fa-brands fa-google"></i> Continuar con Google
-                        </a>
-                        <a href="#" class="login-provider-btn" data-provider="github">
-                            <i class="fa-brands fa-github"></i> Continuar con GitHub
-                        </a>
-                    </div>
-                </main>
-            </div>
-        </div>
-
-        <footer class="site-footer">
-            <div class="container footer-content">
-                <div class="footer-column" style="max-width: 300px;">
-                    <img src="https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png" alt="Epistecnología Logo" style="height: 45px; margin-bottom: 1rem;">
-                    <p class="footer-logo-text" style="font-family: 'Playfair Display', serif; font-size: 1.5rem; color: #fff;">Epistecnología</p>
-                    <p style="margin-bottom: 1.5rem;">Un ecosistema digital donde la tecnología se pone al servicio de la divulgación académica y cultural.</p>
-                    <div class="social-footer">
-                        <a href="#" aria-label="X"><i class="fa-brands fa-x-twitter"></i></a>
-                        <a href="#" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
-                        <a href="#" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+    <!-- Footer Global Unificado -->
+    <footer class="ept-global-footer">
+        <div class="ept-container">
+            <div class="ept-footer-grid">
+                <div class="ept-footer-brand">
+                    <a href="/" class="ept-brand">
+                        <img src="https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png" alt="Epistecnología">
+                        <span class="ept-brand-wordmark">Epistecnología</span>
+                    </a>
+                    <p>Ecosistema digital donde la tecnología se pone al servicio de la divulgación científica y cultural con Sabiduría.</p>
+                    <div class="ept-footer-socials">
+                        <a href="https://www.linkedin.com/in/henryamarquezm/" target="_blank" rel="noopener noreferrer" class="ept-icon-btn" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+                        <a href="https://www.youtube.com/@epistecnologia?sub_confirmation=1" target="_blank" rel="noopener noreferrer" class="ept-icon-btn" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+                        <a href="https://publicaciones.epistecnologia.com/" target="_blank" rel="noopener noreferrer" class="ept-icon-btn" aria-label="Substack"><i class="fa-solid fa-newspaper"></i></a>
                     </div>
                 </div>
 
-                <div class="footer-column">
-                    <h4 class="footer-heading">Navegación</h4>
-                    <div class="footer-badges">
-                        <a href="/" class="footer-link">Inicio</a>
-                        <a href="https://publicaciones.epistecnologia.com/" target="_blank" class="footer-link">Revista Oficial</a>
-                        <a href="/comunidad.html" class="footer-link">Comunidad Global</a>
-                        <a href="/live.html" class="footer-link">Ágoras y Eventos</a>
+                <div class="ept-footer-col">
+                    <h4>Ecosistema</h4>
+                    <div class="ept-footer-links">
+                        <a href="/">Inicio</a>
+                        <a href="https://publicaciones.epistecnologia.com/" target="_blank" rel="noopener noreferrer">Revista Oficial</a>
+                        <a href="/live.html">EPT Live y Grabaciones</a>
+                        <a href="/comunidad.html">Comunidad Global</a>
+                        <a href="/edu/index.html">Campus EDU</a>
+                        <a href="/inv/directorio.html">Directorio de Investigadores</a>
                     </div>
                 </div>
 
-                <div class="footer-column">
-                    <h4 class="footer-heading">Identidad Intelectual</h4>
-                    <div class="footer-badges">
+                <div class="ept-footer-col">
+                    <h4>Identidad Intelectual</h4>
+                    <div class="ept-footer-links">
                         <a href="https://doi.org/10.5281/zenodo.16403615" target="_blank" rel="noopener noreferrer" title="DOI de la Plataforma">
-                            <img src="https://zenodo.org/badge/DOI/10.5281/zenodo.16403615.svg" alt="DOI" style="margin-bottom: 5px;">
+                            <img src="https://zenodo.org/badge/DOI/10.5281/zenodo.16403615.svg" alt="DOI Plataforma" class="ept-footer-doi-badge">
                         </a>
-                        <a href="https://orcid.org/0009-0008-3022-5207" class="footer-link" target="_blank" rel="noopener noreferrer" title="Perfil ORCID">
-                            <i class="fa-brands fa-orcid" style="color:#A6CE39;"></i> ORCID Director
+                        <a href="https://orcid.org/0009-0008-3022-5207" target="_blank" rel="noopener noreferrer">
+                            <i class="fa-brands fa-orcid" style="color: var(--ept-orcid);"></i> ORCID Director
                         </a>
-                        <p style="font-size: 0.8rem; margin-top: 10px; color: rgba(255,255,255,0.6);"><strong>Director:</strong> Henry Márquez</p>
+                        <span style="font-size: 0.82rem; color: var(--ept-text-muted);">ISSN 3119-7108 · Depósito Legal 2025-10424</span>
+                        <span style="font-size: 0.82rem; color: var(--ept-text-muted);"><strong>Director:</strong> Henry Márquez</span>
                     </div>
                 </div>
 
-                <div class="footer-column">
-                    <h4 class="footer-heading">Contacto Editorial</h4>
-                    <a href="mailto:hmarquez@epistecnologia.com" class="footer-link">
-                        <i class="fa-solid fa-envelope" style="color: var(--color-edu-accent);"></i> hmarquez@epistecnologia.com
+                <div class="ept-footer-col">
+                    <h4>Autores y Contacto</h4>
+                    <div class="ept-footer-links">
+                        <a href="/inv/dashboard.html">Workspace del Investigador</a>
+                        <a href="/servicios.html">Servicios y Producción</a>
+                        <a href="mailto:hmarquez@epistecnologia.com">
+                            <i class="fa-solid fa-envelope" style="color: var(--ept-accent);"></i> hmarquez@epistecnologia.com
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="ept-footer-bottom">
+                <span>&copy; <span id="ept-footer-year"></span> Epistecnología. Todos los derechos reservados.</span>
+                <span>Ciencia abierta · Preservación digital</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modal de Acceso -->
+    <div id="login-modal-overlay" class="modal-overlay">
+        <div class="modal login-modal">
+            <header class="modal-header">
+                <h2>Accede a Epistecnología</h2>
+                <button id="login-modal-close-btn" class="modal-close-btn" aria-label="Cerrar">&times;</button>
+            </header>
+            <main class="modal-content">
+                <p>Usa tu cuenta preferida para continuar. Al iniciar sesión podrás activar tu expediente en Campus EDU y participar en la comunidad.</p>
+                <div class="login-options">
+                    <a href="#" class="login-provider-btn" data-provider="google">
+                        <i class="fa-brands fa-google"></i> Continuar con Google
+                    </a>
+                    <a href="#" class="login-provider-btn" data-provider="github">
+                        <i class="fa-brands fa-github"></i> Continuar con GitHub
                     </a>
                 </div>
-            </div>
-            
-            <div class="footer-bottom-bar">
-                <div class="container" style="text-align: center; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 2rem; margin-top: 2rem;">
-                    <p>&copy; <script>document.write(new Date().getFullYear())</script> Epistecnología. Todos los derechos reservados.</p>
-                </div>
-            </div>
-        </footer>
+            </main>
+        </div>
     </div>
 
-    <script>
-        // LÓGICA DE BÚSQUEDA EN TIEMPO REAL
-        document.getElementById('nooc-search').addEventListener('input', function(e) {
-            const searchTerm = e.target.value.toLowerCase();
-            const items = document.querySelectorAll('.nooc-item');
-            
-            items.forEach(item => {
-                const title = item.querySelector('.nooc-title').textContent.toLowerCase();
-                const desc = item.querySelector('.nooc-desc').textContent.toLowerCase();
-                
-                if (title.includes(searchTerm) || desc.includes(searchTerm)) {
-                    item.style.display = 'flex';
-                } else {
-                    item.style.display = 'none';
-                }
-            });
-        });
+    <!-- Navegación Móvil PWA -->
+    <nav class="bottom-nav" aria-label="Navegación móvil">
+        <a href="/" class="nav-item"><i class="fa-solid fa-house"></i><span>Inicio</span></a>
+        <a href="/comunidad.html" class="nav-item"><i class="fa-solid fa-users"></i><span>Comunidad</span></a>
+        <a href="/live.html" class="nav-item"><i class="fa-solid fa-tower-broadcast"></i><span>Live</span></a>
+        <button type="button" class="nav-item active" id="mobile-menu-toggle-btn"><i class="fa-solid fa-bars"></i><span>Más</span></button>
+    </nav>
 
-        // MOTOR DE PARTÍCULAS Y PLEXUS REPARADO Y VISIBLE
-        const canvas = document.getElementById('edu-canvas');
-        const ctx = canvas.getContext('2d');
-        let particles = [];
+    <div class="mobile-more-menu" id="mobile-more-menu">
+        <div class="mobile-more-menu__content">
+            <div id="mobile-auth-section">
+                <a href="#" data-provider="google" id="login-google-btn-mobile" class="mobile-more-menu__item login-provider-btn"><i class="fa-brands fa-google"></i><span>Iniciar con Google</span></a>
+                <a href="#" data-provider="github" id="login-github-btn-mobile" class="mobile-more-menu__item login-provider-btn"><i class="fa-brands fa-github"></i><span>Iniciar con GitHub</span></a>
+                <hr>
+            </div>
 
-        function resize() { 
-            canvas.width = window.innerWidth; 
-            canvas.height = window.innerHeight; 
-        }
-        window.addEventListener('resize', resize);
-        resize();
-
-        class Particle {
-            constructor() { this.reset(); }
-            reset() {
-                this.x = Math.random() * canvas.width;
-                this.y = Math.random() * canvas.height;
-                this.radius = Math.random() * 2 + 1;
-                this.vx = (Math.random() - 0.5) * 0.5;
-                this.vy = (Math.random() - 0.5) * 0.5;
-            }
-            update() {
-                this.x += this.vx; this.y += this.vy;
-                if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
-                if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
-            }
-            draw() {
-                ctx.beginPath();
-                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
-                ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
-                ctx.fill();
-            }
-        }
-
-        for (let i = 0; i < 70; i++) particles.push(new Particle());
-
-        function animate() {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            particles.forEach(p => { p.update(); p.draw(); });
-            
-            // LÍNEAS DEL PLEXUS (Ahora rojas y blancas más visibles)
-            for (let i = 0; i < particles.length; i++) {
-                for (let j = i + 1; j < particles.length; j++) {
-                    const dx = particles[i].x - particles[j].x;
-                    const dy = particles[i].y - particles[j].y;
-                    const distance = Math.sqrt(dx * dx + dy * dy);
-                    
-                    if (distance < 140) {
-                        ctx.beginPath();
-                        // Color rojo EPT con opacidad dinámica
-                        ctx.strokeStyle = `rgba(183, 42, 30, ${0.4 - distance/350})`; 
-                        ctx.lineWidth = 1.5;
-                        ctx.moveTo(particles[i].x, particles[i].y);
-                        ctx.lineTo(particles[j].x, particles[j].y);
-                        ctx.stroke();
-                    }
-                }
-            }
-            requestAnimationFrame(animate);
-        }
-        animate();
-    </script>
+            <a href="/edu/index.html" class="mobile-more-menu__item"><i class="fa-solid fa-graduation-cap"></i><span>Campus EDU</span></a>
+            <a href="/inv/directorio.html" class="mobile-more-menu__item"><i class="fa-solid fa-address-book"></i><span>Directorio de Investigadores</span></a>
+            <a href="https://publicaciones.epistecnologia.com/" target="_blank" rel="noopener noreferrer" class="mobile-more-menu__item">
+                <i class="fa-solid fa-newspaper"></i><span>Revista Oficial</span>
+                <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.72rem; margin-left: auto; opacity: 0.55;"></i>
+            </a>
+            <a href="/servicios.html" class="mobile-more-menu__item"><i class="fa-solid fa-handshake-angle"></i><span>Servicios y Producción</span></a>
+            <hr>
+            <button type="button" class="mobile-more-menu__item" id="theme-switcher-mobile"><i class="fa-solid fa-moon"></i><span>Cambiar Tema</span></button>
+            <button type="button" class="mobile-more-menu__item" id="mobile-more-menu-close"><i class="fa-solid fa-xmark"></i><span>Cerrar Menú</span></button>
+        </div>
+    </div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
     <script src="/js/main.js"></script>
+    <script src="/js/ept-radio-player.js"></script>
     <script src="/edu/js/campus.js"></script>
+
+    <script>
+        const yearEl = document.getElementById('ept-footer-year');
+        if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+
+        // Búsqueda instantánea sobre las tarjetas NOOC (comportamiento preservado)
+        const searchInput = document.getElementById('nooc-search');
+        if (searchInput) {
+            searchInput.addEventListener('input', (e) => {
+                const term = e.target.value.toLowerCase().trim();
+                document.querySelectorAll('.nooc-item').forEach((card) => {
+                    const title = card.querySelector('.nooc-title')?.textContent.toLowerCase() || '';
+                    const desc = card.querySelector('.nooc-desc')?.textContent.toLowerCase() || '';
+                    card.style.display = (!term || title.includes(term) || desc.includes(term)) ? 'flex' : 'none';
+                });
+            });
+        }
+    </script>
 </body>
 </html>

@@ -279,12 +279,18 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         // FUNCIÓN PARA LA NOTIFICACIÓN FLOTANTE (TOAST)
-        window.showToast = (msg) => {
+        let globalToastTimer = null;
+        window.showToast = (msg, durationMs = 3800) => {
             const toast = document.getElementById('global-toast');
-            if(!toast) return;
+            if (!toast) return;
+            if (globalToastTimer) clearTimeout(globalToastTimer);
             toast.innerHTML = msg;
             toast.classList.remove('toast-hidden');
-            setTimeout(() => toast.classList.add('toast-hidden'), 4000);
+            toast.onclick = () => toast.classList.add('toast-hidden');
+            globalToastTimer = setTimeout(() => {
+                toast.classList.add('toast-hidden');
+                globalToastTimer = null;
+            }, durationMs);
         };
         
         const applyTheme = (theme) => {

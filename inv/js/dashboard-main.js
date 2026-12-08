@@ -306,22 +306,64 @@ const DashboardWorkspace = {
         }
     },
 
+    syncSidebarAria() {
+        const toggleBtn = document.getElementById('mobile-sidebar-toggle');
+        const sidebar = document.getElementById('dashboard-sidebar');
+        if (!toggleBtn || !sidebar) return;
+        const isMobile = window.matchMedia('(max-width: 1024px)').matches;
+        if (isMobile) {
+            toggleBtn.setAttribute('aria-expanded', sidebar.classList.contains('is-open') ? 'true' : 'false');
+        } else {
+            toggleBtn.setAttribute('aria-expanded', document.body.classList.contains('ept-ws-collapsed') ? 'false' : 'true');
+        }
+    },
+
     closeMobileSidebar() {
         const sidebar = document.getElementById('dashboard-sidebar');
         const backdrop = document.getElementById('sidebar-backdrop');
         if (sidebar) sidebar.classList.remove('is-open');
         if (backdrop) backdrop.classList.remove('is-open');
+        document.body.classList.remove('ept-ws-drawer-open');
+        this.syncSidebarAria();
     },
 
     toggleMobileSidebar() {
         const sidebar = document.getElementById('dashboard-sidebar');
         const backdrop = document.getElementById('sidebar-backdrop');
         if (!sidebar) return;
+
+        const isMobile = window.matchMedia('(max-width: 1024px)').matches;
+        if (!isMobile) {
+            // Escritorio (>1024px): colapsar/expandir Sidebar suavemente SIN backdrop
+            this.closeMobileSidebar();
+            document.body.classList.toggle('ept-ws-collapsed');
+            this.syncSidebarAria();
+            return;
+        }
+
+        // Móvil y Tablet (<=1024px): abrir/cerrar como drawer sobre backdrop desenfocado
         const willOpen = !sidebar.classList.contains('is-open');
         sidebar.classList.toggle('is-open', willOpen);
         if (backdrop) backdrop.classList.toggle('is-open', willOpen);
+        document.body.classList.toggle('ept-ws-drawer-open', willOpen);
+        this.syncSidebarAria();
     }
 };
+
+// Limpieza de drawer/backdrop al cruzar 1024px y tecla Escape
+(() => {
+    const mobileMq = window.matchMedia('(max-width: 1024px)');
+    const handleViewportChange = () => DashboardWorkspace.closeMobileSidebar();
+    if (typeof mobileMq.addEventListener === 'function') {
+        mobileMq.addEventListener('change', handleViewportChange);
+    } else if (typeof mobileMq.addListener === 'function') {
+        mobileMq.addListener(handleViewportChange);
+    }
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') DashboardWorkspace.closeMobileSidebar();
+    });
+    document.addEventListener('DOMContentLoaded', () => DashboardWorkspace.syncSidebarAria());
+})();
 
 // ==========================================
 // TEMA Y EVENTOS GLOBALES

@@ -1,19 +1,53 @@
 export const Navigation = {
+    resolveInitialSection() {
+        const params = new URLSearchParams(window.location.search);
+        const raw = (params.get('section') || '').trim();
+        const aliases = {
+            'sessions-section': 'studio-section',
+            'sesiones': 'studio-section',
+            'eventos': 'events-section',
+            'cursos': 'courses-section',
+            'comunidad': 'community-section',
+            'contenido': 'content-section',
+            'home': 'home-section',
+        };
+        const target = aliases[raw] || raw;
+        const validSections = new Set([
+            'home-section',
+            'studio-section',
+            'events-section',
+            'courses-section',
+            'community-section',
+            'content-section',
+        ]);
+        return validSections.has(target) ? target : 'home-section';
+    },
+
     init() {
         document.body.addEventListener('click', e => {
             const navLink = e.target.closest('.nav-link');
             if (navLink && navLink.dataset.section) {
                 e.preventDefault();
-                this.showSection(navLink.dataset.section);
+                this.showSection(navLink.dataset.section, true);
             } else if (navLink && navLink.id === 'logout-btn') {
                 e.preventDefault();
                 window.App.supabase.auth.signOut().then(() => window.location.href = '/');
             }
         });
-        this.showSection('home-section');
+        this.showSection(this.resolveInitialSection(), false);
     },
 
-    showSection(sectionId) {
+    showSection(sectionId, updateUrl = false) {
+        if (updateUrl && window.history && typeof window.history.replaceState === 'function') {
+            const url = new URL(window.location.href);
+            if (sectionId === 'home-section') {
+                url.searchParams.delete('section');
+            } else {
+                url.searchParams.set('section', sectionId);
+            }
+            window.history.replaceState({}, '', url.toString());
+        }
+
         document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
         document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
         

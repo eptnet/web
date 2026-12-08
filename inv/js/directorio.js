@@ -1,131 +1,177 @@
-const DirectoryApp = {
-    supabase: null,
-    allProfiles: [],
-    currentRoleFilter: "",
+// =============================================================================
+// Directorio Editorial de Investigadores — Epistecnología (/inv/js/directorio.js)
+// =============================================================================
 
-    init() {
-        // Usamos EXCLUSIVAMENTE el cliente global creado en main.js 
-        // Esto elimina por completo el warning de "Multiple GoTrueClient instances"
-        if (window.supabaseClient) {
-            this.supabase = window.supabaseClient;
-        } else {
-            console.error("No se encontró el cliente de Supabase de main.js");
-            return;
-        }
+(function () {
+    'use strict';
 
-        this.grid = document.getElementById('directory-grid');
-        this.searchInput = document.getElementById('search-input');
-        this.rolePills = document.querySelectorAll('.category-pill');
+    let allProfiles = [];
+    let currentRoleFilter = '';
+    let initialized = false;
 
-        this.addEventListeners();
-        
-        // Esperamos a que main.js confirme que todo está listo (opcional pero seguro)
-        this.loadProfiles();
-    },
+    const grid = document.getElementById('directory-grid');
+    const searchInput = document.getElementById('search-input');
+    const countEl = document.getElementById('directory-count');
+    const rolePills = document.querySelectorAll('.category-pill');
 
-    addEventListeners() {
-        // Búsqueda por texto
-        this.searchInput.addEventListener('input', () => this.filterProfiles());
+    function escapeHtml(value) {
+        return String(value ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
 
-        // Filtros por Píldoras (Pills)
-        this.rolePills.forEach(pill => {
-            pill.addEventListener('click', (e) => {
-                this.rolePills.forEach(p => p.classList.remove('active'));
-                e.target.classList.add('active');
-                this.currentRoleFilter = e.target.getAttribute('data-role');
-                this.filterProfiles();
-            });
-        });
-    },
+    function normalizeOrcid(rawOrcid) {
+        if (!rawOrcid) return '';
+        const cleaned = String(rawOrcid).replace(/^https?:\/\/orcid\.org\//i, '').trim();
+        if (!cleaned || cleaned === '0000') return '';
+        return cleaned;
+    }
 
-    async loadProfiles() {
+    async function loadDirectory() {
+        if (!grid) return;
+
         try {
-            this.grid.innerHTML = '<div style="grid-column: 1 / -1; text-align: center; padding: 50px;"><i class="fa-solid fa-spinner fa-spin fa-2x" style="color: var(--color-accent);"></i><p>Cargando red de investigadores...</p></div>';
+            const client = window.supabaseClient;
+            if (!client) throw new Error('Supabase Client no inicializado');
 
-            // CORRECCIÓN MAGISTRAL: Consultamos SOLO las columnas que existen en tu tabla
-            const { data, error } = await this.supabase
+            const { data: profiles, error } = await client
                 .from('profiles')
-                .select('id, display_name, username, avatar_url, bio_short, role')
-                .order('created_at', { ascending: false }); // Los más recientes primero
+                .select('id, display_name, username, avatar_url, bio_short, bio, role, orcid')
+                .not('display_name', 'is', null)
+                .order('display_name', { ascending: true });
 
             if (error) throw error;
-            this.allProfiles = data || [];
-            this.renderProfiles(this.allProfiles);
-        } catch (error) {
-            console.error("Error cargando perfiles:", error);
-            this.grid.innerHTML = '<p style="grid-column: 1 / -1; text-align: center; color: var(--color-accent);">Error al cargar el directorio. Por favor, recarga la página.</p>';
+
+            allProfiles = (profiles || []).filter((p) => p.display_name && p.display_name.trim() !== '');
+            renderGrid(allProfiles);
+        } catch (err) {
+            console.error('[Directorio] Error cargando perfiles:', err);
+            grid.innerHTML = `
+                <div class="directory-state-box">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                    <p>No se pudo cargar el directorio en este momento. Intenta recargar la página.</p>
+                </div>
+            `;
         }
-    },
+    }
 
-    filterProfiles() {
-        const searchTerm = this.searchInput.value.toLowerCase();
+    function renderGrid(profilesList) {
+        if (!grid) return;
 
-        const filtered = this.allProfiles.filter(profile => {
-            // Busca coincidencias en el display_name o en el username
-            const matchText = (profile.display_name?.toLowerCase() || '').includes(searchTerm) || 
-                              (profile.username?.toLowerCase() || '').includes(searchTerm);
-            
-            // Filtro por roles usando los botones (Pills)
-            let matchRole = true;
-            if (this.currentRoleFilter !== "") {
-                // Ajuste: si el filtro es "Investigador", buscamos el valor por defecto 'researcher' de tu tabla
-                let dbRoleTarget = this.currentRoleFilter;
-                if (this.currentRoleFilter === "Investigador") dbRoleTarget = 'researcher';
-                
-                // Si el usuario tiene un rol asignado, lo comparamos
-                matchRole = profile.role && profile.role.toLowerCase() === dbRoleTarget.toLowerCase();
-            }
+        if (countEl) {
+            countEl.textContent = String(profilesList.length);
+        }
 
-            return matchText && matchRole;
-        });
-
-        this.renderProfiles(filtered);
-    },
-
-    renderProfiles(profiles) {
-        if (profiles.length === 0) {
-            this.grid.innerHTML = '<div style="grid-column: 1 / -1; text-align: center; padding: 50px; color: var(--color-text-secondary);"><i class="fa-solid fa-users-slash fa-2x" style="margin-bottom:15px;"></i><p>No se encontraron investigadores con esos criterios.</p></div>';
+        if (!profilesList || profilesList.length === 0) {
+            grid.innerHTML = `
+                <div class="directory-state-box">
+                    <i class="fa-solid fa-user-slash"></i>
+                    <p>No se encontraron investigadores que coincidan con tu búsqueda.</p>
+                </div>
+            `;
             return;
         }
 
-        this.grid.innerHTML = profiles.map(profile => {
-            // Manejo de datos nulos para evitar que se rompa la vista
-            const avatar = profile.avatar_url || `https://api.dicebear.com/9.x/shapes/svg?seed=${encodeURIComponent(profile.username || profile.id || 'user')}`;
-            const nombre = profile.display_name || profile.username || 'Investigador Anónimo';
-            
-            // Traducción visual del rol de base de datos a español
-            let rolVisual = "Miembro";
-            if (profile.role === 'researcher') rolVisual = "Investigador";
-            else if (profile.role) rolVisual = profile.role.charAt(0).toUpperCase() + profile.role.slice(1); // Capitaliza la primera letra
-            
-            const bioCorta = profile.bio_short ? `"${profile.bio_short}"` : '';
+        grid.innerHTML = profilesList.map((profile) => {
+            const safeName = escapeHtml(profile.display_name || 'Investigador');
+            const rawUsername = (profile.username || '').trim();
+            const safeHandle = rawUsername ? `@${escapeHtml(rawUsername)}` : '';
+            const profileUrl = rawUsername
+                ? `/@${encodeURIComponent(rawUsername)}`
+                : `/inv/profile.html?id=${encodeURIComponent(profile.id)}`;
+
+            const seed = encodeURIComponent(rawUsername || profile.display_name || profile.id || 'ept');
+            const avatar = escapeHtml(profile.avatar_url || `https://api.dicebear.com/9.x/shapes/svg?seed=${seed}`);
+            const roleBadge = escapeHtml(profile.role || 'Miembro');
+
+            const rawBio = (profile.bio_short || profile.bio || '').trim();
+            const safeBio = escapeHtml(rawBio || 'Investigador y colaborador de la red de divulgación científica y cultural Epistecnología.');
+
+            const cleanOrcid = normalizeOrcid(profile.orcid);
+            const orcidHtml = cleanOrcid
+                ? `<a href="https://orcid.org/${encodeURIComponent(cleanOrcid)}" target="_blank" rel="noopener noreferrer" class="researcher-orcid-badge" title="Ver registro oficial en ORCID">
+                       <i class="fa-brands fa-orcid"></i> ${escapeHtml(cleanOrcid)}
+                   </a>`
+                : `<span class="researcher-orcid-badge researcher-orcid-badge--empty">
+                       <i class="fa-solid fa-user-check"></i> Miembro EPT
+                   </span>`;
 
             return `
-                <div class="researcher-card">
-                    <div class="card-avatar-wrapper">
-                        <img src="${avatar}" alt="${nombre}" class="card-avatar">
-                        <div class="verified-badge" title="Cuenta Registrada"><i class="fa-solid fa-check"></i></div>
+                <article class="researcher-card">
+                    <div class="researcher-card__top">
+                        <a href="${profileUrl}" class="researcher-avatar-link" aria-label="Ver perfil de ${safeName}">
+                            <img src="${avatar}" alt="${safeName}" class="researcher-avatar" loading="lazy" onerror="this.src='https://api.dicebear.com/9.x/shapes/svg?seed=${seed}'">
+                        </a>
+                        <div class="researcher-card__identity">
+                            <span class="researcher-role">${roleBadge}</span>
+                            <h2 class="researcher-name">
+                                <a href="${profileUrl}">${safeName}</a>
+                            </h2>
+                            ${safeHandle ? `<span class="researcher-handle">${safeHandle}</span>` : ''}
+                        </div>
                     </div>
-                    <h3>${nombre}</h3>
-                    <p class="researcher-institution" style="color: var(--color-secondary); font-size: 0.8rem; font-weight: normal; margin-bottom: 10px; font-style: italic;">
-                        ${bioCorta}
-                    </p>
-                    
-                    <div class="researcher-badges">
-                        <span class="r-badge"><i class="fa-solid fa-user-tag"></i> ${rolVisual}</span>
+
+                    <p class="researcher-bio">${safeBio}</p>
+
+                    <div class="researcher-card__meta">
+                        ${orcidHtml}
+                        <a href="${profileUrl}" class="researcher-profile-link">
+                            Ver perfil <i class="fa-solid fa-arrow-right"></i>
+                        </a>
                     </div>
-                    
-                    <a href="/bio.html?u=${profile.username}" class="btn-view-profile">Ver Perfil</a>
-                </div>
+                </article>
             `;
         }).join('');
     }
-};
 
-// Inicializamos cuando el DOM cargue
-document.addEventListener('DOMContentLoaded', () => { 
-    // Pequeño timeout para asegurar que main.js ya creó window.supabaseClient
-    setTimeout(() => {
-        DirectoryApp.init(); 
-    }, 100);
-});
+    function filterProfiles() {
+        const term = (searchInput?.value || '').toLowerCase().trim();
+
+        const filtered = allProfiles.filter((profile) => {
+            const nameMatch = (profile.display_name || '').toLowerCase().includes(term);
+            const bioShortMatch = (profile.bio_short || '').toLowerCase().includes(term);
+            const bioMatch = (profile.bio || '').toLowerCase().includes(term);
+            const userMatch = (profile.username || '').toLowerCase().includes(term);
+            const orcidMatch = (profile.orcid || '').toLowerCase().includes(term);
+            const textMatch = !term || nameMatch || bioShortMatch || bioMatch || userMatch || orcidMatch;
+
+            const roleMatch = currentRoleFilter === '' ||
+                (profile.role && profile.role.toLowerCase().includes(currentRoleFilter.toLowerCase()));
+
+            return textMatch && roleMatch;
+        });
+
+        renderGrid(filtered);
+    }
+
+    if (searchInput) {
+        searchInput.addEventListener('input', filterProfiles);
+    }
+
+    rolePills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+            rolePills.forEach((p) => p.classList.remove('active'));
+            pill.classList.add('active');
+            currentRoleFilter = pill.dataset.role || '';
+            filterProfiles();
+        });
+    });
+
+    function bootstrap() {
+        if (initialized) return;
+        if (!window.supabaseClient) return;
+        initialized = true;
+        loadDirectory();
+    }
+
+    document.addEventListener('mainReady', bootstrap);
+    document.addEventListener('DOMContentLoaded', () => {
+        bootstrap();
+        setTimeout(() => {
+            if (!initialized && window.supabaseClient) bootstrap();
+        }, 600);
+    });
+})();
