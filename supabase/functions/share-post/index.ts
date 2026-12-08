@@ -39,7 +39,7 @@ serve(async (req) => {
     const postText = post.record?.text || "Únete a la conversación en Epistecnología.";
 
     // Extraer la imagen si el post tiene una
-    let imageUrl = "https://i.ibb.co/BV0dKC2h/Portada-EPT-WEB.jpg"; // Tu portada por defecto
+    let imageUrl = "https://cdn.img.epistecnologia.com/assets/covers/portada-ept-web.jpg"; // Tu portada por defecto
     if (post.embed?.images?.[0]?.thumb) {
         imageUrl = post.embed.images[0].thumb;
     } else if (post.embed?.external?.thumb) {

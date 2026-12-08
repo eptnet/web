@@ -74,7 +74,7 @@ main.container {
     background-color: #18191a;
     z-index: 1;
 }
-.hero-background-image { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-image: url('https://i.ibb.co/F4H4zGvN/Hero-ept.jpg'); background-size: cover; background-position: center; animation: kenburns-effect 25s ease-in-out infinite; z-index: 1; }
+.hero-background-image { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-image: url('https://cdn.img.epistecnologia.com/assets/home/hero-ept.jpg'); background-size: cover; background-position: center; animation: kenburns-effect 25s ease-in-out infinite; z-index: 1; }
 .hero-container::after { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.25); z-index: 2; }
 .hero-content { position: relative; z-index: 3; color: white; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.7); padding: 1rem; padding-top: 20vh; }
 .hero-content h1 { font-size: 4.5rem; font-weight: 700; }
@@ -1579,12 +1579,12 @@ body.dark-theme .ticker-row img:hover {
 /* Inyectamos sutilmente las imágenes de fondo dentro del cristal */
 #section-library::before {
     content: ''; position: absolute; top:0; left:0; width:100%; height:100%;
-    background-image: url('https://i.ibb.co/xqP7mCzM/luke-tanis-y-EQ9-TOa-L5-FM-unsplash.jpg');
+    background-image: url('https://cdn.img.epistecnologia.com/assets/home/bg-section-1.jpg');
     background-size: cover; background-position: center; opacity: 0.15; z-index: -1; mix-blend-mode: luminosity;
 }
 #section-cern::before {
     content: ''; position: absolute; top:0; left:0; width:100%; height:100%;
-    background-image: url('https://i.ibb.co/ymsYS3z4/CERN-202108-102-106.jpg');
+    background-image: url('https://cdn.img.epistecnologia.com/assets/home/bg-cern.jpg');
     background-size: cover; background-position: center; opacity: 0.15; z-index: -1; mix-blend-mode: luminosity;
 }
 

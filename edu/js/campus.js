@@ -587,7 +587,7 @@ const EptCampus = {
                         </button>
                     </div>
 
-                    <img src="${course.thumbnail_url || 'https://i.ibb.co/hFRyKrxY/logo-epist-v3-1x1-c.png'}" class="nooc-image" alt="${course.title}">
+                    <img src="${course.thumbnail_url || 'https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png'}" class="nooc-image" alt="${course.title}">
                     
                     <div class="nooc-content">
                         <span style="font-size: 0.75rem; font-weight: 900; color: var(--color-edu-accent); text-transform: uppercase;">Módulo EPT</span>
@@ -624,7 +624,7 @@ const EptCampus = {
                 <div class="modal-content edu-card" style="position:relative; width:90%; max-width:550px; padding:0; overflow:hidden;">
                     <button onclick="document.getElementById('course-preview-modal').innerHTML=''" style="position:absolute; top:15px; right:15px; background:rgba(0,0,0,0.5); border:none; width:35px; height:35px; border-radius:50%; color:white; font-size:1.2rem; cursor:pointer; z-index:10;">&times;</button>
                     
-                    <img src="${course.thumbnail_url || 'https://i.ibb.co/hFRyKrxY/logo-epist-v3-1x1-c.png'}" style="width:100%; height:200px; object-fit:cover;">
+                    <img src="${course.thumbnail_url || 'https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png'}" style="width:100%; height:200px; object-fit:cover;">
                     
                     <div style="padding: 30px;">
                         <span class="xp-badge" style="background:rgba(255,62,62,0.1); color:var(--color-edu-accent); padding:5px 15px; font-size:0.7rem; border:1px solid rgba(255,62,62,0.3);">+ XP Disponible</span>

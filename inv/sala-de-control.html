@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Centro de Comando - Epistecnología</title>
-    <link rel="icon" type="image/png" href="https://i.ibb.co/hFRyKrxY/logo-epist-v3-1x1-c.png">
+    <link rel="icon" type="image/png" href="https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
     <link rel="stylesheet" href="/inv/css/sala-de-control.css">
 </head>
@@ -47,7 +47,7 @@
                     <p style="font-size: 0.85rem; color: #94a3b8; margin-top: 0; margin-bottom: 15px;">Transmite o modera directamente desde este dispositivo. El espacio se adaptará automáticamente a la cantidad de invitados.</p>
                     
                     <div id="self-camera-wrapper" class="hidden" style="width: 100%; aspect-ratio: 16/9; min-height: 400px; background: #000; border-radius: 12px; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.5); transition: 0.3s;">
-                        <iframe id="self-camera-iframe" src="" allow="camera; microphone; display-capture; autoplay" style="width: 100%; height: 100%; border: none; display: block;"></iframe>
+                        <iframe id="self-camera-iframe" src="" credentialless="true" allow="camera; microphone; display-capture; autoplay" style="width: 100%; height: 100%; border: none; display: block;"></iframe>
                     </div>
                 </div>
             </div>
@@ -110,7 +110,7 @@
                     <div class="card panel-monitor" id="monitor-wrapper" style="display:none;">
                         <h3><i class="fa-solid fa-tv"></i> Señal Pública <span class="delay-warning"><i class="fa-solid fa-triangle-exclamation"></i> 20s retraso</span></h3>
                         <div id="monitor-container" class="monitor-container">
-                            <iframe id="monitor-iframe" src="" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+                            <iframe id="monitor-iframe" src="" credentialless="true" allow="autoplay; encrypted-media" allowfullscreen></iframe>
                         </div>
                     </div>
                 </section>

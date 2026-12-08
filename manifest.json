@@ -1,24 +1,86 @@
 {
   "name": "Epistecnología",
-  "short_name": "EPT",
-  "description": "Plataforma de Divulgación Científica y Cultural",
-  "start_url": "/app.html",
+  "short_name": "Epistecnología",
+  "description": "Ecosistema Multimedia de Divulgación Científica y Cultural con respaldo ORCID y DOI",
+  "start_url": "/app.html?source=pwa",
+  "scope": "/",
   "display": "standalone",
-  "background_color": "#18191a",
+  "background_color": "#faf8f5",
   "theme_color": "#b72a1e",
-  "orientation": "portrait",
+  "orientation": "portrait-primary",
+  "lang": "es",
   "icons": [
     {
-      "src": "https://i.ibb.co/B2t5Fm4x/logo-epist-v3-1x1.png",
+      "src": "https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
-      "src": "https://i.ibb.co/B2t5Fm4x/logo-epist-v3-1x1.png",
+      "src": "https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Dashboard",
+      "short_name": "Dashboard",
+      "description": "Abre tu espacio de investigador y proyectos",
+      "url": "/inv/dashboard.html",
+      "icons": [
+        {
+          "src": "https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Estudio de Creación",
+      "short_name": "Estudio",
+      "description": "Redacta artículos y publicaciones",
+      "url": "/inv/editor.html",
+      "icons": [
+        {
+          "src": "https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Comunidad",
+      "short_name": "Comunidad",
+      "description": "Participa en el diálogo abierto",
+      "url": "/comunidad.html",
+      "icons": [
+        {
+          "src": "https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "EPT Live",
+      "short_name": "Live",
+      "description": "Transmisiones en vivo y grabaciones",
+      "url": "/live.html",
+      "icons": [
+        {
+          "src": "https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     }
   ]
 }

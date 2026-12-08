@@ -1,6 +1,26 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+    <!-- Redirección inmediata opcional según pantalla de inicio elegida (siempre respetando ?hub=1) -->
+    <script>
+        (function () {
+            try {
+                var params = new URLSearchParams(window.location.search);
+                if (params.has('hub')) return;
+                var pref = localStorage.getItem('ept_pwa_start_view');
+                if (!pref && localStorage.getItem('ept_pwa_start_home') === 'true') {
+                    pref = 'home';
+                }
+                if (pref === 'comunidad') {
+                    window.location.replace('/comunidad.html');
+                } else if (pref === 'home') {
+                    window.location.replace('/');
+                }
+            } catch (e) {}
+        })();
+    </script>
+
+    <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-MBEXC7T1EF"></script>
     <script>
         window.dataLayer = window.dataLayer || [];
@@ -8,302 +28,1260 @@
         gtag('js', new Date());
         gtag('config', 'G-MBEXC7T1EF');
     </script>
-    
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Epistecnología Hub PWA - Democratizando la Ciencia</title>
+    <title>Hub PWA | Epistecnología — Ciencia Abierta y Divulgación</title>
     <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#b72a1e">
-    <link rel="icon" type="image/png" href="https://i.ibb.co/hFRyKrxY/logo-epist-v3-1x1-c.png">
-    
+    <meta name="description" content="Hub rápido de Epistecnología: accede a tu Workspace de investigador, artículos destacados, Radio EPT, Comunidad y EPT Live.">
+
+    <link rel="icon" type="image/png" href="https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png">
+    <link rel="apple-touch-icon" href="https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
-    <link rel="stylesheet" href="/css/style.css">
+
+    <link rel="stylesheet" href="/css/ept-design-system.css">
 
     <style>
-        /* Ajuste para el canvas del hero */
-        #plexus-canvas {
-            position: absolute;
-            top: 0;
-            left: 0;
+        /* =====================================================================
+           Hub PWA Adaptativo — Epistecnología (/app.html)
+           Mobile-First sobre /css/ept-design-system.css (claro papel + oscuro)
+           ===================================================================== */
+        body.pwa-hub-page {
+            background-color: var(--ept-bg);
+            color: var(--ept-text-primary);
+            overflow-x: clip;
+        }
+
+        .hub-main {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 1.5rem clamp(0.9rem, 3vw, 1.5rem) 6rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .hub-card {
+            background: var(--ept-surface);
+            border: 1px solid var(--ept-border);
+            border-radius: var(--ept-radius-lg);
+            padding: 1.35rem;
+            box-shadow: var(--ept-shadow-sm);
+            min-width: 0;
+        }
+
+        .hub-section-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .hub-section-kicker {
+            display: block;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--ept-accent);
+            margin-bottom: 0.18rem;
+        }
+
+        .hub-section-title {
+            margin: 0;
+            font-family: var(--ept-font-serif);
+            font-size: 1.28rem;
+            font-weight: 700;
+            color: var(--ept-text-primary);
+        }
+
+        .hub-section-link {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--ept-accent);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .hub-section-link:hover {
+            text-decoration: underline;
+        }
+
+        /* --- ESTADO DE CARGA INICIAL --- */
+        .hub-skeleton {
+            text-align: center;
+            padding: 3rem 1.25rem;
+            color: var(--ept-text-muted);
+        }
+
+        .hub-skeleton i {
+            font-size: 1.65rem;
+            color: var(--ept-accent);
+            margin-bottom: 0.65rem;
+        }
+
+        /* --- MODO INVESTIGADOR AUTENTICADO --- */
+        .author-welcome-card {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .author-welcome-top {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .author-avatar {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--ept-accent);
+            background: var(--ept-surface-subtle);
+            flex-shrink: 0;
+        }
+
+        .author-identity {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .author-identity h1 {
+            margin: 0 0 0.25rem;
+            font-family: var(--ept-font-serif);
+            font-size: clamp(1.35rem, 3.6vw, 1.85rem);
+            line-height: 1.18;
+            color: var(--ept-text-primary);
+        }
+
+        .author-handle-row {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .author-handle-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.24rem 0.65rem;
+            border-radius: var(--ept-radius-full);
+            background: var(--ept-surface-subtle);
+            border: 1px solid var(--ept-border);
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 0.78rem;
+            color: var(--ept-text-secondary);
+            text-decoration: none;
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .btn-copy-handle {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.24rem 0.65rem;
+            border-radius: var(--ept-radius-full);
+            border: 1px solid var(--ept-border-strong);
+            background: var(--ept-surface);
+            color: var(--ept-text-primary);
+            font-family: var(--ept-font-sans);
+            font-size: 0.76rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--ept-transition-fast);
+        }
+
+        .btn-copy-handle:hover {
+            border-color: var(--ept-accent);
+            color: var(--ept-accent);
+        }
+
+        .author-status-pills {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            padding-top: 0.75rem;
+            border-top: 1px solid var(--ept-border);
+        }
+
+        .status-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.3rem 0.7rem;
+            border-radius: var(--ept-radius-full);
+            font-size: 0.76rem;
+            font-weight: 600;
+            border: 1px solid var(--ept-border);
+            background: var(--ept-surface-subtle);
+            color: var(--ept-text-muted);
+        }
+
+        .status-chip.is-ok-orcid {
+            background: rgba(166, 206, 57, 0.14);
+            border-color: rgba(166, 206, 57, 0.4);
+            color: #6f9416;
+        }
+
+        body.dark-theme .status-chip.is-ok-orcid {
+            color: #a6ce39;
+        }
+
+        .status-chip.is-ok-bsky {
+            background: rgba(0, 133, 255, 0.12);
+            border-color: rgba(0, 133, 255, 0.35);
+            color: #0085ff;
+        }
+
+        /* Banner discreto ORCID pendiente */
+        .orcid-nudge-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-wrap: wrap;
+            padding: 1rem 1.25rem;
+            border-radius: var(--ept-radius-lg);
+            border: 1px solid rgba(166, 206, 57, 0.45);
+            background: rgba(166, 206, 57, 0.08);
+        }
+
+        .orcid-nudge-copy {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            flex: 1 1 240px;
+            min-width: 0;
+        }
+
+        .orcid-nudge-copy i {
+            font-size: 1.6rem;
+            color: #7fa022;
+            flex-shrink: 0;
+        }
+
+        body.dark-theme .orcid-nudge-copy i {
+            color: #a6ce39;
+        }
+
+        .orcid-nudge-copy strong {
+            display: block;
+            font-size: 0.9rem;
+            color: var(--ept-text-primary);
+        }
+
+        .orcid-nudge-copy small {
+            display: block;
+            font-size: 0.8rem;
+            color: var(--ept-text-secondary);
+            line-height: 1.4;
+        }
+
+        /* Grilla de Accesos Rápidos de Creación (6 tarjetas táctiles) */
+        .quick-create-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .quick-tile {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 0.55rem;
+            min-height: 84px;
+            padding: 14px;
+            border-radius: 14px;
+            border: 1px solid var(--ept-border);
+            background: var(--ept-surface);
+            color: var(--ept-text-primary);
+            text-decoration: none;
+            transition: transform 0.14s ease, border-color var(--ept-transition-fast), box-shadow var(--ept-transition-fast), background-color var(--ept-transition-fast);
+            min-width: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .quick-tile:hover {
+            transform: translateY(-2px);
+            border-color: var(--ept-accent);
+            box-shadow: var(--ept-shadow-md);
+        }
+
+        .quick-tile:active {
+            transform: scale(0.98);
+        }
+
+        .quick-tile__icon {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--ept-radius-sm);
+            background: var(--ept-accent-soft);
+            color: var(--ept-accent);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.05rem;
+        }
+
+        .quick-tile__icon--blue { background: rgba(2, 132, 199, 0.12); color: #0284c7; }
+        .quick-tile__icon--amber { background: rgba(217, 119, 6, 0.14); color: #d97706; }
+        .quick-tile__icon--green { background: rgba(5, 150, 105, 0.12); color: #059669; }
+        .quick-tile__icon--purple { background: rgba(124, 58, 237, 0.12); color: #7c3aed; }
+
+        .quick-tile strong {
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: var(--ept-text-primary);
+            line-height: 1.25;
+        }
+
+        .quick-tile span {
+            font-size: 0.78rem;
+            color: var(--ept-text-muted);
+            line-height: 1.35;
+        }
+
+        /* Bloque compacto de ecosistema */
+        .ecosystem-strip {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 0.7rem;
+        }
+
+        .eco-mini-link {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.78rem 0.9rem;
+            border-radius: var(--ept-radius-md);
+            border: 1px solid var(--ept-border);
+            background: var(--ept-surface-subtle);
+            color: var(--ept-text-primary);
+            text-decoration: none;
+            font-size: 0.84rem;
+            font-weight: 600;
+            transition: border-color var(--ept-transition-fast), background-color var(--ept-transition-fast);
+        }
+
+        .eco-mini-link i {
+            color: var(--ept-accent);
+            font-size: 0.95rem;
+            flex-shrink: 0;
+        }
+
+        .eco-mini-link:hover {
+            border-color: var(--ept-accent);
+            background: var(--ept-surface);
+        }
+
+        /* --- MODO VISITANTE --- */
+        .guest-hero-card {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .guest-hero-card h1 {
+            margin: 0;
+            font-family: var(--ept-font-serif);
+            font-size: clamp(1.6rem, 4.4vw, 2.25rem);
+            line-height: 1.15;
+            color: var(--ept-text-primary);
+        }
+
+        .guest-hero-card h1 em {
+            color: var(--ept-accent);
+            font-style: italic;
+        }
+
+        .guest-hero-card p {
+            margin: 0;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: var(--ept-text-secondary);
+            max-width: 60ch;
+        }
+
+        /* Botón principal a ancho completo (estilo App Nativa / Substack) */
+        .hub-primary-cta {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.65rem;
             width: 100%;
-            height: 100%;
-            z-index: 1;
-            pointer-events: none;
-            opacity: 0.8;
+            min-height: 52px;
+            padding: 0.85rem 1.25rem;
+            border-radius: 14px;
+            border: none;
+            background: var(--ept-accent);
+            color: #ffffff !important;
+            font-family: var(--ept-font-sans);
+            font-size: 1rem;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(183, 42, 30, 0.22);
+            transition: transform 0.14s ease, background-color var(--ept-transition-fast), box-shadow var(--ept-transition-fast);
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .hub-primary-cta:hover {
+            background: var(--ept-accent-hover);
+            box-shadow: 0 10px 24px rgba(183, 42, 30, 0.28);
+        }
+
+        .hub-primary-cta:active {
+            transform: scale(0.98);
+        }
+
+        /* Mosaicos táctiles 2x2 */
+        .hub-tile-grid-2x2 {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .hub-app-tile {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            width: 100%;
+            min-height: 76px;
+            padding: 14px;
+            border-radius: 14px;
+            border: 1px solid var(--ept-border);
+            background: var(--ept-surface-subtle);
+            color: var(--ept-text-primary);
+            font-family: var(--ept-font-sans);
+            text-align: left;
+            text-decoration: none;
+            cursor: pointer;
+            min-width: 0;
+            transition: transform 0.14s ease, border-color var(--ept-transition-fast), background-color var(--ept-transition-fast), box-shadow var(--ept-transition-fast);
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .hub-app-tile:hover {
+            border-color: var(--ept-accent);
+            background: var(--ept-surface);
+            box-shadow: var(--ept-shadow-sm);
+        }
+
+        .hub-app-tile:active {
+            transform: scale(0.98);
+        }
+
+        .hub-app-tile__icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 11px;
+            background: var(--ept-accent-soft);
+            color: var(--ept-accent);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.05rem;
+            flex-shrink: 0;
+        }
+
+        .hub-app-tile__icon--blue { background: rgba(2, 132, 199, 0.12); color: #0284c7; }
+        .hub-app-tile__icon--amber { background: rgba(217, 119, 6, 0.14); color: #d97706; }
+        .hub-app-tile__icon--green { background: rgba(5, 150, 105, 0.12); color: #059669; }
+
+        .hub-app-tile__body {
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 0.12rem;
+        }
+
+        .hub-app-tile__body strong {
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: var(--ept-text-primary);
+            line-height: 1.2;
+        }
+
+        .hub-app-tile__body span {
+            font-size: 0.76rem;
+            color: var(--ept-text-muted);
+            line-height: 1.25;
+        }
+
+        /* Artículos destacados (knowledge_base) */
+        .hub-articles-list {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.9rem;
+        }
+
+        .hub-article-item {
+            display: flex;
+            gap: 0.85rem;
+            padding: 0.85rem;
+            border-radius: var(--ept-radius-md);
+            border: 1px solid var(--ept-border);
+            background: var(--ept-surface-subtle);
+            color: inherit;
+            text-decoration: none;
+            align-items: center;
+            min-width: 0;
+            transition: border-color var(--ept-transition-fast), background-color var(--ept-transition-fast);
+        }
+
+        .hub-article-item:hover {
+            border-color: var(--ept-accent);
+            background: var(--ept-surface);
+        }
+
+        .hub-article-thumb {
+            width: 68px;
+            height: 68px;
+            border-radius: var(--ept-radius-sm);
+            object-fit: cover;
+            flex-shrink: 0;
+            background: var(--ept-bg);
+            border: 1px solid var(--ept-border);
+        }
+
+        .hub-article-meta {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .hub-article-author {
+            display: block;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--ept-accent);
+            margin-bottom: 0.2rem;
+        }
+
+        .hub-article-title {
+            margin: 0 0 0.2rem;
+            font-family: var(--ept-font-serif);
+            font-size: 0.98rem;
+            line-height: 1.28;
+            color: var(--ept-text-primary);
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .hub-article-desc {
+            margin: 0;
+            font-size: 0.78rem;
+            color: var(--ept-text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Tarjeta CTA para investigadores (Visitante) */
+        .author-cta-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1.15rem;
+            flex-wrap: wrap;
+            background: var(--ept-surface);
+            border: 1px solid var(--ept-accent-border);
+        }
+
+        .author-cta-card h3 {
+            margin: 0 0 0.3rem;
+            font-family: var(--ept-font-serif);
+            font-size: 1.25rem;
+            color: var(--ept-text-primary);
+        }
+
+        .author-cta-card p {
+            margin: 0;
+            font-size: 0.88rem;
+            color: var(--ept-text-secondary);
+            max-width: 52ch;
+        }
+
+        /* --- SELECTOR DE PANTALLA INICIAL (3 OPCIONES) --- */
+        .hub-pref-card {
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+            padding: 1.15rem 1.25rem;
+            border-radius: var(--ept-radius-lg);
+            border: 1px solid var(--ept-border);
+            background: var(--ept-surface);
+        }
+
+        .hub-pref-copy strong {
+            display: block;
+            font-size: 0.92rem;
+            color: var(--ept-text-primary);
+            margin-bottom: 0.15rem;
+        }
+
+        .hub-pref-copy small {
+            display: block;
+            font-size: 0.79rem;
+            color: var(--ept-text-muted);
+            line-height: 1.45;
+        }
+
+        .hub-start-segmented {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 8px;
+            padding: 5px;
+            border-radius: 14px;
+            background: var(--ept-surface-subtle);
+            border: 1px solid var(--ept-border);
+        }
+
+        .hub-start-option {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.18rem;
+            min-height: 54px;
+            padding: 8px 6px;
+            border-radius: 10px;
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--ept-text-secondary);
+            font-family: var(--ept-font-sans);
+            cursor: pointer;
+            text-align: center;
+            transition: transform 0.12s ease, background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .hub-start-option:active {
+            transform: scale(0.98);
+        }
+
+        .hub-start-option strong {
+            font-size: 0.84rem;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        .hub-start-option span {
+            font-size: 0.7rem;
+            color: var(--ept-text-muted);
+            line-height: 1.2;
+        }
+
+        .hub-start-option.is-active {
+            background: var(--ept-surface);
+            color: var(--ept-accent);
+            border-color: var(--ept-accent-border);
+            box-shadow: var(--ept-shadow-xs);
+        }
+
+        .hub-start-option.is-active span {
+            color: var(--ept-text-secondary);
+        }
+
+        @media (max-width: 768px) {
+            .quick-create-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .ecosystem-strip {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .hub-articles-list {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 420px) {
+            .hub-main {
+                padding: 1rem 0.85rem 5.5rem;
+            }
+
+            .hub-card {
+                padding: 1.1rem;
+            }
+
+            .quick-tile {
+                min-height: 80px;
+                padding: 14px;
+            }
+
+            .hub-app-tile {
+                min-height: 76px;
+                padding: 12px;
+                gap: 0.65rem;
+            }
+
+            .hub-app-tile__icon {
+                width: 38px;
+                height: 38px;
+                font-size: 0.96rem;
+            }
+
+            .author-avatar {
+                width: 54px;
+                height: 54px;
+            }
         }
     </style>
 </head>
-<body class="pwa-theme">
-    
-    <header class="desktop-nav">
-        <div class="container">
-            <a href="/#inicio" class="logo">
-                <img src="https://i.ibb.co/hFRyKrxY/logo-epist-v3-1x1-c.png" alt="Epistecnología Logo">
-            </a>
-            
-            <nav class="main-menu bento-box-nav">
-                <a href="/#inicio" class="nav-icon"><i class="fa-solid fa-house"></i> <span class="nav-text">Inicio</span></a>
-                <a href="/comunidad.html" class="nav-icon"><i class="fa-solid fa-users"></i> <span class="nav-text">Comunidad</span></a>
-                <a href="/live.html" class="nav-icon"><i class="fa-solid fa-tower-broadcast"></i> <span class="nav-text">Live</span></a>
-                <a href="/servicios.html" class="nav-icon" style="color: var(--color-accent); font-weight: bold;">
-                    <i class="fa-solid fa-handshake-angle"></i> <span class="nav-text">Servicios</span>
-                </a>
-                
-                <div class="nav-dropdown">
-                    <button class="nav-icon">
-                        <i class="fa-solid fa-layer-group"></i> <span class="nav-text">Ejes</span> <i class="fa-solid fa-chevron-down" style="font-size: 0.7rem;"></i>
-                    </button>
-                    <div class="dropdown-content">
-                        <a href="#"><i class="fa-solid fa-microscope"></i> Histórico-Cultural</a>
-                        <a href="#"><i class="fa-solid fa-book-open"></i> Científico-Tecnológico</a>
-                    </div>
-                </div>
+<body class="ept-public-page pwa-hub-page">
 
-                <a href="https://publicaciones.epistecnologia.com/" class="nav-icon" target="_blank"><i class="fa-solid fa-newspaper"></i> <span class="nav-text">Revista</span></a>
+    <!-- Header Global Sticky Unificado -->
+    <header class="ept-global-header">
+        <div class="ept-container ept-header-inner">
+            <a href="/" class="ept-brand">
+                <img src="https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png" alt="Epistecnología">
+                <span class="ept-brand-wordmark">Epistecnología</span>
+            </a>
+
+            <nav class="ept-nav-links" aria-label="Navegación principal">
+                <a href="/" class="ept-nav-link">Inicio</a>
+                <a href="/live.html" class="ept-nav-link">Live</a>
+                <a href="/comunidad.html" class="ept-nav-link">Comunidad</a>
+                <a href="/edu/index.html" class="ept-nav-link">Campus EDU</a>
+                <a href="/inv/directorio.html" class="ept-nav-link">Directorio</a>
+                <a href="https://publicaciones.epistecnologia.com/" target="_blank" rel="noopener noreferrer" class="ept-nav-link">
+                    Revista <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                </a>
             </nav>
 
-            <div class="actions-area bento-box-nav">
-                <a href="#" class="nav-icon" id="notifications-bell-icon"><i class="fa-solid fa-bell"></i></a>
+            <div class="ept-header-actions">
+                <button type="button" class="ept-header-pill ept-header-pill--radio" data-radio-toggle="true" title="Abrir Radio EPT" aria-label="Abrir Radio EPT">
+                    <i class="fa-solid fa-radio" aria-hidden="true"></i>
+                    <span class="ept-radio-eq" aria-hidden="true"><span></span><span></span><span></span></span>
+                    <span class="hide-sm">Radio EPT</span>
+                </button>
+
+                <button type="button" class="ept-icon-btn" id="notifications-bell-icon" title="Notificaciones" aria-label="Notificaciones">
+                    <i class="fa-regular fa-bell"></i>
+                </button>
+
+                <button type="button" class="ept-icon-btn" id="theme-switcher-desktop" title="Cambiar tema claro / oscuro" aria-label="Cambiar tema">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+
                 <div id="guest-view">
-                    <button class="btn-nav-access trigger-login-modal">Acceder</button>
+                    <button type="button" class="ept-btn ept-btn--primary ept-btn--sm trigger-login-modal">Acceder</button>
                 </div>
+
                 <div id="user-view" style="display: none;">
-                    <div class="nav-dropdown">
-                        <button id="user-avatar-link" class="nav-icon-avatar"></button>
-                        <div class="dropdown-content dropdown-right">
-                            <a href="/inv/profile.html"><i class="fa-solid fa-user"></i> Mi Perfil</a>
-                            <a href="#" id="logout-btn-header" style="color: #ef4444;"><i class="fa-solid fa-right-from-bracket"></i> Cerrar Sesión</a>
+                    <div class="ept-dropdown">
+                        <button type="button" id="user-avatar-link" class="ept-avatar-btn" aria-label="Menú de usuario"></button>
+                        <div class="ept-dropdown-menu">
+                            <a href="/inv/dashboard.html"><i class="fa-solid fa-table-columns"></i> Mi Dashboard</a>
+                            <a href="/inv/profile.html"><i class="fa-solid fa-id-card"></i> Mi Perfil</a>
+                            <a href="/" id="header-public-profile-link" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-globe"></i> Ver mi perfil público</a>
+                            <a href="/servicios.html"><i class="fa-solid fa-handshake-angle"></i> Servicios</a>
+                            <hr>
+                            <a href="#" id="logout-btn-header" style="color: var(--ept-danger);"><i class="fa-solid fa-right-from-bracket"></i> Cerrar sesión</a>
                         </div>
                     </div>
                 </div>
-                <button class="theme-switcher nav-icon" id="theme-switcher-desktop"><i class="fa-solid fa-moon"></i></button>
             </div>
         </div>
     </header>
 
     <div id="global-toast" class="toast-hidden"></div>
 
-    <main class="pwa-main-content">
-        
-        <section class="pwa-hero" style="background: var(--color-surface); border-bottom: 1px solid var(--color-border); padding: 50px 20px; text-align: center; position: relative; overflow: hidden;">
-            
-            <canvas id="plexus-canvas"></canvas>
-            
-            <div class="pwa-hero-content" style="position: relative; z-index: 2;">
-                <h1 id="pwa-user-greeting" style="font-family: 'Playfair Display', serif; font-size: clamp(2rem, 5vw, 3rem); margin-bottom: 10px; color: var(--color-text-primary);">Hola, Investigador 👋</h1>
-                <p style="color: var(--color-text-secondary); margin-bottom: 20px; font-size: 1.1rem; max-width: 600px; margin-inline: auto;">¿Qué vamos a democratizar hoy? Únete al único ecosistema digital diseñado para proteger, certificar y expandir tu legado intelectual.</p>
-                <a href="/inv/profile.html" class="pwa-user-status-card" style="display: inline-flex; align-items: center; gap: 10px; background: var(--color-background); padding: 8px 15px; border-radius: 50px; font-size: 0.8rem; font-weight: 600; text-decoration: none; color: var(--color-text-primary); border: 1px solid var(--color-border); box-shadow: 0 4px 10px rgba(0,0,0,0.05); transition: 0.3s;">
-                    <i class="fa-solid fa-id-badge" style="color: var(--color-accent);"></i> Ir a mi Perfil
-                </a>
-            </div>
+    <main class="hub-main">
+
+        <!-- ESTADO DE CARGA -->
+        <section id="hub-loading" class="hub-card hub-skeleton">
+            <i class="fa-solid fa-circle-notch fa-spin"></i>
+            <p style="margin: 0;">Preparando tu espacio en Epistecnología...</p>
         </section>
 
-        <section class="container" style="padding: 30px 20px 80px 20px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px;">
-            
-            <a href="/comunidad.html" class="bento-tile" style="text-decoration: none; color: inherit; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 20px; padding: 25px 20px; display: flex; flex-direction: column; align-items: center; text-align: center; transition: 0.3s; transform: translateY(0);">
-                <i class="fa-solid fa-users" style="font-size: 2.5rem; color: #10b981; margin-bottom: 15px;"></i>
-                <h3 style="font-size: 1.2rem; margin-bottom: 5px;">Comunidad</h3>
-                <p style="font-size: 0.85rem; color: var(--color-text-secondary); flex-grow: 1;">Únete a grupos de discusión.</p>
-            </a>
+        <!-- ===============================================================
+             MODO A: INVESTIGADOR / AUTOR AUTENTICADO
+             =============================================================== -->
+        <div id="hub-author-view" style="display: none; flex-direction: column; gap: 1.35rem;">
 
-            <a href="/live.html" class="bento-tile" style="text-decoration: none; color: inherit; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 20px; padding: 25px 20px; display: flex; flex-direction: column; align-items: center; text-align: center; transition: 0.3s; transform: translateY(0);">
-                <i class="fa-solid fa-tower-broadcast" style="font-size: 2.5rem; color: #3b82f6; margin-bottom: 15px;"></i>
-                <h3 style="font-size: 1.2rem; margin-bottom: 5px;">Ágoras Live</h3>
-                <p style="font-size: 0.85rem; color: var(--color-text-secondary); flex-grow: 1;">Participa en eventos.</p>
-            </a>
-
-            <a href="https://publicaciones.epistecnologia.com/" target="_blank" class="bento-tile" style="text-decoration: none; color: inherit; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 20px; padding: 25px 20px; display: flex; flex-direction: column; align-items: center; text-align: center; transition: 0.3s; transform: translateY(0);">
-                <i class="fa-solid fa-newspaper" style="font-size: 2.5rem; color: #f59e0b; margin-bottom: 15px;"></i>
-                <h3 style="font-size: 1.2rem; margin-bottom: 5px;">Revista</h3>
-                <p style="font-size: 0.85rem; color: var(--color-text-secondary); flex-grow: 1;">Lee los últimos artículos.</p>
-            </a>
-
-            <a href="/inv/directorio.html" class="bento-tile" style="text-decoration: none; color: inherit; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 20px; padding: 25px 20px; display: flex; flex-direction: column; align-items: center; text-align: center; transition: 0.3s; transform: translateY(0);">
-                <i class="fa-solid fa-address-book" style="font-size: 2.5rem; color: #a855f7; margin-bottom: 15px;"></i>
-                <h3 style="font-size: 1.2rem; margin-bottom: 5px;">Directorio</h3>
-                <p style="font-size: 0.85rem; color: var(--color-text-secondary); flex-grow: 1;">Red de Investigadores.</p>
-            </a>
-
-            <div class="bento-tile bento-tile-discovery" style="text-decoration: none; color: inherit; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 20px; padding: 25px 20px; display: flex; flex-direction: column; align-items: center; text-align: center; transition: 0.3s; transform: translateY(0); grid-column: 1 / -1;">
-                <h4 style="font-family: 'Playfair Display', serif; font-size: 1.2rem; margin-bottom: 15px; color: var(--color-text-primary);">Última Publicación</h4>
-                
-                <a href="#" id="discovery-link" target="_blank" style="display: flex; gap: 15px; text-decoration: none; color: inherit; background: var(--color-background); border: 1px solid var(--color-border); padding: 15px; border-radius: 12px; text-align: left; width: 100%; align-items: center; transition: border-color 0.2s;">
-                    <img id="discovery-img" src="https://i.ibb.co/hFRyKrxY/logo-epist-v3-1x1-c.png" alt="Portada" style="width: 60px; height: 60px; border-radius: 8px; object-fit: cover; border: 1px solid var(--color-border);">
-                    <div style="flex-grow: 1; overflow: hidden;">
-                        <span id="discovery-author" style="font-weight: 700; font-size: 0.8rem; color: var(--color-accent); text-transform: uppercase; letter-spacing: 1px;">Cargando autor...</span>
-                        <h5 id="discovery-title" style="font-size: 1rem; margin: 3px 0; color: var(--color-text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Buscando en la base de datos...</h5>
-                        <p id="discovery-desc" style="font-size: 0.85rem; color: var(--color-text-secondary); margin: 0; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; text-overflow: ellipsis;">Un momento por favor.</p>
+            <section class="hub-card author-welcome-card">
+                <div class="author-welcome-top">
+                    <img id="hub-author-avatar" src="https://api.dicebear.com/9.x/shapes/svg?seed=ept" alt="Avatar" class="author-avatar">
+                    <div class="author-identity">
+                        <span class="hub-section-kicker">Hub del Investigador</span>
+                        <h1 id="hub-author-greeting">Hola, Investigador</h1>
+                        <div class="author-handle-row">
+                            <a id="hub-author-handle-link" href="/inv/profile.html" target="_blank" rel="noopener noreferrer" class="author-handle-pill">
+                                <i class="fa-solid fa-globe"></i> <span id="hub-author-handle">epistecnologia.com</span>
+                            </a>
+                            <button type="button" id="hub-copy-profile-btn" class="btn-copy-handle">
+                                <i class="fa-regular fa-copy"></i> Copiar enlace
+                            </button>
+                        </div>
                     </div>
-                </a>
-            </div>
+                </div>
 
-            <a href="/servicios.html" class="bento-tile bento-tile-accent" style="text-decoration: none; color: inherit; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 20px; padding: 25px 20px; display: flex; flex-direction: column; align-items: center; text-align: center; transition: 0.3s; transform: translateY(0); grid-column: 1 / -1; background: var(--color-accent); border-color: var(--color-accent); color: white;">
-                <i class="fa-solid fa-handshake-angle" style="font-size: 2.5rem; margin-bottom: 15px;"></i>
-                <h3 style="font-size: 1.2rem; margin-bottom: 5px; color: white;">Servicios PRO</h3>
-                <p style="font-size: 0.85rem; flex-grow: 1;">Producción y tecnología académica.</p>
-            </a>
+                <div class="author-status-pills">
+                    <span id="hub-status-orcid" class="status-chip"><i class="fa-brands fa-orcid"></i> ORCID pendiente</span>
+                    <span id="hub-status-bsky" class="status-chip"><i class="fa-brands fa-bluesky"></i> Bluesky pendiente</span>
+                </div>
+            </section>
 
-        </section>
-    </main>
+            <!-- Aviso motivador discreto si falta ORCID -->
+            <section id="hub-orcid-nudge" class="orcid-nudge-card" style="display: none;">
+                <div class="orcid-nudge-copy">
+                    <i class="fa-brands fa-orcid"></i>
+                    <div>
+                        <strong>Valida tu ORCID para publicar con respaldo citable</strong>
+                        <small>Sincroniza tus obras académicas, habilita EPT DOI y destaca en el directorio de investigadores.</small>
+                    </div>
+                </div>
+                <a href="/inv/profile.html" class="ept-btn ept-btn--primary ept-btn--sm">Verificar en Mi Perfil</a>
+            </section>
 
-    <div id="login-modal-overlay" class="modal-overlay">
+            <!-- Accesos Rápidos de Creación -->
+            <section>
+                <div class="hub-section-head">
+                    <div>
+                        <span class="hub-section-kicker">Workspace</span>
+                        <h2 class="hub-section-title">Accesos Rápidos de Creación</h2>
+                    </div>
+                    <a href="/inv/dashboard.html" class="hub-section-link">Abrir panel completo <i class="fa-solid fa-arrow-right"></i></a>
+                </div>
+
+                <div class="quick-create-grid">
+                    <a href="/inv/dashboard.html" class="quick-tile">
+                        <span class="quick-tile__icon"><i class="fa-solid fa-table-columns"></i></span>
+                        <strong>Dashboard</strong>
+                        <span>Tus proyectos, microsites y métricas</span>
+                    </a>
+                    <a href="/inv/editor.html" class="quick-tile">
+                        <span class="quick-tile__icon quick-tile__icon--blue"><i class="fa-solid fa-pen-nib"></i></span>
+                        <strong>Estudio de Creación</strong>
+                        <span>Artículos, borradores e hilos</span>
+                    </a>
+                    <a href="/inv/dashboard.html?section=sessions-section" class="quick-tile">
+                        <span class="quick-tile__icon quick-tile__icon--amber"><i class="fa-solid fa-podcast"></i></span>
+                        <strong>Sesiones Live</strong>
+                        <span>Programa y gestiona transmisiones</span>
+                    </a>
+                    <a href="/inv/dashboard.html?section=events-section" class="quick-tile">
+                        <span class="quick-tile__icon quick-tile__icon--purple"><i class="fa-solid fa-calendar-day"></i></span>
+                        <strong>Eventos</strong>
+                        <span>Congresos, ponentes y agenda</span>
+                    </a>
+                    <a href="/inv/dashboard.html?section=courses-section" class="quick-tile">
+                        <span class="quick-tile__icon quick-tile__icon--green"><i class="fa-solid fa-graduation-cap"></i></span>
+                        <strong>Cursos NOOC</strong>
+                        <span>Nano-cursos en Campus EDU</span>
+                    </a>
+                    <a href="/inv/profile.html" class="quick-tile">
+                        <span class="quick-tile__icon"><i class="fa-solid fa-id-card"></i></span>
+                        <strong>Mi Perfil</strong>
+                        <span>ORCID, EPT DOI y enlace público</span>
+                    </a>
+                </div>
+            </section>
+
+            <!-- Acceso Compacto al Ecosistema -->
+            <section class="hub-card">
+                <div class="hub-section-head" style="margin-bottom: 0.75rem;">
+                    <div>
+                        <span class="hub-section-kicker">Explorar</span>
+                        <h2 class="hub-section-title">Ecosistema Epistecnología</h2>
+                    </div>
+                </div>
+                <div class="ecosystem-strip">
+                    <a href="/" class="eco-mini-link"><i class="fa-solid fa-newspaper"></i> Portada Editorial</a>
+                    <a href="/comunidad.html" class="eco-mini-link"><i class="fa-solid fa-users"></i> Comunidad</a>
+                    <a href="/live.html" class="eco-mini-link"><i class="fa-solid fa-tower-broadcast"></i> EPT Live</a>
+                    <a href="/edu/index.html" class="eco-mini-link"><i class="fa-solid fa-book-open-reader"></i> Campus EDU</a>
+                </div>
+            </section>
+
         </div>
 
-    <nav class="bottom-nav">
-        <a href="/app.html" class="nav-item active"><i class="fa-solid fa-house"></i><span>Inicio</span></a>
+        <!-- ===============================================================
+             MODO B: VISITANTE / LECTOR (SIN SESIÓN INICIADA)
+             =============================================================== -->
+        <div id="hub-guest-view" style="display: none; flex-direction: column; gap: 1.35rem;">
+
+            <section class="hub-card guest-hero-card">
+                <span class="hub-section-kicker"><i class="fa-solid fa-compass"></i> App Epistecnología</span>
+                <h1>Ciencia abierta y cultura con <em>Sabiduría</em>, a un toque</h1>
+                <p>Conversa con investigadores en el Ágora, lee ensayos de nuestra revista, escucha Radio EPT en vivo o explora transmisiones y el directorio.</p>
+
+                <a href="/comunidad.html" class="hub-primary-cta">
+                    <i class="fa-solid fa-users"></i>
+                    <span>Entrar a Comunidad</span>
+                </a>
+
+                <div class="hub-tile-grid-2x2" aria-label="Accesos rápidos principales">
+                    <a href="/" class="hub-app-tile">
+                        <span class="hub-app-tile__icon"><i class="fa-solid fa-newspaper"></i></span>
+                        <span class="hub-app-tile__body">
+                            <strong>Portada Editorial</strong>
+                            <span>Revista y ensayos</span>
+                        </span>
+                    </a>
+
+                    <button type="button" class="hub-app-tile" data-radio-toggle="true">
+                        <span class="hub-app-tile__icon hub-app-tile__icon--amber"><i class="fa-solid fa-radio"></i></span>
+                        <span class="hub-app-tile__body">
+                            <strong>Radio EPT</strong>
+                            <span>Audio y podcasts</span>
+                        </span>
+                    </button>
+
+                    <a href="/live.html" class="hub-app-tile">
+                        <span class="hub-app-tile__icon hub-app-tile__icon--blue"><i class="fa-solid fa-tower-broadcast"></i></span>
+                        <span class="hub-app-tile__body">
+                            <strong>EPT Live</strong>
+                            <span>Salas en vivo</span>
+                        </span>
+                    </a>
+
+                    <a href="/inv/directorio.html" class="hub-app-tile">
+                        <span class="hub-app-tile__icon hub-app-tile__icon--green"><i class="fa-solid fa-address-book"></i></span>
+                        <span class="hub-app-tile__body">
+                            <strong>Directorio</strong>
+                            <span>Red científica</span>
+                        </span>
+                    </a>
+                </div>
+            </section>
+
+            <!-- Últimos Artículos Destacados -->
+            <section class="hub-card">
+                <div class="hub-section-head">
+                    <div>
+                        <span class="hub-section-kicker">Lectura Rápida</span>
+                        <h2 class="hub-section-title">Últimos Artículos Destacados</h2>
+                    </div>
+                    <a href="https://publicaciones.epistecnologia.com/" target="_blank" rel="noopener noreferrer" class="hub-section-link">
+                        Abrir Revista <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                    </a>
+                </div>
+                <div id="hub-guest-articles" class="hub-articles-list">
+                    <p style="color: var(--ept-text-muted); font-size: 0.88rem; margin: 0;">Cargando artículos recientes...</p>
+                </div>
+            </section>
+
+            <!-- Invitación clara a Investigadores / Divulgadores -->
+            <section class="hub-card author-cta-card">
+                <div>
+                    <span class="hub-section-kicker">Espacio de Creación</span>
+                    <h3>¿Eres investigador o divulgador?</h3>
+                    <p>Inicia sesión para desbloquear tus accesos rápidos al Dashboard, publicar con EPT DOI, gestionar eventos y conectar tu ORCID.</p>
+                </div>
+                <button type="button" class="ept-btn ept-btn--primary trigger-login-modal">
+                    <i class="fa-solid fa-right-to-bracket"></i> Iniciar sesión
+                </button>
+            </section>
+
+        </div>
+
+        <!-- SELECTOR DE PANTALLA DE INICIO DE LA APP -->
+        <section class="hub-pref-card" aria-label="Preferencia de pantalla inicial">
+            <div class="hub-pref-copy">
+                <strong>Pantalla al abrir la app</strong>
+                <small>Elige dónde aterrizar cada vez que abras Epistecnología. Siempre puedes regresar aquí desde «Más» → Hub Rápido.</small>
+            </div>
+            <div class="hub-start-segmented" id="hub-start-pref-group" role="radiogroup" aria-label="Pantalla inicial al abrir la app">
+                <button type="button" class="hub-start-option" role="radio" aria-checked="true" data-start-view="hub">
+                    <strong>Este Hub</strong>
+                    <span>Accesos rápidos</span>
+                </button>
+                <button type="button" class="hub-start-option" role="radio" aria-checked="false" data-start-view="comunidad">
+                    <strong>Comunidad</strong>
+                    <span>Directo al feed</span>
+                </button>
+                <button type="button" class="hub-start-option" role="radio" aria-checked="false" data-start-view="home">
+                    <strong>Portada</strong>
+                    <span>Edición principal</span>
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Modal de Acceso (Compatible 100% con /js/main.js) -->
+    <div id="login-modal-overlay" class="modal-overlay">
+        <div class="modal login-modal">
+            <header class="modal-header">
+                <h2>Accede a Epistecnología</h2>
+                <button id="login-modal-close-btn" class="modal-close-btn" aria-label="Cerrar">&times;</button>
+            </header>
+            <main class="modal-content">
+                <p>Usa tu cuenta preferida para desbloquear tu Hub de investigador, acceder al Dashboard y validar tu identidad ORCID.</p>
+                <div class="login-options">
+                    <a href="#" class="login-provider-btn" data-provider="google">
+                        <i class="fa-brands fa-google"></i> Continuar con Google
+                    </a>
+                    <a href="#" class="login-provider-btn" data-provider="github">
+                        <i class="fa-brands fa-github"></i> Continuar con GitHub
+                    </a>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Navegación Inferior Móvil Coherente con las Vistas Públicas -->
+    <nav class="bottom-nav" aria-label="Navegación móvil">
+        <a href="/" class="nav-item"><i class="fa-solid fa-house"></i><span>Inicio</span></a>
         <a href="/comunidad.html" class="nav-item"><i class="fa-solid fa-users"></i><span>Comunidad</span></a>
         <a href="/live.html" class="nav-item"><i class="fa-solid fa-tower-broadcast"></i><span>Live</span></a>
-        <button class="nav-item" id="mobile-menu-toggle-btn"><i class="fa-solid fa-bars"></i><span>Más</span></button>
+        <button type="button" class="nav-item active" id="mobile-menu-toggle-btn"><i class="fa-solid fa-bars"></i><span>Más</span></button>
     </nav>
 
     <div class="mobile-more-menu" id="mobile-more-menu">
         <div class="mobile-more-menu__content">
-            <a href="/servicios.html" class="mobile-more-menu__item"><i class="fa-solid fa-handshake-angle"></i><span>Servicios PRO</span></a>
-            <a href="/inv/directorio.html" class="mobile-more-menu__item"><i class="fa-solid fa-address-book"></i><span>Red Investigadores</span></a>
-            <hr>
-            <a href="https://publicaciones.epistecnologia.com/" target="_blank" class="mobile-more-menu__item">
-                <i class="fa-solid fa-newspaper"></i><span>Revista Oficial</span> 
-                <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.7rem; margin-left: auto; opacity: 0.5;"></i>
+            <div id="mobile-auth-section">
+                <a href="#" data-provider="google" id="login-google-btn-mobile" class="mobile-more-menu__item login-provider-btn"><i class="fa-brands fa-google"></i><span>Iniciar con Google</span></a>
+                <a href="#" data-provider="github" id="login-github-btn-mobile" class="mobile-more-menu__item login-provider-btn"><i class="fa-brands fa-github"></i><span>Iniciar con GitHub</span></a>
+                <hr>
+            </div>
+
+            <a href="/app.html?hub=1" class="mobile-more-menu__item"><i class="fa-solid fa-grip"></i><span>Hub Rápido</span></a>
+            <a href="/inv/dashboard.html" class="mobile-more-menu__item"><i class="fa-solid fa-table-columns"></i><span>Mi Dashboard</span></a>
+            <a href="/edu/index.html" class="mobile-more-menu__item"><i class="fa-solid fa-graduation-cap"></i><span>Campus EDU</span></a>
+            <a href="/inv/directorio.html" class="mobile-more-menu__item"><i class="fa-solid fa-address-book"></i><span>Directorio</span></a>
+            <a href="https://publicaciones.epistecnologia.com/" target="_blank" rel="noopener noreferrer" class="mobile-more-menu__item">
+                <i class="fa-solid fa-newspaper"></i><span>Revista Oficial</span>
+                <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.72rem; margin-left: auto; opacity: 0.55;"></i>
             </a>
+            <a href="/servicios.html" class="mobile-more-menu__item"><i class="fa-solid fa-handshake-angle"></i><span>Servicios</span></a>
             <hr>
-            <button class="mobile-more-menu__item" id="mobile-more-menu-close"><i class="fa-solid fa-xmark"></i><span>Cerrar Menú</span></button>
+            <button type="button" class="mobile-more-menu__item" id="theme-switcher-mobile"><i class="fa-solid fa-moon"></i><span>Cambiar Tema</span></button>
+            <button type="button" class="mobile-more-menu__item" id="mobile-more-menu-close"><i class="fa-solid fa-xmark"></i><span>Cerrar Menú</span></button>
         </div>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="/js/main.js"></script>
-    
+    <script src="/js/ept-radio-player.js"></script>
+
     <script>
-        const AppHub = {
-            supabase: null,
-            init() {
-                // Usamos el cliente global de main.js
-                if (window.supabaseClient) {
-                    this.supabase = window.supabaseClient;
-                    this.loadUserData();
-                    this.loadLatestNews();
-                } else {
-                    console.error("No se encontró el cliente de Supabase.");
-                }
-                this.initPlexus();
-            },
+        (function () {
+            'use strict';
 
-            // 1. Cargar el nombre del usuario logueado
-            async loadUserData() {
-                try {
-                    const { data: { user } } = await this.supabase.auth.getUser();
-                    if (user) {
-                        const { data: profile } = await this.supabase
-                            .from('profiles')
-                            .select('display_name')
-                            .eq('id', user.id)
-                            .single();
-                        
-                        if (profile && profile.display_name) {
-                            const greeting = document.getElementById('pwa-user-greeting');
-                            // Saluda usando solo el primer nombre
-                            greeting.textContent = `Hola, ${profile.display_name.split(' ')[0]} 👋`;
-                        }
-                    }
-                } catch (e) { console.error("Error al cargar usuario:", e); }
-            },
+            let initialized = false;
 
-            // 2. Traer el último artículo de la knowledge_base
-            async loadLatestNews() {
-                try {
-                    const { data, error } = await this.supabase
-                        .from('knowledge_base')
-                        .select('title, description, url, image_url, author_name')
-                        .order('published_at', { ascending: false }) // El más reciente
-                        .limit(1)
-                        .single();
-
-                    if (data) {
-                        document.getElementById('discovery-link').href = data.url || '#';
-                        document.getElementById('discovery-img').src = data.image_url || 'https://i.ibb.co/hFRyKrxY/logo-epist-v3-1x1-c.png';
-                        document.getElementById('discovery-author').textContent = data.author_name || 'Epistecnología';
-                        document.getElementById('discovery-title').textContent = data.title;
-                        document.getElementById('discovery-desc').textContent = data.description || '';
-                    } else {
-                        document.getElementById('discovery-title').textContent = "Aún no hay publicaciones.";
-                        document.getElementById('discovery-desc').textContent = "Mantente atento a la comunidad.";
-                    }
-                } catch (e) {
-                    console.error("Error al cargar knowledge_base:", e);
-                    document.getElementById('discovery-title').textContent = "Error de conexión.";
-                }
-            },
-
-            // 3. Magia Visual: Animación del Plexus (Fondo de red)
-            initPlexus() {
-                const canvas = document.getElementById('plexus-canvas');
-                if (!canvas) return;
-                const ctx = canvas.getContext('2d');
-                let particles = [];
-                const heroSection = document.querySelector('.pwa-hero');
-                
-                function resize() {
-                    canvas.width = heroSection.offsetWidth;
-                    canvas.height = heroSection.offsetHeight;
-                }
-                window.addEventListener('resize', resize);
-                resize();
-
-                class Particle {
-                    constructor() {
-                        this.x = Math.random() * canvas.width;
-                        this.y = Math.random() * canvas.height;
-                        this.vx = (Math.random() - 0.5) * 0.5;
-                        this.vy = (Math.random() - 0.5) * 0.5;
-                        this.radius = Math.random() * 2;
-                    }
-                    update() {
-                        this.x += this.vx; this.y += this.vy;
-                        if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
-                        if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
-                    }
-                    draw() {
-                        ctx.beginPath();
-                        ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
-                        ctx.fillStyle = 'rgba(183, 42, 30, 0.4)'; // Color corporativo
-                        ctx.fill();
-                    }
-                }
-
-                // Generamos 40 nodos para celulares
-                for (let i = 0; i < 40; i++) particles.push(new Particle());
-
-                function animate() {
-                    ctx.clearRect(0, 0, canvas.width, canvas.height);
-                    particles.forEach(p => { p.update(); p.draw(); });
-                    
-                    for (let i = 0; i < particles.length; i++) {
-                        for (let j = i + 1; j < particles.length; j++) {
-                            const dx = particles[i].x - particles[j].x;
-                            const dy = particles[i].y - particles[j].y;
-                            const distance = Math.sqrt(dx * dx + dy * dy);
-                            
-                            // Conecta los nodos cercanos
-                            if (distance < 120) {
-                                ctx.beginPath();
-                                ctx.strokeStyle = `rgba(183, 42, 30, ${0.15 - distance/800})`;
-                                ctx.lineWidth = 1;
-                                ctx.moveTo(particles[i].x, particles[i].y);
-                                ctx.lineTo(particles[j].x, particles[j].y);
-                                ctx.stroke();
-                            }
-                        }
-                    }
-                    requestAnimationFrame(animate);
-                }
-                animate();
+            function escapeHtml(str) {
+                return String(str || '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
             }
-        };
 
-        // Inicia el Hub cuando la página y el main.js estén listos
-        document.addEventListener('DOMContentLoaded', () => {
-            setTimeout(() => { AppHub.init(); }, 150);
-        });
+            function setupStartPreference() {
+                const group = document.getElementById('hub-start-pref-group');
+                if (!group) return;
+                const buttons = Array.from(group.querySelectorAll('.hub-start-option[data-start-view]'));
+                const labels = {
+                    hub: '✅ Al abrir la app verás primero este Hub rápido.',
+                    comunidad: '✅ Al abrir la app entrarás directo a Comunidad.',
+                    home: '✅ Al abrir la app irás directo a la Portada Editorial.'
+                };
+
+                let current = localStorage.getItem('ept_pwa_start_view');
+                if (!current && localStorage.getItem('ept_pwa_start_home') === 'true') {
+                    current = 'home';
+                }
+                if (!labels[current]) current = 'hub';
+
+                const applyActive = (val) => {
+                    buttons.forEach((btn) => {
+                        const isSelected = btn.dataset.startView === val;
+                        btn.classList.toggle('is-active', isSelected);
+                        btn.setAttribute('aria-checked', isSelected ? 'true' : 'false');
+                    });
+                };
+
+                applyActive(current);
+
+                buttons.forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        const nextVal = btn.dataset.startView;
+                        if (!labels[nextVal]) return;
+                        localStorage.setItem('ept_pwa_start_view', nextVal);
+                        localStorage.removeItem('ept_pwa_start_home');
+                        applyActive(nextVal);
+                        if (window.showToast) {
+                            window.showToast(labels[nextVal]);
+                        }
+                    });
+                });
+            }
+
+            async function renderAuthorMode(client, session) {
+                const loadingEl = document.getElementById('hub-loading');
+                const authorView = document.getElementById('hub-author-view');
+                const guestView = document.getElementById('hub-guest-view');
+
+                const [profileRes, bskyRes] = await Promise.all([
+                    client.from('profiles').select('display_name, username, avatar_url, orcid').eq('id', session.user.id).maybeSingle(),
+                    client.from('bsky_credentials').select('handle').eq('user_id', session.user.id).maybeSingle(),
+                ]);
+
+                const profile = profileRes.data || {};
+                const fullName = profile.display_name || session.user.user_metadata?.full_name || 'Investigador';
+                const firstName = fullName.split(' ')[0];
+                const username = (profile.username || '').trim();
+                const seed = encodeURIComponent(username || session.user.id);
+                const avatar = profile.avatar_url || `https://api.dicebear.com/9.x/shapes/svg?seed=${seed}`;
+                const cleanOrcid = profile.orcid && profile.orcid !== '0000'
+                    ? String(profile.orcid).replace(/^https?:\/\/orcid\.org\//i, '').trim()
+                    : '';
+                const bskyHandle = bskyRes.data?.handle || '';
+
+                document.getElementById('hub-author-avatar').src = avatar;
+                document.getElementById('hub-author-greeting').textContent = `Hola, ${firstName}`;
+
+                const handleEl = document.getElementById('hub-author-handle');
+                const handleLink = document.getElementById('hub-author-handle-link');
+                const copyBtn = document.getElementById('hub-copy-profile-btn');
+                const publicUrl = username ? `https://epistecnologia.com/@${encodeURIComponent(username)}` : 'https://epistecnologia.com/inv/profile.html';
+
+                if (handleEl) handleEl.textContent = username ? `/@${username}` : 'Configura tu @usuario';
+                if (handleLink) handleLink.href = username ? `/@${encodeURIComponent(username)}` : '/inv/profile.html';
+
+                copyBtn?.addEventListener('click', async () => {
+                    try {
+                        await navigator.clipboard.writeText(publicUrl);
+                        if (window.showToast) window.showToast('✅ Enlace público copiado');
+                    } catch {
+                        if (window.showToast) window.showToast(publicUrl);
+                    }
+                });
+
+                const orcidChip = document.getElementById('hub-status-orcid');
+                const orcidNudge = document.getElementById('hub-orcid-nudge');
+                if (cleanOrcid) {
+                    if (orcidChip) {
+                        orcidChip.classList.add('is-ok-orcid');
+                        orcidChip.innerHTML = `<i class="fa-brands fa-orcid"></i> ORCID ${escapeHtml(cleanOrcid)}`;
+                    }
+                    if (orcidNudge) orcidNudge.style.display = 'none';
+                } else {
+                    if (orcidNudge) orcidNudge.style.display = 'flex';
+                }
+
+                const bskyChip = document.getElementById('hub-status-bsky');
+                if (bskyHandle && bskyChip) {
+                    bskyChip.classList.add('is-ok-bsky');
+                    bskyChip.innerHTML = `<i class="fa-brands fa-bluesky"></i> @${escapeHtml(bskyHandle)}`;
+                }
+
+                if (loadingEl) loadingEl.style.display = 'none';
+                if (guestView) guestView.style.display = 'none';
+                if (authorView) authorView.style.display = 'flex';
+            }
+
+            async function renderGuestMode(client) {
+                const loadingEl = document.getElementById('hub-loading');
+                const authorView = document.getElementById('hub-author-view');
+                const guestView = document.getElementById('hub-guest-view');
+                const articlesEl = document.getElementById('hub-guest-articles');
+
+                if (loadingEl) loadingEl.style.display = 'none';
+                if (authorView) authorView.style.display = 'none';
+                if (guestView) guestView.style.display = 'flex';
+
+                try {
+                    const { data, error } = await client
+                        .from('knowledge_base')
+                        .select('title, description, url, image_url, author_name, source_type')
+                        .order('published_at', { ascending: false })
+                        .limit(12);
+
+                    if (error) throw error;
+
+                    const articles = (data || [])
+                        .filter((item) => {
+                            const src = String(item.source_type || '').toLowerCase();
+                            const url = String(item.url || '').toLowerCase();
+                            const isVideo = src.includes('youtube') || url.includes('youtube.com') || url.includes('youtu.be');
+                            return !isVideo && item.title;
+                        })
+                        .slice(0, 4);
+
+                    if (articles.length === 0) {
+                        articlesEl.innerHTML = '<p style="color: var(--ept-text-muted); margin: 0;">Explora las últimas ediciones directamente en la Revista Oficial.</p>';
+                        return;
+                    }
+
+                    articlesEl.innerHTML = articles.map((art) => {
+                        const thumb = escapeHtml(art.image_url || 'https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png');
+                        const href = escapeHtml(art.url || 'https://publicaciones.epistecnologia.com/');
+                        return `
+                            <a href="${href}" target="_blank" rel="noopener noreferrer" class="hub-article-item">
+                                <img src="${thumb}" alt="${escapeHtml(art.title)}" class="hub-article-thumb" loading="lazy">
+                                <div class="hub-article-meta">
+                                    <span class="hub-article-author">${escapeHtml(art.author_name || 'Epistecnología')}</span>
+                                    <h3 class="hub-article-title">${escapeHtml(art.title)}</h3>
+                                    <p class="hub-article-desc">${escapeHtml(art.description || 'Leer artículo completo en la revista.')}</p>
+                                </div>
+                            </a>
+                        `;
+                    }).join('');
+                } catch (err) {
+                    console.warn('[AppHub] No se pudieron cargar artículos:', err);
+                    articlesEl.innerHTML = '<p style="color: var(--ept-text-muted); margin: 0;">No se pudieron cargar los artículos en este momento.</p>';
+                }
+            }
+
+            async function bootstrap() {
+                if (initialized || !window.supabaseClient) return;
+                initialized = true;
+                setupStartPreference();
+
+                try {
+                    const { data: { session } } = await window.supabaseClient.auth.getSession();
+                    if (session?.user) {
+                        await renderAuthorMode(window.supabaseClient, session);
+                    } else {
+                        await renderGuestMode(window.supabaseClient);
+                    }
+                } catch (err) {
+                    console.error('[AppHub] Error inicializando sesión:', err);
+                    await renderGuestMode(window.supabaseClient);
+                }
+            }
+
+            document.addEventListener('mainReady', bootstrap);
+            document.addEventListener('DOMContentLoaded', () => {
+                bootstrap();
+                setTimeout(bootstrap, 700);
+            });
+
+            if ('serviceWorker' in navigator) {
+                window.addEventListener('load', () => {
+                    navigator.serviceWorker.register('/sw.js')
+                        .then((reg) => console.log('[PWA] Service Worker registrado:', reg.scope))
+                        .catch((err) => console.warn('[PWA] Error registrando SW:', err));
+                });
+            }
+        })();
     </script>
 </body>
 </html>

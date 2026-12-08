@@ -23,14 +23,23 @@ const LiveAppV2 = {
         await this.fetchSessions();
     },
 
+    pauseRadioIfPlaying() {
+        if (window.EPTRadio?.audio && !window.EPTRadio.audio.paused) {
+            window.EPTRadio.audio.pause();
+        }
+    },
+
+    openSessionRoom(sessionId) {
+        this.pauseRadioIfPlaying();
+        window.open(`/l/${sessionId}`, '_blank', 'noopener');
+    },
+
     // ====================================================================
-    // 👇 2. PEGA LA NUEVA FUNCIÓN JUSTO AQUÍ 👇
+    // Auth UI compatible con header global unificado (main.js)
     // ====================================================================
     async handleAuthUI() {
-        // Obtenemos la sesión actual de Supabase
         const { data: { session } } = await this.supabase.auth.getSession();
-        
-        // Ubicamos los elementos exactos de tu HTML
+
         const guestView = document.getElementById('guest-view');
         const userView = document.getElementById('user-view');
         const avatarLink = document.getElementById('user-avatar-link');
@@ -38,42 +47,44 @@ const LiveAppV2 = {
         const loginBtn = document.getElementById('login-modal-trigger-desktop');
 
         if (session) {
-            // USUARIO LOGUEADO: Ocultar botón de login, mostrar avatar
             if (guestView) guestView.style.display = 'none';
-            if (userView) userView.style.display = 'flex'; // Tu CSS original usa flex para alinear los iconos
+            if (userView) userView.style.display = 'flex';
 
-            // Obtener datos del perfil para pintar la foto
             const { data: profile } = await this.supabase
                 .from('profiles')
                 .select('avatar_url, username')
                 .eq('id', session.user.id)
                 .single();
 
-            // Pintar Avatar
-            const avatarUrl = profile?.avatar_url || 'https://api.dicebear.com/9.x/shapes/svg?seed=invitado_${randomSeed}';
+            const avatarUrl = profile?.avatar_url || `https://api.dicebear.com/9.x/shapes/svg?seed=${encodeURIComponent(profile?.username || session.user.id)}`;
             if (avatarLink) {
-                avatarLink.href = `/inv/profile.html`;
-                avatarLink.innerHTML = `<img src="${avatarUrl}" alt="Mi Perfil" style="width: 32px; height: 32px; border-radius: 50%; object-fit: cover; border: 2px solid var(--color-accent); display: block;">`;
+                avatarLink.innerHTML = `<img src="${avatarUrl}" alt="Mi Perfil">`;
             }
 
-            // Funcionalidad al botón de Cerrar Sesión
+            const publicLink = document.getElementById('header-public-profile-link');
+            if (publicLink && profile?.username) {
+                publicLink.href = `/@${encodeURIComponent(profile.username)}`;
+            }
+
             if (logoutBtn) {
-                logoutBtn.onclick = async () => {
+                logoutBtn.onclick = async (e) => {
+                    e.preventDefault();
                     await this.supabase.auth.signOut();
-                    window.location.reload(); // Recarga la página para volver a estado "Guest"
+                    window.location.reload();
                 };
             }
         } else {
-            // NO LOGUEADO: Mostrar botón de login, ocultar avatar
             if (guestView) guestView.style.display = 'flex';
             if (userView) userView.style.display = 'none';
 
-            // Comportamiento del botón de login (Abre el modal local)
             if (loginBtn) {
                 loginBtn.onclick = (e) => {
                     e.preventDefault();
-                    const modal = document.getElementById('login-modal-overlay');
-                    if (modal) modal.classList.add('is-visible');
+                    if (typeof window.openLoginModal === 'function') {
+                        window.openLoginModal();
+                    } else {
+                        document.getElementById('login-modal-overlay')?.classList.add('is-visible');
+                    }
                 };
             }
         }
@@ -256,9 +267,9 @@ const LiveAppV2 = {
         const actionsContainer = document.getElementById('hero-actions');
         if(actionsContainer) {
             if (isLive || isVOD) {
-                actionsContainer.innerHTML = `<button onclick="window.open('/l/${mainEvent.id}', '_blank')" class="btn-tv-primary"><i class="fa-solid fa-play"></i> ${isLive ? 'Ver Transmisión' : 'Ver Grabación'}</button>`;
+                actionsContainer.innerHTML = `<button onclick="LiveAppV2.openSessionRoom('${mainEvent.id}')" class="btn-tv-primary"><i class="fa-solid fa-play"></i> ${isLive ? 'Ver Transmisión' : 'Ver Grabación'}</button>`;
             } else {
-                actionsContainer.innerHTML = `<button onclick="window.open('/l/${mainEvent.id}', '_blank')" class="btn-tv-secondary"><i class="fa-regular fa-clock"></i> Ir a Sala de Espera</button>`;
+                actionsContainer.innerHTML = `<button onclick="LiveAppV2.openSessionRoom('${mainEvent.id}')" class="btn-tv-secondary"><i class="fa-regular fa-clock"></i> Ir a Sala de Espera</button>`;
             }
         }
     },
@@ -311,7 +322,7 @@ const LiveAppV2 = {
                 const thumbUrl = item.thumbnail_url || `https://api.dicebear.com/9.x/shapes/svg?seed=${item.id}`;
 
                 const cardHTML = `
-                    <div class="tv-card" onclick="window.open('/l/${item.id}', '_blank')" style="display: flex; flex-direction: column; height: 100%; cursor: pointer;">
+                    <div class="tv-card" onclick="LiveAppV2.openSessionRoom('${item.id}')" style="display: flex; flex-direction: column; height: 100%; cursor: pointer;">
                         <div class="tv-card-img" style="aspect-ratio: 16/9; position: relative; background: #000;">
                             <img src="${thumbUrl}" alt="Thumb" loading="lazy" style="width: 100%; height: 100%; object-fit: cover; opacity: 0.8;">
                             ${badgeHtml}
@@ -345,15 +356,15 @@ const LiveAppV2 = {
     createPlayerIframe(session) {
         const platform = session.platform || 'vdo_ninja';
         if (platform === 'youtube' && session.platform_id) {
-            return `<iframe src="https://www.youtube.com/embed/${session.platform_id}?autoplay=1&mute=1&controls=0&modestbranding=1&showinfo=0&rel=0&loop=1" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+            return `<iframe src="https://www.youtube.com/embed/${session.platform_id}?autoplay=1&mute=1&controls=0&modestbranding=1&showinfo=0&rel=0&loop=1" credentialless="true" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
         }
         if (platform === 'twitch' && session.platform_id) {
             const domain = window.location.hostname;
-            return `<iframe src="https://player.twitch.tv/?channel=${session.platform_id}&parent=${domain}&muted=true&autoplay=true" allowfullscreen></iframe>`;
+            return `<iframe src="https://player.twitch.tv/?channel=${session.platform_id}&parent=${domain}&muted=true&autoplay=true" credentialless="true" allowfullscreen></iframe>`;
         }
         if (platform === 'vdo_ninja' && session.viewer_url) {
             const cleanUrl = session.viewer_url + '&automute=1&transparent=1';
-            return `<iframe src="${cleanUrl}" allow="autoplay; camera; microphone; fullscreen; picture-in-picture"></iframe>`;
+            return `<iframe src="${cleanUrl}" credentialless="true" allow="autoplay; camera; microphone; fullscreen; picture-in-picture"></iframe>`;
         }
         return '';
     },

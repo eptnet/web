@@ -1,783 +1,745 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-     <!-- Google tag (gtag.js) -->
+    <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-MBEXC7T1EF"></script>
     <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
-
     gtag('config', 'G-MBEXC7T1EF');
     </script>
-    
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mi Perfil - Epistecnología</title>
-    <link rel="icon" type="image/png" href="https://i.ibb.co/hFRyKrxY/logo-epist-v3-1x1-c.png">
+    <title>Mi Perfil de Investigador | Epistecnología</title>
+    <meta name="theme-color" content="#b72a1e">
+    <link rel="icon" type="image/png" href="https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
-    <link rel="stylesheet" href="/css/style.css">
+
+    <link rel="stylesheet" href="/inv/css/ept-workspace-tokens.css">
     <link rel="stylesheet" href="/inv/css/profile.css">
 </head>
-<body class="loading-profile">
-
-    <header class="desktop-nav">
-        <div class="container">
-            <a href="/" class="logo">
-                <img src="https://i.ibb.co/hFRyKrxY/logo-epist-v3-1x1-c.png" alt="Epistecnologia Logo">
-            </a>
-            
-            <nav class="main-menu bento-box-nav">
-                <a href="/#inicio" class="nav-icon"><i class="fa-solid fa-house"></i> <span class="nav-text">Inicio</span></a>
-                <a href="/comunidad.html" class="nav-icon"><i class="fa-solid fa-users"></i> <span class="nav-text">Comunidad</span></a>
-                <a href="/live.html" class="nav-icon"><i class="fa-solid fa-tower-broadcast"></i> <span class="nav-text">Live</span></a>
-                
-                <div class="nav-dropdown">
-                    <button class="nav-icon">
-                        <i class="fa-solid fa-layer-group"></i> <span class="nav-text">Ejes</span> <i class="fa-solid fa-chevron-down" style="font-size: 0.7rem;"></i>
-                    </button>
-                    <div class="dropdown-content">
-                        <a href="#"><i class="fa-solid fa-microscope"></i> Histórico-Cultural</a>
-                        <a href="#"><i class="fa-solid fa-book-open"></i> Científico-Tecnológico</a>
-                    </div>
-                </div>
-
-                <a href="/servicios.html" class="nav-icon" font-weight: bold;">
-                    <i class="fa-solid fa-handshake-angle"></i> <span class="nav-text">Servicios</span>
-                </a>
-
-                <a href="https://publicaciones.epistecnologia.com/" class="nav-icon" target="_blank"><i class="fa-solid fa-newspaper"></i> <span class="nav-text">Revista</span></a>
-            </nav>
-
-            <div class="actions-area bento-box-nav">
-                
-                <div class="nav-dropdown" id="create-dropdown-container">
-                    <button id="btn-global-create" class="nav-icon create-locked">
-                        <i class="fa-solid fa-lock" id="create-icon"></i> <span class="nav-text">Crear</span>
-                    </button>
-                    <div class="dropdown-content dropdown-right" id="create-options">
-                        <a href="/inv/dashboard.html"><i class="fa-solid fa-pen-to-square"></i> Publicar Artículo</a>
-                        <a href="/inv/dashboard.html"><i class="fa-solid fa-calendar-plus"></i> Agendar Evento</a>
-                        <a href="/comunidad.html"><i class="fa-solid fa-bolt"></i> Directo Rápido</a>
-                    </div>
-                </div>
-
-                <a href="#" class="nav-icon" id="notifications-bell-icon"><i class="fa-solid fa-bell"></i></a>
-                
-                <div id="guest-view">
-                    <button class="btn-nav-access trigger-login-modal">Acceder</button>
-                </div>
-                
-                <div id="user-view" style="display: none;">
-                    <div class="nav-dropdown">
-                        <button id="user-avatar-link" class="nav-icon-avatar"></button>
-                        <div class="dropdown-content dropdown-right">
-                            <a href="/inv/profile.html"><i class="fa-solid fa-user"></i> Mi Perfil</a>
-                            <a href="#" id="logout-btn-header" style="color: #ef4444;"><i class="fa-solid fa-right-from-bracket"></i> Cerrar Sesión</a>
-                        </div>
-                    </div>
-                </div>
-
-                <button class="theme-switcher nav-icon" id="theme-switcher-desktop"><i class="fa-solid fa-moon"></i></button>
-            </div>
-        </div>
-        <div id="support-banner" class="support-banner">
-            <div class="container">
-                <p><i class="fa-brands fa-gratipay"></i> <strong>Epistecnología</strong> es una plataforma sin fines de lucro. Tu apoyo nos ayuda a seguir democratizando el conocimiento. 
-                <a href="https://www.paypal.com/ncp/payment/AVNL8CGY5A2FL" target="_blank">Aportar ahora</a> o explora nuestras <a href="#" onclick="navigateToTabExternal('tab-membresias'); dismissBanner(); return false;">Membresías</a>.</p>
-                <button class="close-banner" onclick="dismissBanner()">&times;</button>
-            </div>
-        </div>
-    </header>
-
+<body class="profile-workspace-page" data-workspace-mode="expanded" data-workspace-title="Mi Perfil">
     <div id="global-toast" class="toast-hidden"></div>
 
     <div class="page-container">
-        <div class="profile-layout">
-            <aside class="profile-sidebar">
-                
-                <div class="bento-box profile-card">
-                    <img id="profile-card-avatar" class="profile-card__avatar" alt="Avatar de usuario">
-                    <h2 id="profile-card-name">Cargando...</h2>
-                    <div class="profile-badges-container" id="profile-badges">
-                        <span class="badge-icon" id="badge-citizen" title="Explorador (Usuario Registrado)">
-                            <i class="fa-solid fa-seedling"></i>
-                        </span>
-                        <span class="badge-icon" id="badge-social" title="Voz Pública (Bluesky Conectado)">
-                            <i class="fa-brands fa-bluesky"></i>
-                        </span>
-                        <span class="badge-icon" id="badge-academic" title="Académico (ORCID Validado)">
-                            <i class="fa-brands fa-orcid"></i>
-                        </span>
-                        <span class="badge-icon" id="badge-founder" title="Fundador: De los primeros en creer en el proyecto"><i class="fa-solid fa-medal"></i></span>
-                        <span class="badge-icon" id="badge-divulgador" title="Divulgador: +5 aportes a la plataforma"><i class="fa-solid fa-bullhorn"></i></span>
-                        <span class="badge-icon" id="badge-member" title="Miembro de Honor: Colaborador económico"><i class="fa-solid fa-gem"></i></span>
+
+        <!-- FICHA DE IDENTIDAD DEL INVESTIGADOR (Sin enlaces redundantes de navegación) -->
+        <section class="bento-box profile-hero-card" aria-label="Identidad del investigador">
+            <div class="profile-hero-card__identity">
+                <img id="profile-card-avatar" src="https://api.dicebear.com/9.x/shapes/svg?seed=epistecnologia" alt="Avatar del investigador" class="profile-card__avatar">
+
+                <div class="profile-hero-card__meta">
+                    <div class="profile-hero-card__name-row">
+                        <h2 id="profile-card-name" class="profile-card__name">Cargando...</h2>
+
+                        <div id="profile-badges" class="profile-badges-row">
+                            <span id="badge-citizen" class="badge-pill" title="Ciudadano Epistecnológico">
+                                <i class="fa-solid fa-seedling"></i>
+                            </span>
+                            <span id="badge-social" class="badge-pill" title="Identidad Social Conectada (Bluesky)">
+                                <i class="fa-brands fa-bluesky"></i>
+                            </span>
+                            <span id="badge-academic" class="badge-pill" title="Investigador Validado (ORCID)">
+                                <i class="fa-brands fa-orcid"></i>
+                            </span>
+                            <span id="badge-founder" class="badge-pill" title="Pionero Fundador de Epistecnología">
+                                <i class="fa-solid fa-crown"></i>
+                            </span>
+                            <span id="badge-divulgador" class="badge-pill" title="Divulgador Activo (+5 publicaciones)">
+                                <i class="fa-solid fa-bullhorn"></i>
+                            </span>
+                            <span id="badge-member" class="badge-pill" title="Miembro Impulsor de Ciencia Abierta">
+                                <i class="fa-solid fa-gem"></i>
+                            </span>
+                        </div>
                     </div>
-                    <p id="profile-card-orcid" class="profile-card__orcid"></p>
-                    <p id="profile-card-bio"></p>
+
+                    <p id="profile-card-orcid" class="profile-card__orcid">ORCID no conectado</p>
+                    <p id="profile-card-bio" class="profile-card__bio"></p>
                     <div id="profile-card-socials" class="profile-card__socials"></div>
-                    <hr>
-                    <div id="sidebar-buttons-container" class="profile-card-nav"></div>
                 </div>
-                
-            </aside>
+            </div>
 
-            <main class="main-content">
-                <nav class="profile-tabs">
-                    <button class="profile-tab-link active" data-tab="tab-perfil"><i class="fa-solid fa-user-pen"></i> <span>Perfil</span></button>
-                    <button class="profile-tab-link" data-tab="tab-identidad"><i class="fa-brands fa-orcid"></i> <span>ID Académico</span></button>
-                    <button class="profile-tab-link" data-tab="tab-proyectos"><i class="fa-solid fa-cloud-arrow-up"></i> <span>EPT DOI</span></button>
-                    <button class="profile-tab-link" data-tab="tab-invitados"><i class="fa-solid fa-paper-plane"></i> <span>Invitados</span></button>
-                    <button class="profile-tab-link" data-tab="tab-gestion"><i class="fa-solid fa-chart-line"></i> <span>Actividad</span></button>
-                    <button class="profile-tab-link" data-tab="tab-membresias"><i class="fa-solid fa-crown"></i> <span>Membresías</span></button>
-                    <button class="profile-tab-link" data-tab="tab-servicios"><i class="fa-solid fa-handshake-angle"></i> <span>Servicios</span></button>
-                </nav>
+            <!-- Estado de Bluesky y Apoyo a la Plataforma (inyectado por renderSidebarButtons) -->
+            <div id="sidebar-buttons-container" class="profile-hero-card__actions"></div>
+        </section>
 
-                <div id="tab-perfil" class="profile-tab-content active">
-                    <div class="main-column">
-                        <div class="bento-box">
+        <!-- BARRA LIMPIA DE SUB-PESTAÑAS PROPIAS DEL PERFIL -->
+        <nav class="profile-subtabs-bar" aria-label="Secciones de Mi Perfil">
+            <button type="button" class="profile-tab-link active" data-tab="tab-perfil">
+                <i class="fa-solid fa-user-pen"></i>
+                <span>Perfil</span>
+            </button>
+            <button type="button" class="profile-tab-link" data-tab="tab-identidad">
+                <i class="fa-brands fa-orcid"></i>
+                <span>ID Académico</span>
+            </button>
+            <button type="button" class="profile-tab-link" data-tab="tab-proyectos">
+                <i class="fa-solid fa-fingerprint"></i>
+                <span>EPT DOI</span>
+            </button>
+            <button type="button" class="profile-tab-link" data-tab="tab-gestion">
+                <i class="fa-solid fa-chart-line"></i>
+                <span>Actividad y Analítica</span>
+            </button>
+            <button type="button" class="profile-tab-link" data-tab="tab-invitados">
+                <i class="fa-solid fa-user-plus"></i>
+                <span>Invitaciones</span>
+            </button>
+            <button type="button" class="profile-tab-link" data-tab="tab-membresias">
+                <i class="fa-solid fa-crown"></i>
+                <span>Membresías</span>
+            </button>
+            <button type="button" class="profile-tab-link" data-tab="tab-servicios">
+                <i class="fa-solid fa-rocket"></i>
+                <span>Servicios</span>
+            </button>
+        </nav>
+
+        <!-- ÁREA PRINCIPAL DE CONTENIDO -->
+        <main class="main-content">
+
+            <!-- =========================================================
+                 TAB 1: PERFIL Y VERIFICACIÓN
+                 ========================================================= -->
+            <div id="tab-perfil" class="profile-tab-content active">
+
+                <!-- Hero: Checklist Visual de Verificación + Enlace Público -->
+                <div class="profile-overview-grid">
+
+                    <section class="bento-box verification-checklist-card">
+                        <div class="section-header-row">
+                            <div>
+                                <span class="section-kicker">Estado de Identidad</span>
+                                <h2 class="section-title">Checklist de Verificación</h2>
+                            </div>
+                            <span id="verify-progress-text" class="verify-progress-pill">0 de 3 verificados</span>
+                        </div>
+
+                        <div class="verify-progress-track" aria-hidden="true">
+                            <div id="verify-progress-bar" class="verify-progress-fill" style="width: 0%;"></div>
+                        </div>
+
+                        <ul class="verify-checklist">
+                            <li id="verify-item-profile" class="verify-step">
+                                <div class="verify-step-main">
+                                    <span class="verify-step-icon"><i class="fa-solid fa-user-check"></i></span>
+                                    <div>
+                                        <strong>Perfil público completo</strong>
+                                        <small>Nombre y biografía breve visibles en el directorio.</small>
+                                    </div>
+                                </div>
+                                <span class="verify-step-status"><i class="fa-regular fa-circle"></i> Pendiente</span>
+                            </li>
+
+                            <li id="verify-item-orcid" class="verify-step">
+                                <div class="verify-step-main">
+                                    <span class="verify-step-icon verify-step-icon--orcid"><i class="fa-brands fa-orcid"></i></span>
+                                    <div>
+                                        <strong>Credencial ORCID vinculada</strong>
+                                        <small>Habilita Smart Sync y publicación citable con DOI.</small>
+                                    </div>
+                                </div>
+                                <span class="verify-step-status"><i class="fa-regular fa-circle"></i> Pendiente</span>
+                            </li>
+
+                            <li id="verify-item-bsky" class="verify-step">
+                                <div class="verify-step-main">
+                                    <span class="verify-step-icon verify-step-icon--bsky"><i class="fa-brands fa-bluesky"></i></span>
+                                    <div>
+                                        <strong>Identidad Bluesky (ATProto)</strong>
+                                        <small>Participa en la comunidad y desbloquea +70 XP en Campus.</small>
+                                    </div>
+                                </div>
+                                <span class="verify-step-status"><i class="fa-regular fa-circle"></i> Pendiente</span>
+                            </li>
+                        </ul>
+                    </section>
+
+                    <section class="bento-box public-link-card">
+                        <div class="section-header-row">
+                            <div>
+                                <span class="section-kicker">Tu Vitrina Académica</span>
+                                <h2 class="section-title">Enlace Público Directo</h2>
+                            </div>
+                            <span class="ept-badge ept-badge--accent"><i class="fa-solid fa-link"></i> Bio EPT</span>
+                        </div>
+
+                        <p class="form-hint">Comparte tu tarjeta de investigador, publicaciones, redes y transmisiones desde una única dirección permanente.</p>
+
+                        <div class="public-link-pill">
+                            <i class="fa-solid fa-globe"></i>
+                            <span id="my-public-link-text">epistecnologia.com/@...</span>
+                        </div>
+
+                        <div class="public-link-actions">
+                            <button type="button" id="btn-copy-link" class="btn btn-secondary btn-sm">
+                                <i class="fa-regular fa-copy"></i> Copiar enlace
+                            </button>
+                            <a id="btn-visit-link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
+                                <i class="fa-solid fa-arrow-up-right-from-square"></i> Visitar perfil
+                            </a>
+                        </div>
+
+                        <div class="public-link-shortcut">
+                            <span>¿Buscas crear un artículo, evento o NOOC?</span>
+                            <a href="/inv/dashboard.html">Ir al Workspace <i class="fa-solid fa-arrow-right"></i></a>
+                        </div>
+                    </section>
+
+                </div>
+
+                <!-- Grid Principal de Edición de Perfil -->
+                <div class="profile-cards-grid">
+
+                    <!-- Perfil Público -->
+                    <section class="bento-box">
+                        <div class="bento-box-header">
                             <h3><i class="fa-solid fa-user-pen"></i> Perfil Público</h3>
+                            <button type="button" class="edit-btn" title="Editar Perfil">
+                                <i class="fa-solid fa-pencil"></i> <span>Editar</span>
+                            </button>
+                        </div>
 
-                            <div class="view-mode">
-                                <div class="profile-view-group">
-                                    <label>Nombre a Mostrar</label>
-                                    <p id="view-display-name">Cargando...</p>
-                                </div>
-                                <div class="profile-view-group">
-                                    <label>Nombre de Autor (para publicaciones)</label>
-                                    <p id="view-substack-author-name">No establecido</p>
-                                </div>
-                                <div class="profile-view-group">
-                                    <label>Biografía Corta</label>
-                                    <p id="view-bio">Cargando...</p>
-                                </div>
-                                <button class="btn btn-secondary edit-btn" style="width: auto; margin-top: 1rem;">
-                                    <i class="fa-solid fa-pencil"></i> Editar
-                                </button>
+                        <div class="view-mode">
+                            <div class="view-field">
+                                <label>Nombre Público</label>
+                                <p id="view-display-name">Cargando...</p>
                             </div>
-
-                            <div class="edit-mode" style="display: none;">
-                                <form id="profile-form">
-                                    <div class="form-group">
-                                        <label for="display-name">Nombre a Mostrar</label>
-                                        <input type="text" id="display-name" name="display_name" required>
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="substack-author-name">Nombre de Autor (Substack)</label>
-                                        <input type="text" id="substack-author-name" name="substack_author_name" placeholder="Tu nombre exacto como aparece en Substack" required>
-                                        <span class="form-hint" style="margin-top: 0.5rem; display: block;">Este nombre se usará para vincular tus publicaciones.</span>
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="bio">Biografía Corta (250 caracteres)</label>
-                                        <textarea id="bio" name="bio" rows="3" maxlength="250"></textarea>
-                                    </div>
-                                    <button type="submit" class="btn btn-primary">
-                                        <i class="fa-solid fa-floppy-disk"></i> Guardar Perfil
-                                    </button>
-                                </form>
+                            <div class="view-field">
+                                <label>Biografía</label>
+                                <p id="view-bio">Cargando...</p>
+                            </div>
+                            <div class="view-field">
+                                <label>Nombre de Autor en Substack</label>
+                                <p id="view-substack-author-name">Cargando...</p>
                             </div>
                         </div>
 
-                        <div class="bento-box">
+                        <div class="edit-mode">
+                            <form id="profile-form">
+                                <div class="form-group">
+                                    <label for="display-name">Nombre Público</label>
+                                    <input type="text" id="display-name" placeholder="Tu nombre completo">
+                                </div>
+                                <div class="form-group">
+                                    <label for="bio">Biografía</label>
+                                    <textarea id="bio" rows="4" placeholder="Tu línea de investigación, especialidad e intereses de divulgación..."></textarea>
+                                </div>
+                                <div class="form-group">
+                                    <label for="substack-author-name">Nombre de Autor en Substack</label>
+                                    <input type="text" id="substack-author-name" placeholder="Ej: Henry A. Márquez M.">
+                                    <p class="form-hint">Debe coincidir exactamente con tu firma en la revista de Substack para enlazar tus artículos.</p>
+                                </div>
+                                <button type="submit" class="btn btn-primary">Guardar Perfil</button>
+                            </form>
+                        </div>
+                    </section>
+
+                    <!-- Plataformas y Redes -->
+                    <section class="bento-box">
+                        <div class="bento-box-header">
                             <h3><i class="fa-solid fa-share-nodes"></i> Plataformas y Redes</h3>
+                            <button type="button" class="edit-btn" title="Editar Plataformas">
+                                <i class="fa-solid fa-pencil"></i> <span>Editar</span>
+                            </button>
+                        </div>
 
-                            <div class="view-mode">
-                                <div id="view-platforms-list" class="platforms-view-list">
-                                    <p class="form-hint">No hay plataformas configuradas.</p>
+                        <div class="view-mode">
+                            <div id="view-platforms-list" class="platforms-view-list">
+                                <p class="form-hint">Cargando...</p>
+                            </div>
+                        </div>
+
+                        <div class="edit-mode">
+                            <form id="platforms-form">
+                                <div class="form-grid-2">
+                                    <div class="form-group"><label for="youtube-url">YouTube</label><input type="url" id="youtube-url" placeholder="https://youtube.com/@tu-canal"></div>
+                                    <div class="form-group"><label for="substack-url">Substack</label><input type="url" id="substack-url" placeholder="https://tu-nombre.substack.com"></div>
+                                    <div class="form-group"><label for="bsky-url">Bluesky</label><input type="url" id="bsky-url" placeholder="https://bsky.app/profile/tu-usuario"></div>
+                                    <div class="form-group"><label for="website-url">Sitio Web Personal</label><input type="url" id="website-url" placeholder="https://tu-sitio.com"></div>
+                                    <div class="form-group"><label for="x-url">X (Twitter)</label><input type="url" id="x-url" placeholder="https://x.com/tu-usuario"></div>
+                                    <div class="form-group"><label for="linkedin-url">LinkedIn</label><input type="url" id="linkedin-url" placeholder="https://linkedin.com/in/tu-perfil"></div>
+                                    <div class="form-group"><label for="instagram-url">Instagram</label><input type="url" id="instagram-url" placeholder="https://instagram.com/tu-usuario"></div>
+                                    <div class="form-group"><label for="facebook-url">Facebook</label><input type="url" id="facebook-url" placeholder="https://facebook.com/tu-pagina"></div>
+                                    <div class="form-group"><label for="tiktok-url">TikTok</label><input type="url" id="tiktok-url" placeholder="https://tiktok.com/@tu-usuario"></div>
                                 </div>
-                                <button class="btn btn-secondary edit-btn" style="width: auto; margin-top: 1rem;">
-                                    <i class="fa-solid fa-pencil"></i> Editar
-                                </button>
-                            </div>
-
-                            <div class="edit-mode" style="display: none;">
-                                <form id="platforms-form">
-                                    <h4>Plataformas Principales</h4>
-                                    <div class="form-group">
-                                        <label for="youtube-url">Canal de YouTube</label>
-                                        <input type="url" id="youtube-url" name="youtube_url" placeholder="https://youtube.com/@tucanal">
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="substack-url">Perfil de Substack</label>
-                                        <input type="url" id="substack-url" name="substack_url" placeholder="https://tunombre.substack.com">
-                                        <span id="substack-verification-status" class="form-hint" style="margin-top: 0.5rem; display: block;"></span>
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="bsky-url">Perfil de Bluesky</label>
-                                        <input type="url" id="bsky-url" name="bsky_url" placeholder="https://bsky.app/profile/usuario.bsky.social">
-                                    </div>
-                                    <hr>
-                                    <h4>Otras Redes Sociales</h4>
-                                    <div class="form-group">
-                                        <label for="website-url">Sitio Web / Blog</label>
-                                        <input type="url" id="website-url" name="website_url" placeholder="https://...">
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="x-url">Perfil de X (Twitter)</label>
-                                        <input type="url" id="x-url" name="x_url" placeholder="https://x.com/usuario">
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="linkedin-url">Perfil de LinkedIn</label>
-                                        <input type="url" id="linkedin-url" name="linkedin_url" placeholder="https://linkedin.com/in/usuario">
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="instagram-url">Perfil de Instagram</label>
-                                        <input type="url" id="instagram-url" name="instagram_url" placeholder="https://instagram.com/usuario">
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="facebook-url">Perfil de Facebook</label>
-                                        <input type="url" id="facebook-url" name="facebook_url" placeholder="https://facebook.com/usuario">
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="tiktok-url">Perfil de TikTok</label>
-                                        <input type="url" id="tiktok-url" name="tiktok_url" placeholder="https://tiktok.com/@usuario">
-                                    </div>
-                                </br>
-                                    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Guardar Plataformas</button>
-                                </form>
-                            </div>
-                        </div>
-                        
-                    </div>
-
-                    <div class="side-column">
-                        <div class="bento-box">
-                            <h3><i class="fa-brands fa-orcid"></i> Verificación de Investigador</h3>
-                            <p class="form-hint">Conecta tu cuenta de ORCID para ser verificado y desbloquear funcionalidades avanzadas, como la publicación de contenido.</p>
-                            <div id="orcid-section" style="margin-top: 1rem;"></div>
-                        </div>
-                        
-                        <div class="bento-box">
-                            <h3><i class="fa-solid fa-camera"></i> Avatar</h3>
-                            <p class="form-hint">Pega aquí el enlace directo (URL.jpg) de tu imagen de perfil. Puedes usar un servicio como <a href="https://imgbb.com/" target="_blank">imgbb.com</a>.</p>
-                            <form id="avatar-update-form">
-                                <div class="form-group"><label for="avatar-url">URL de la imagen del perfil</label><input type="url" id="avatar-url" placeholder="https://i.ibb.co/...tu-imagen.jpg" required></div>
-                                <button type="submit" class="btn btn-secondary"><i class="fa-solid fa-floppy-disk"></i> Guardar Avatar</button>
+                                <button type="submit" class="btn btn-primary">Guardar Plataformas</button>
                             </form>
                         </div>
-                    </div>
-                </div>
+                    </section>
 
-                <div id="tab-identidad" class="profile-tab-content">
-                    <div class="main-column">
+                    <!-- Verificación ORCID -->
+                    <section class="bento-box">
+                        <div class="bento-box-header">
+                            <h3><i class="fa-brands fa-orcid" style="color: var(--ept-orcid);"></i> Verificación ORCID</h3>
+                        </div>
+                        <p class="form-hint" style="margin-bottom: 1.25rem;">
+                            Conectar tu <strong>ORCID iD</strong> certifica tu identidad académica en el directorio, activa la sincronización inteligente de obras y permite acreditar tu autoría en publicaciones con DOI.
+                        </p>
+                        <div id="orcid-section">
+                            <button type="button" id="connect-orcid-btn" class="btn btn-orcid">
+                                <i class="fa-brands fa-orcid"></i> Conectar con ORCID
+                            </button>
+                        </div>
+                    </section>
 
-                        <div class="bento-box" style="background: linear-gradient(135deg, var(--color-surface) 0%, rgba(183, 42, 30, 0.03) 100%); border: 1px solid var(--color-accent); position: relative; overflow: hidden;">
-                            <div style="position: relative; z-index: 2;">
-                                <h3 style="color: var(--color-accent); margin-bottom: 0.5rem;"><i class="fa-solid fa-id-card"></i> Tu Link Académico</h3>
-                                <p style="font-size: 0.9rem; color: var(--color-text-secondary); margin-bottom: 1.2rem; max-width: 600px;">
-                                    Este es tu enlace personal único. Compártelo en tus redes sociales, firma de correo o bio de Instagram para centralizar toda tu producción.
-                                </p>
-                                
-                                <div style="display: flex; gap: 0.8rem; flex-wrap: wrap; align-items: stretch;">
-                                    <div style="flex-grow: 1; background: var(--color-background); border: 2px solid var(--color-border); border-radius: 8px; padding: 0.8rem 1.2rem; display: flex; align-items: center; gap: 12px; transition: border-color 0.3s;">
-                                        <i class="fa-solid fa-globe" style="color: var(--color-text-secondary);"></i>
-                                        <span id="my-public-link-text" style="font-family: 'Courier New', monospace; font-weight: 600; font-size: 1.05rem; color: var(--color-text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                                            epistecnologia.com/@usuario
-                                        </span>
-                                    </div>
-
-                                    <button id="btn-copy-link" class="btn btn-secondary" style="width: auto; min-width: 100px;" title="Copiar al portapapeles">
-                                        <i class="fa-regular fa-copy"></i> Copiar
+                    <!-- Foto de Perfil (Cloudflare R2) -->
+                    <section class="bento-box">
+                        <div class="bento-box-header">
+                            <h3><i class="fa-solid fa-camera"></i> Foto de Perfil</h3>
+                        </div>
+                        <form id="avatar-update-form">
+                            <div class="form-group">
+                                <label for="avatar-file-input">Subir nueva imagen (JPG, PNG o WebP)</label>
+                                <div class="avatar-upload-row">
+                                    <input type="file" id="avatar-file-input" accept="image/png,image/jpeg,image/webp,image/gif" style="display: none;">
+                                    <button type="button" id="avatar-upload-btn" class="btn btn-secondary">
+                                        <i class="fa-solid fa-cloud-arrow-up"></i> Subir imagen desde mi equipo
                                     </button>
-                                    <a id="btn-visit-link" href="#" target="_blank" class="btn btn-primary" style="width: auto;" title="Probar enlace">
-                                        <i class="fa-solid fa-arrow-up-right-from-square"></i> Visitar
-                                    </a>
                                 </div>
+                                <label for="avatar-url" class="sub-label">O pega una URL pública directa</label>
+                                <input type="url" id="avatar-url" placeholder="https://cdn.img.epistecnologia.com/...">
                             </div>
-                            
-                            <i class="fa-solid fa-fingerprint" style="position: absolute; right: -20px; top: -30px; font-size: 12rem; opacity: 0.04; transform: rotate(15deg); pointer-events: none; color: var(--color-accent);"></i>
-                        </div>
+                            <button type="submit" class="btn btn-primary">Guardar Foto de Perfil</button>
+                        </form>
+                    </section>
 
-                        <div class="bento-box">
-                            <h3><i class="fa-brands fa-orcid"></i> Publicaciones Sincronizadas</h3>
-                            <p class="form-hint">Aquí se encuentran listados tus proyectos (DOI) sincronizados desde tu ORCID y los que podrás seleccionar para la creación de contenidos.</p>
-                            <div id="projects-list" class="projects-list"></div>
-                            <div id="ept-doi-list">
-                                <p class="form-hint">Aquí aparecerán los proyectos que publiques a través de esta herramienta.</p>
-                            </div>
+                    <!-- Comunidad Bluesky -->
+                    <section class="bento-box full-width">
+                        <div class="bento-box-header">
+                            <h3><i class="fa-brands fa-bluesky" style="color: #0085ff;"></i> Identidad Social en Comunidad (Bluesky)</h3>
                         </div>
-                    </div>
-                    <div class="side-column">
-                        <div class="bento-box">
-                            <h3><i class="fa-solid fa-book-bookmark"></i> Sincronizar Proyectos</h3>
-                            <div id="projects-section">
-                                <p class="form-hint">Una vez conectado a ORCID, podrás sincronizar tus trabajos.</p>
-                                <button id="sync-orcid-works-btn" class="btn btn-secondary" disabled>
-                                    <i class="fa-solid fa-sync"></i> Sincronizar desde ORCID
-                                </button>
-                                <p id="sync-hint" class="form-hint" style="margin-top: 0.75rem; color: var(--color-accent); display: none;">
-                                    Necesitas conectar tu ORCID en la pestaña "Perfil" para poder sincronizar.
-                                </p>
-                            </div>
-                        </div>
-                        <div class="bento-box">
-                            <h3><i class="fa-solid fa-comments"></i> Publicar en la Comunidad</h3>
-                            <p class="form-hint">Como investigador verificado, puedes conectar tu cuenta para publicar directamente desde Epistecnología.</p>
-                            <div id="bsky-status-container" style="margin-top: 1rem;"></div>
-                        </div>
-                    </div>
+                        <div id="bsky-status-container"></div>
+                        <div id="community-action-panel"></div>
+                        <div id="community-feed-container" class="community-feed-preview"></div>
+                    </section>
+
                 </div>
+            </div>
 
-                <div id="tab-proyectos" class="profile-tab-content">
-                    <div class="main-column">
-                        <div class="bento-box">
-                            <h3><i class="fa-solid fa-cloud-arrow-up"></i> Publicar y Obtener DOI</h3>
-                            <form id="zenodo-form">
-                                
-                                <div class="form-group">
-                                    <label for="zenodo-title">Título de la Publicación</label>
-                                    <input type="text" id="zenodo-title" name="title" required>
-                                </div></br>
-
-                                <div class="form-group">
-                                    <label for="zenodo-authors">Autores</label>
-                                    <textarea id="zenodo-authors" name="authors" rows="3" placeholder="Un autor por línea. Ej: Márquez, H. A." required></textarea>
-                                    <span class="form-hint">Tu nombre ya está incluido. Añade a tus coautores, uno por linea o edita según el formato que necesites.</span>
-                                </div></br>
-
-                                <div class="form-group">
-                                    <label for="zenodo-affiliations">Afiliación</label>
-                                    <input type="text" id="zenodo-affiliations" name="affiliations" placeholder="Ej: Epistecnología A.C.">
-                                </div></br>
-                                
-                                <div class="form-group">
-                                    <label for="zenodo-description">Descripción / Abstract</label>
-                                    <textarea id="zenodo-description" name="description" rows="5" required></textarea>
-                                </div></br>
-
-                                <div class="form-group">
-                                    <label for="zenodo-keywords">Palabras Clave</label>
-                                    <input type="text" id="zenodo-keywords" name="keywords" placeholder="Separadas por comas. Ej: IA, Educación, Filosofía">
-                                </div></br>
-
-                                <div class="form-group">
-                                    <label for="zenodo-related-link">Enlace Relacionado (Opcional)</label>
-                                    <input type="url" id="zenodo-related-link" name="related_link" placeholder="Ej: https://github.com/tu-usuario/tu-proyecto">
-                                    <span class="form-hint">Un enlace a un repositorio de GitHub, sitio web del proyecto, etc.</span>
-                                </div></br>
-
-                                <div class="form-group">
-                                    <label for="zenodo-license">Licencias - Creative Commons</label>
-                                    <select id="zenodo-license" name="license" required>
-                                        <option value="cc-by-sa-4.0" selected>Creative Commons Attribution-ShareAlike 4.0 (CC BY SA 4.0)</option>
-                                        <option value="cc-by-4.0">Creative Commons Attribution 4.0 (CC BY 4.0)</option>
-                                        <option value="cc0-1.0">Creative Commons Zero (Dominio Público - CC0 1.0)</option>
-                                        <option value="mit">MIT License (Para software - MIT)</option>
-                                    </select></br>
-                                    <span class="form-hint">Define cómo otros pueden usar tu trabajo.</span>
-                                </div>
-                                
-                                <div class="form-group">
-                                    <label for="zenodo-file">Archivo a Publicar</label>
-                                    <input type="file" id="zenodo-file" required>
-                                    
-                                    <span class="form-hint" style="margin-top: 0.75rem; display: block;">
-                                        Puedes subir archivos de **hasta 50 MB** directamente desde aquí. 
-                                        <br>
-                                        Si tu archivo es más grande, puedes 
-                                        <a href="https://zenodo.org/uploads/new?community=epistecnologia" target="_blank">subirlo directamente en Zenodo</a> 
-                                        y luego registrar el DOI en tu perfil.
-                                    </span>
-                                </div></br>
-                                
-                                <button type="submit" class="btn btn-primary">Publicar y Obtener DOI</button>
-                                <div id="zenodo-message" class="form-message" style="margin-top: 1rem;"></div>
-                            </form>
-                        </div>
+            <!-- =========================================================
+                 TAB 2: ID ACADÉMICO Y SMART SYNC ORCID
+                 ========================================================= -->
+            <div id="tab-identidad" class="profile-tab-content">
+                <section class="bento-box editorial-banner-card">
+                    <div class="editorial-banner-card__content">
+                        <span class="section-kicker">Sincronización Inteligente</span>
+                        <h2 class="section-title">Tu Producción Académica en un Solo Lugar</h2>
+                        <p class="form-hint">
+                            Importa tus artículos, ponencias y libros directamente desde tu registro ORCID. Cada obra sincronizada queda disponible en tu perfil público y lista para vincularse a microsites o eventos.
+                        </p>
                     </div>
-                    
-                    <div class="side-column">
-                        <div class="bento-box">
-                            <h3><i class="fa-solid fa-circle-info"></i> Tu Aliado de Publicación</h3>
-                            <div class="instructions-content">
-                                <p><strong>EPT DOI</strong> es tu puente directo para publicar trabajos y obtener un <strong>DOI (Identificador de Objeto Digital)</strong>, el estándar universal para que tu obra sea citable de forma permanente.</p>
-                                
-                                <p>Para lograrlo, nos integramos con <strong>Zenodo</strong>, un repositorio de acceso abierto universal operado por el <strong>CERN</strong> (la Organización Europea para la Investigación Nuclear, cuna de la World Wide Web) y respaldado por <strong>OpenAIRE</strong> y la <strong>Comisión Europea</strong>.</p>
-
-                                <div class="supporter-logos">
-                                    <img src="https://zenodo.org/static/images/cern.png" alt="Logo CERN">
-                                    <img src="https://zenodo.org/static/images/openaire.png" alt="Logo OpenAIRE">
-                                    <img src="https://zenodo.org/static/images/eu.png" alt="Logo European Union">
-                                </div>
-                                
-                                <p>Zenodo te ofrece hasta <strong>50GB de almacenamiento gratuito</strong> por cada publicación, con la posibilidad de solicitar más espacio si es necesario.</p>
-                                
-                                <hr style="margin: 1.5rem 0;">
-
-                                <h4>¿Quiénes pueden publicar?</h4>
-                                <ul>
-                                    <li><strong>Investigadores:</strong> Comparte tus pre-prints, artículos, conjuntos de datos (datasets), software, figuras, presentaciones y más. Haz que cada pieza de tu investigación sea citable y visible.</li>
-                                    <li><strong>Autores y Creadores:</strong> ¿Escribiste un libro? Puedes subir un capítulo o la obra completa. ¿Diseñaste material educativo o creaste una obra artística? Todo puede tener un DOI para proteger tu autoría y facilitar que otros reconozcan y citen tu contribución.</li>
-                                </ul>
-
-                                <hr style="margin: 1.5rem 0;">
-
-                                <p class="form-hint" style="font-size: 0.8rem; text-align: center;">
-                                    <strong>Nota de Responsabilidad:</strong> Todo el contenido publicado a través de esta herramienta es responsabilidad exclusiva de sus autores.
-                                </p>
-                            </div>
-                        </div>
+                    <div class="editorial-banner-card__actions">
+                        <button type="button" id="sync-orcid-works-btn" class="btn btn-primary">
+                            <i class="fa-solid fa-arrows-rotate"></i> Sincronizar Trabajos desde ORCID
+                        </button>
+                        <p id="sync-hint" class="form-hint" style="display: none; margin-top: 0.6rem;">
+                            Conecta tu ORCID en la pestaña "Perfil" para activar la sincronización.
+                        </p>
                     </div>
+                </section>
+
+                <div class="profile-cards-grid">
+                    <section class="bento-box full-width">
+                        <h3><i class="fa-solid fa-book-bookmark"></i> Proyectos y Publicaciones (ORCID)</h3>
+                        <div id="projects-list" class="works-list-container">
+                            <p class="form-hint">Tus trabajos sincronizados desde ORCID aparecerán aquí.</p>
+                        </div>
+                    </section>
+
+                    <section class="bento-box full-width">
+                        <h3><i class="fa-solid fa-award"></i> Publicaciones con EPT DOI (Zenodo / CERN)</h3>
+                        <div id="ept-doi-list" class="works-list-container">
+                            <p class="form-hint">Tus contenidos divulgativos publicados con DOI en Epistecnología aparecerán aquí.</p>
+                        </div>
+                    </section>
                 </div>
+            </div>
 
-                <div id="tab-invitados" class="profile-tab-content">
-                    <div class="main-column">
-                        <div class="bento-box">
-                            <h3><i class="fa-solid fa-user-plus"></i> Invitar a un Colega</h3>
+            <!-- =========================================================
+                 TAB 3: PUBLICAR EPT DOI (ZENODO / CERN)
+                 ========================================================= -->
+            <div id="tab-proyectos" class="profile-tab-content">
+                <section class="bento-box full-width doi-studio-card">
+                    <div class="doi-hero-header">
+                        <div>
+                            <span class="section-kicker">Preservación Eterna · Ciencia Abierta</span>
+                            <h2 class="section-title">Publicar Contenido Divulgativo con EPT DOI</h2>
                             <p class="form-hint">
-                                Introduce el correo electrónico de un colega para invitarlo a unirse a la comunidad de Epistecnología.
+                                Asigna un <strong>DOI permanente respaldado por el CERN y Zenodo</strong> a tus presentaciones, infografías, guiones, artículos divulgativos o datasets. Así tu labor de divulgación será citable y reconocida en tu trayectoria académica.
                             </p>
-                            <form id="invite-form" style="margin-top: 1.5rem;">
-                                <div class="form-group">
-                                    <label for="invitee-email">Email del Invitado</label>
-                                    <input type="email" id="invitee-email" placeholder="colega@universidad.edu" required>
-                                </div>
-                                <button type="submit" class="btn btn-primary">
-                                    <i class="fa-solid fa-paper-plane"></i> Enviar Invitación
-                                </button>
-                            </form>
                         </div>
-                    </div>
-                    <div class="side-column">
-                        <div class="bento-box">
-                            <h3><i class="fa-solid fa-list-check"></i> Tus Invitaciones</h3>
-                            <div id="invitations-list" class="invitations-list-container">
-                                <p class="loading-message">Cargando invitaciones...</p>
+
+                        <div class="supporter-logos-tray" aria-label="Respaldo de infraestructura europea">
+                            <span class="supporter-logos-label">Infraestructura respaldada por:</span>
+                            <div class="supporter-logos">
+                                <img src="https://zenodo.org/static/images/cern.png" alt="CERN">
+                                <img src="https://zenodo.org/static/images/openaire.png" alt="OpenAIRE">
+                                <img src="https://zenodo.org/static/images/eu.png" alt="Unión Europea">
                             </div>
                         </div>
+                    </div>
+
+                    <div class="doi-requirements-strip">
+                        <span><i class="fa-solid fa-circle-check"></i> Archivo directo hasta <strong>50 MB</strong> (PDF, PNG, MP3, ZIP)</span>
+                        <span><i class="fa-solid fa-link"></i> ¿Archivo &gt; 50 MB? <a href="https://zenodo.org/communities/epistecnologia" target="_blank" rel="noopener noreferrer">Súbelo a la comunidad Epistecnología en Zenodo</a></span>
+                    </div>
+
+                    <form id="zenodo-form" class="doi-form">
+                        <div class="form-group">
+                            <label for="zenodo-title">Título del Contenido *</label>
+                            <input type="text" id="zenodo-title" placeholder="Ej: Introducción visual a la computación cuántica para docentes" required>
+                        </div>
+
+                        <div class="form-grid-2">
+                            <div class="form-group">
+                                <label for="zenodo-authors">Autor(es) *</label>
+                                <input type="text" id="zenodo-authors" placeholder="Ej: Apellido, Nombre" required>
+                                <p class="form-hint">Separa múltiples autores con punto y coma (;).</p>
+                            </div>
+                            <div class="form-group">
+                                <label for="zenodo-affiliations">Afiliación / Institución</label>
+                                <input type="text" id="zenodo-affiliations" placeholder="Ej: Universidad Nacional / Epistecnología">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="zenodo-description">Descripción / Resumen *</label>
+                            <textarea id="zenodo-description" rows="4" placeholder="Resume el objetivo, contexto y aporte de este material divulgativo..." required></textarea>
+                        </div>
+
+                        <div class="form-grid-2">
+                            <div class="form-group">
+                                <label for="zenodo-keywords">Palabras Clave</label>
+                                <input type="text" id="zenodo-keywords" placeholder="divulgación científica, física, educación abierta">
+                                <p class="form-hint">Separadas por comas.</p>
+                            </div>
+                            <div class="form-group">
+                                <label for="zenodo-license">Licencia Creative Commons *</label>
+                                <select id="zenodo-license" required>
+                                    <option value="cc-by-4.0" selected>CC BY 4.0 — Atribución Internacional (Recomendada)</option>
+                                    <option value="cc-by-sa-4.0">CC BY-SA 4.0 — Atribución-CompartirIgual</option>
+                                    <option value="cc-by-nc-4.0">CC BY-NC 4.0 — Atribución-NoComercial</option>
+                                    <option value="cc-zero">CC0 1.0 — Dominio Público</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-grid-2">
+                            <div class="form-group">
+                                <label for="zenodo-file">Archivo del Contenido (máx. 50 MB) *</label>
+                                <input type="file" id="zenodo-file" required>
+                                <p class="form-hint">Se almacena en el repositorio seguro y se envía a Zenodo para mintear el DOI.</p>
+                            </div>
+                            <div class="form-group">
+                                <label for="zenodo-related-link">Enlace Relacionado (Opcional)</label>
+                                <input type="url" id="zenodo-related-link" placeholder="https://youtube.com/... o https://publicaciones.epistecnologia.com/...">
+                                <p class="form-hint">Video, artículo o microsite asociado a esta obra.</p>
+                            </div>
+                        </div>
+
+                        <div class="doi-submit-row">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fa-solid fa-fingerprint"></i> Publicar y Generar EPT DOI
+                            </button>
+                        </div>
+                        <div id="zenodo-message" class="zenodo-feedback"></div>
+                    </form>
+                </section>
+            </div>
+
+            <!-- =========================================================
+                 TAB 4: ACTIVIDAD Y ANALÍTICA
+                 ========================================================= -->
+            <div id="tab-gestion" class="profile-tab-content">
+                <div class="section-banner-header">
+                    <div>
+                        <span class="section-kicker">Resumen de Actividad</span>
+                        <h2 class="section-title">Actividad y Analítica</h2>
+                    </div>
+                    <a href="/inv/dashboard.html" class="btn btn-primary btn-sm">
+                        <i class="fa-solid fa-table-columns"></i> Gestionar en el Dashboard
+                    </a>
+                </div>
+
+                <div class="stats-kpi-grid">
+                    <div class="bento-box kpi-card">
+                        <span class="kpi-icon"><i class="fa-solid fa-folder-open"></i></span>
+                        <strong id="stat-total-projects" class="kpi-value">0</strong>
+                        <span class="kpi-label">Proyectos / Microsites</span>
+                    </div>
+                    <div class="bento-box kpi-card">
+                        <span class="kpi-icon"><i class="fa-solid fa-calendar-days"></i></span>
+                        <strong id="stat-total-events" class="kpi-value">0</strong>
+                        <span class="kpi-label">Sesiones y Eventos</span>
+                    </div>
+                    <div class="bento-box kpi-card">
+                        <span class="kpi-icon"><i class="fa-solid fa-eye"></i></span>
+                        <strong id="stat-total-views" class="kpi-value">0</strong>
+                        <span class="kpi-label">Vistas Acumuladas</span>
+                    </div>
+                    <div class="bento-box kpi-card">
+                        <span class="kpi-icon"><i class="fa-solid fa-tower-broadcast"></i></span>
+                        <strong id="stat-total-live" class="kpi-value">0</strong>
+                        <span class="kpi-label">Pico en Vivo</span>
                     </div>
                 </div>
 
-                <div id="tab-gestion" class="profile-tab-content">
-                    <div class="main-column">
-                        <div class="bento-box">
-                            <div class="bento-header" style="text-align: center; margin-bottom: 25px;">
-                                <h3><i class="fa-solid fa-chart-pie" style="color: var(--color-accent);"></i> Centro de Mando</h3>
-                                <p class="text-muted">Administra tu historial y proyectos publicados.</p>
-                            </div>
+                <div class="management-columns">
+                    <section class="bento-box">
+                        <h3><i class="fa-solid fa-diagram-project"></i> Mis Proyectos</h3>
+                        <ul id="manage-projects-list" class="manage-list">
+                            <li class="manage-empty">Cargando proyectos...</li>
+                        </ul>
+                    </section>
 
-                            <div class="stats-grid">
-                                <div class="stat-card">
-                                    <i class="fa-solid fa-microscope stat-icon"></i>
-                                    <h2 id="stat-total-projects">0</h2>
-                                    <p>Proyectos</p>
-                                </div>
-                                <div class="stat-card">
-                                    <i class="fa-regular fa-calendar-check stat-icon"></i>
-                                    <h2 id="stat-total-events">0</h2>
-                                    <p>Eventos</p>
-                                </div>
-                                <div class="stat-card">
-                                    <i class="fa-solid fa-eye stat-icon"></i>
-                                    <h2 id="stat-total-views">0</h2>
-                                    <p>Vistas Totales</p>
-                                </div>
-                                <div class="stat-card">
-                                    <i class="fa-solid fa-users-viewfinder stat-icon"></i>
-                                    <h2 id="stat-total-live">0</h2>
-                                    <p>Picos en Vivo</p>
-                                </div>
-                            </div>
+                    <section class="bento-box">
+                        <h3><i class="fa-solid fa-newspaper"></i> Mis Artículos</h3>
+                        <ul id="manage-posts-list" class="manage-list">
+                            <li class="manage-empty">Cargando artículos...</li>
+                        </ul>
+                    </section>
 
-                            <div class="management-section">
-                                <h4><i class="fa-solid fa-folder-open"></i> Mis Proyectos</h4>
-                                <ul id="manage-projects-list" class="manage-list">
-                                    <li style="text-align: center; color: #888;"><i class="fa-solid fa-spinner fa-spin"></i> Cargando...</li>
-                                </ul>
-                            </div>
+                    <section class="bento-box">
+                        <h3><i class="fa-solid fa-video"></i> Mis Eventos y Sesiones</h3>
+                        <ul id="manage-events-list" class="manage-list">
+                            <li class="manage-empty">Cargando eventos...</li>
+                        </ul>
+                    </section>
+                </div>
+            </div>
 
-                            <div class="management-section" style="margin-top: 30px;">
-                                <h4><i class="fa-solid fa-file-pen"></i> Mis Artículos (Posts)</h4>
-                                <ul id="manage-posts-list" class="manage-list">
-                                    <li style="text-align: center; color: #888;"><i class="fa-solid fa-spinner fa-spin"></i> Cargando...</li>
-                                </ul>
+            <!-- =========================================================
+                 TAB 5: INVITACIONES
+                 ========================================================= -->
+            <div id="tab-invitados" class="profile-tab-content">
+                <div class="profile-cards-grid">
+                    <section class="bento-box">
+                        <h3><i class="fa-solid fa-envelope-open-text"></i> Invitar a un Investigador</h3>
+                        <p class="form-hint" style="margin-bottom: 1.25rem;">
+                            Recomienda a colegas, docentes o divulgadores para que formen parte del directorio verificado de Epistecnología.
+                        </p>
+                        <form id="invite-form">
+                            <div class="form-group">
+                                <label for="invitee-email">Correo electrónico del colega</label>
+                                <input type="email" id="invitee-email" placeholder="colega@universidad.edu" required>
                             </div>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fa-solid fa-paper-plane"></i> Enviar Invitación
+                            </button>
+                        </form>
+                    </section>
+
+                    <section class="bento-box">
+                        <h3><i class="fa-solid fa-users-line"></i> Invitaciones Enviadas</h3>
+                        <div id="invitations-list" class="invitations-list">
+                            <p class="form-hint">Cargando historial de invitaciones...</p>
                         </div>
-                    </div>
+                    </section>
+                </div>
+            </div>
 
-                    <div class="side-column">
-                        <div class="bento-box">
-                            <div class="management-section">
-                                <h4><i class="fa-regular fa-calendar-check"></i> Mis Eventos</h4>
-                                <ul id="manage-events-list" class="manage-list" style="max-height: 600px;">
-                                    <li style="text-align: center; color: #888;"><i class="fa-solid fa-spinner fa-spin"></i> Cargando...</li>
-                                </ul>
-                            </div>
-                        </div>
+            <!-- =========================================================
+                 TAB 6: MEMBRESÍAS Y APOYO
+                 ========================================================= -->
+            <div id="tab-membresias" class="profile-tab-content">
+                <section class="bento-box editorial-banner-card">
+                    <div class="editorial-banner-card__content">
+                        <span class="section-kicker">Sostenibilidad de Ciencia Abierta</span>
+                        <h2 class="section-title">Impulsa el Ecosistema Epistecnología</h2>
+                        <p class="form-hint">
+                            Epistecnología es una plataforma independiente sin anuncios intrusivos. Tu membresía sostiene el almacenamiento de acceso abierto, las transmisiones en vivo y la infraestructura para nuevos divulgadores.
+                        </p>
                     </div>
+                </section>
+
+                <div class="pricing-grid">
+                    <article class="bento-box pricing-card">
+                        <span class="pricing-tag">Nivel Base</span>
+                        <h3>Explorador Curioso</h3>
+                        <p class="pricing-amount">$5 <span>USD / mes</span></p>
+                        <p class="form-hint">Apoya la sostenibilidad editorial y obtén la insignia de Miembro Impulsor.</p>
+                        <ul class="pricing-features">
+                            <li><i class="fa-solid fa-check"></i> Insignia de Miembro en tu perfil</li>
+                            <li><i class="fa-solid fa-check"></i> Acceso prioritario a grabaciones</li>
+                            <li><i class="fa-solid fa-check"></i> Créditos en transmisiones especiales</li>
+                        </ul>
+                        <button type="button" class="btn btn-secondary" onclick="openPaymentModal('Explorador Curioso', '$5 USD / mes')">
+                            Elegir Explorador
+                        </button>
+                    </article>
+
+                    <article class="bento-box pricing-card pricing-card--featured">
+                        <span class="pricing-tag pricing-tag--accent">Recomendado</span>
+                        <h3>Investigador Impulsor</h3>
+                        <p class="pricing-amount">$15 <span>USD / mes</span></p>
+                        <p class="form-hint">Para autores y divulgadores que buscan mayor alcance y asesoría editorial.</p>
+                        <ul class="pricing-features">
+                            <li><i class="fa-solid fa-check"></i> Todo lo del nivel Explorador</li>
+                            <li><i class="fa-solid fa-check"></i> Difusión destacada de tus eventos</li>
+                            <li><i class="fa-solid fa-check"></i> Revisión prioritaria para Revista Oficial</li>
+                            <li><i class="fa-solid fa-check"></i> Asesoría mensual de comunicación científica</li>
+                        </ul>
+                        <button type="button" class="btn btn-primary" onclick="openPaymentModal('Investigador Impulsor', '$15 USD / mes')">
+                            Elegir Impulsor
+                        </button>
+                    </article>
+
+                    <article class="bento-box pricing-card">
+                        <span class="pricing-tag">Instituciones</span>
+                        <h3>Aliado Académico</h3>
+                        <p class="pricing-amount">$45 <span>USD / mes</span></p>
+                        <p class="form-hint">Para laboratorios, grupos de investigación, facultades y proyectos culturales.</p>
+                        <ul class="pricing-features">
+                            <li><i class="fa-solid fa-check"></i> Microsites institucionales destacados</li>
+                            <li><i class="fa-solid fa-check"></i> Soporte en producción de seminarios Live</li>
+                            <li><i class="fa-solid fa-check"></i> Presencia de marca en la red de aliados</li>
+                        </ul>
+                        <button type="button" class="btn btn-secondary" onclick="openPaymentModal('Aliado Académico', '$45 USD / mes')">
+                            Elegir Aliado
+                        </button>
+                    </article>
+                </div>
+            </div>
+
+            <!-- =========================================================
+                 TAB 7: SERVICIOS PROFESIONALES EPT
+                 ========================================================= -->
+            <div id="tab-servicios" class="profile-tab-content">
+                <section class="bento-box editorial-banner-card">
+                    <div class="editorial-banner-card__content">
+                        <span class="section-kicker">Producción y Estrategia</span>
+                        <h2 class="section-title">Servicios Especializados para Investigadores e Instituciones</h2>
+                        <p class="form-hint">
+                            Lleva tu investigación o evento académico al siguiente nivel con nuestro equipo de producción audiovisual, diseño editorial y estrategia digital.
+                        </p>
+                    </div>
+                    <div class="editorial-banner-card__actions">
+                        <a href="/servicios.html" class="btn btn-primary btn-sm">
+                            <i class="fa-solid fa-arrow-up-right-from-square"></i> Ver catálogo completo
+                        </a>
+                    </div>
+                </section>
+
+                <div class="services-cards-grid">
+                    <article class="bento-box service-mini-card">
+                        <span class="service-mini-icon"><i class="fa-solid fa-tower-broadcast"></i></span>
+                        <h3>Producción de Congresos y Eventos Híbridos</h3>
+                        <p class="form-hint">Transmisión multicámara, moderación técnica, salas en vivo y archivo permanente citable.</p>
+                    </article>
+
+                    <article class="bento-box service-mini-card">
+                        <span class="service-mini-icon"><i class="fa-solid fa-film"></i></span>
+                        <h3>Video-Abstracts y Documentales Científicos</h3>
+                        <p class="form-hint">Transformamos papers complejos en piezas audiovisuales rigurosas y claras para gran audiencia.</p>
+                    </article>
+
+                    <article class="bento-box service-mini-card">
+                        <span class="service-mini-icon"><i class="fa-solid fa-book-open"></i></span>
+                        <h3>Diseño Editorial y Microsites Académicos</h3>
+                        <p class="form-hint">Publicaciones interactivas, libros digitales y portales de proyecto listos para indexación.</p>
+                    </article>
+
+                    <article class="bento-box service-mini-card">
+                        <span class="service-mini-icon"><i class="fa-solid fa-chalkboard-user"></i></span>
+                        <h3>Talleres de Divulgación y NOOCs a Medida</h3>
+                        <p class="form-hint">Capacitación para equipos de investigación y cursos cortos interactivos en Campus EDU.</p>
+                    </article>
                 </div>
 
-                <div id="tab-membresias" class="profile-tab-content">
-                    <div class="bento-box full-width">
-                        <div class="bento-header" style="text-align: center; margin-bottom: 30px;">
-                            <h3><i class="fa-solid fa-gem" style="color: var(--color-accent);"></i> Niveles de Membresía</h3>
-                            <p class="text-muted">Tu apoyo simbólico nos permite seguir democratizando el conocimiento científico y cultural.</p>
-                        </div>
-
-                        <div class="membership-tiers-grid">
-                            <div class="tier-card">
-                                <div class="tier-badge">Nivel 1</div>
-                                <h4>Simpatizante</h4>
-                                <div class="tier-price">S/ 10 <span>o $3 / único</span></div>
-                                <ul class="tier-benefits">
-                                    <li><i class="fa-solid fa-check"></i> Insignia de Miembro en perfil</li>
-                                    <li><i class="fa-solid fa-check"></i> Mención en el feed global</li>
-                                </ul>
-                                <button class="btn-tier" onclick="openPaymentModal('Simpatizante', 'S/ 10 o $3')">Elegir este nivel</button>
-                            </div>
-
-                            <div class="tier-card featured">
-                                <div class="tier-tag">Más Popular</div>
-                                <div class="tier-badge">Nivel 2</div>
-                                <h4>Socio Activo</h4>
-                                <div class="tier-price">S/ 20 <span>o $5 / mes</span></div>
-                                <ul class="tier-benefits">
-                                    <li><i class="fa-solid fa-check"></i> Insignia Especial de Socio</li>
-                                    <li><i class="fa-solid fa-check"></i> Acceso anticipado a eventos</li>
-                                    <li><i class="fa-solid fa-check"></i> Agradecimiento en la Revista</li>
-                                </ul>
-                                <button class="btn-tier" onclick="openPaymentModal('Socio Activo', 'S/ 20 o $5')">Suscribirme ahora</button>
-                            </div>
-
-                            <div class="tier-card">
-                                <div class="tier-badge">Nivel 3</div>
-                                <h4>Mecenas</h4>
-                                <div class="tier-price">S/ 50 <span>o $15 / mes</span></div>
-                                <ul class="tier-benefits">
-                                    <li><i class="fa-solid fa-check"></i> Insignia Dorada de Mecenas</li>
-                                    <li><i class="fa-solid fa-check"></i> Mención VIP en EPT Live</li>
-                                    <li><i class="fa-solid fa-check"></i> Publicación destacada anual</li>
-                                </ul>
-                                <button class="btn-tier" onclick="openPaymentModal('Mecenas', 'S/ 50 o $15')">Ser un Mecenas</button>
-                            </div>
-                        </div>
+                <div class="bento-box services-cta-box">
+                    <div>
+                        <h3>¿Tienes un proyecto o evento en mente?</h3>
+                        <p class="form-hint" style="margin: 0;">Conversemos directamente para diseñar una propuesta ajustada a tu institución o grupo.</p>
                     </div>
+                    <a href="https://wa.me/51993118573?text=Hola,%20quisiera%20consultar%20sobre%20los%20servicios%20de%20Epistecnología" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
+                        <i class="fa-brands fa-whatsapp"></i> Consultar por WhatsApp
+                    </a>
                 </div>
+            </div>
 
-                <div id="tab-servicios" class="profile-tab-content">
-                    <div class="bento-box full-width"> <div class="bento-header" style="text-align: center; margin-bottom: 25px;">
-                            <h3><i class="fa-solid fa-handshake-angle" style="color: var(--color-accent);"></i> Servicios y Producción</h3>
-                            <p class="text-muted">Potencia tu divulgación e institución con nuestras soluciones tecnológicas y producción de alta gama.</p>
-                        </div>
+        </main>
 
-                        <div class="services-grid">
-                            <div class="service-card">
-                                <div class="service-icon audiovisual"><i class="fa-solid fa-video"></i></div>
-                                <h4>Audiovisual y Eventos</h4>
-                                <ul class="service-features">
-                                    <li><i class="fa-solid fa-check"></i> Cobertura Multicámara Presencial</li>
-                                    <li><i class="fa-solid fa-check"></i> Transmisiones Híbridas y Remotas</li>
-                                    <li><i class="fa-solid fa-check"></i> Videos Divulgativos Premium</li>
-                                    <li><i class="fa-solid fa-check"></i> Producción de Podcasts</li>
-                                </ul>
-                                <a href="https://wa.me/51993118573?text=Hola,%20deseo%20cotizar%20Producción%20Audiovisual" target="_blank" class="btn-service">Cotizar Producción</a>
-                            </div>
-                            <div class="service-card">
-                                <div class="service-icon events"><i class="fa-solid fa-ticket"></i></div>
-                                <h4>Gestión de Eventos</h4>
-                                <ul class="service-features">
-                                    <li><i class="fa-solid fa-check"></i> Landing Pages de Eventos</li>
-                                    <li><i class="fa-solid fa-check"></i> Pasarelas de Inscripción</li>
-                                    <li><i class="fa-solid fa-check"></i> Emisión de Certificados</li>
-                                    <li><i class="fa-solid fa-check"></i> Infraestructura de Webinars</li>
-                                </ul>
-                                <a href="https://wa.me/51993118573?text=Hola,%20deseo%20organizar%20un%20evento" target="_blank" class="btn-service">Organizar mi Evento</a>
-                            </div>
-                            <div class="service-card">
-                                <div class="service-icon mentoring"><i class="fa-solid fa-user-graduate"></i></div>
-                                <h4>Mentoría y Publicación</h4>
-                                <ul class="service-features">
-                                    <li><i class="fa-solid fa-check"></i> Asesoría 1 a 1 en Divulgación</li>
-                                    <li><i class="fa-solid fa-check"></i> Gestión y Asignación de DOI</li>
-                                    <li><i class="fa-solid fa-check"></i> Revisión de Estilo Científico</li>
-                                    <li><i class="fa-solid fa-check"></i> Diseño Científico y Gráfico</li>
-                                </ul>
-                                <a href="https://wa.me/51993118573?text=Hola,%20deseo%20información%20sobre%20Mentoría" target="_blank" class="btn-service">Impulsar mi Perfil</a>
-                            </div>
-                            <div class="service-card">
-                                <div class="service-icon saas"><i class="fa-solid fa-server"></i></div>
-                                <h4>SaaS Marca Blanca</h4>
-                                <ul class="service-features">
-                                    <li><i class="fa-solid fa-check"></i> Plataforma Privada Institucional</li>
-                                    <li><i class="fa-solid fa-check"></i> Módulo de Comunidad Exclusiva</li>
-                                    <li><i class="fa-solid fa-check"></i> Automatización de Streaming</li>
-                                    <li><i class="fa-solid fa-check"></i> Desarrollo B2B a Medida</li>
-                                </ul>
-                                <a href="https://wa.me/51993118573?text=Hola,%20deseo%20agendar%20una%20Demo%20B2B" target="_blank" class="btn-service">Agendar Demo B2B</a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </main>
-        </div>
+        <footer class="profile-ws-footer">
+            <span>&copy; <span id="ept-footer-year"></span> Epistecnología Workspace · ISSN 3119-7108</span>
+            <a href="mailto:hmarquez@epistecnologia.com">Soporte editorial</a>
+        </footer>
     </div>
-    
-    <div id="modal-container"></div>
-    
+
+    <!-- TEMPLATE MODAL CONEXIÓN BLUESKY (ATPROTO OAUTH) -->
     <template id="bsky-connect-template">
-        <div class="bsky-oauth-container" style="text-align: center; padding: 1rem;">
-            <div class="bsky-logo-area" style="margin-bottom: 1.5rem;">
-                <i class="fa-brands fa-bluesky" style="font-size: 4rem; color: #0085ff;"></i>
-            </div>
-            
-            <h3>Conectar con el Protocolo AT</h3>
-            <p style="margin-bottom: 1.5rem; color: var(--color-text-secondary);">
-                Al conectar tu cuenta, podrás participar en el <strong>Ágora</strong>, realizar <strong>transmisiones en vivo</strong> y obtener tu identidad digital académica <strong>@usuario.epistecnologia.com</strong>.
+        <div class="bento-box" style="text-align: center; padding: 1.5rem 1rem; border: none; box-shadow: none;">
+            <i class="fa-brands fa-bluesky" style="font-size: 3rem; color: #0085ff; margin-bottom: 1rem;"></i>
+            <h3 style="justify-content: center; border: none; padding-bottom: 0.25rem; margin-bottom: 0.5rem;">Conecta tu Identidad</h3>
+            <p class="form-hint" style="margin-bottom: 1.5rem; font-size: 0.92rem;">
+                Serás redirigido de forma segura a los servidores oficiales de <strong>Bluesky</strong> para autorizar la conexión. No necesitas compartir ni guardar contraseñas en Epistecnología.
             </p>
-
-            <div class="oauth-benefits" style="background: var(--color-background); padding: 1rem; border-radius: 12px; margin-bottom: 2rem; text-align: left; font-size: 0.9rem;">
-                <p style="margin-bottom: 8px;"><i class="fa-solid fa-shield-halved" style="color: #10b981;"></i> <strong>Sin contraseñas:</strong> Autorización segura vía OAuth.</p>
-                <p style="margin-bottom: 8px;"><i class="fa-solid fa-tower-broadcast" style="color: var(--color-accent);"></i> <strong>Canal Live:</strong> Habilita tu propio espacio de streaming.</p>
-                <p style="margin-bottom: 0;"><i class="fa-solid fa-comments" style="color: #0085ff;"></i> <strong>Comunidad:</strong> Publica hilos y comenta artículos.</p>
-            </div>
-
-            <button id="bsky-oauth-start-btn" class="btn-bsky-oauth" style="width: 100%; padding: 15px; border-radius: 50px; background: #0085ff; color: white; border: none; font-weight: 700; font-size: 1.1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; transition: 0.3s;">
+            <button type="button" id="bsky-oauth-start-btn" class="btn btn-primary" style="background-color: #0085ff; border-color: #0085ff; width: 100%; font-size: 1rem; padding: 0.85rem;">
                 <i class="fa-brands fa-bluesky"></i> Autorizar con Bluesky
             </button>
-            
-            <p class="form-hint" style="margin-top: 1.5rem; font-size: 0.8rem;">
-                Serás redirigido a Bluesky para autorizar el acceso de Epistecnología.
+            <p class="form-hint" style="margin-top: 1.25rem; font-size: 0.8rem;">
+                ¿No tienes cuenta en Bluesky? <a href="https://bsky.app/" target="_blank" rel="noopener noreferrer" style="color: #0085ff; font-weight: 600;">Crea una gratis aquí</a>.
             </p>
         </div>
     </template>
-    
-    <nav class="bottom-nav">
-        <a href="/#inicio" class="nav-item"><i class="fa-solid fa-house"></i><span>Inicio</span></a>
-        <a href="/comunidad.html" class="nav-item"><i class="fa-solid fa-users"></i><span>Comunidad</span></a>
-        <a href="/live.html" class="nav-item"><i class="fa-solid fa-tower-broadcast"></i><span>Live</span></a>
-        <button class="nav-item" id="mobile-menu-toggle-btn"><i class="fa-solid fa-bars"></i><span>Más</span></button>
-    </nav>
 
-    <div class="mobile-more-menu" id="mobile-more-menu">
-        <div class="mobile-more-menu__content">
-            
-            <div id="mobile-auth-section">
-                <a href="#" data-provider="google" id="login-google-btn-mobile" class="mobile-more-menu__item login-provider-btn"><i class="fa-brands fa-google"></i><span>Iniciar con Google</span></a>
-                <a href="#" data-provider="github" id="login-github-btn-mobile" class="mobile-more-menu__item login-provider-btn"><i class="fa-brands fa-github"></i><span>Iniciar con GitHub</span></a>
-                <a href="#" class="mobile-more-menu__item is-disabled"><i class="fa-brands fa-orcid"></i><span>ORCID (Próximamente)</span></a>
-                <hr>
-            </div>
+    <!-- CONTENEDOR DINÁMICO DE MODALES (profile.js) -->
+    <div id="modal-container"></div>
 
-            <a href="/servicios.html" class="mobile-more-menu__item" style="color: var(--color-accent); font-weight: bold;">
-                <i class="fa-solid fa-handshake-angle"></i><span>Servicios y Producción</span>
-            </a>
-            
-            <div style="padding: 15px 20px 5px; font-size: 0.75rem; color: var(--color-secondary); text-transform: uppercase; letter-spacing: 1px; font-weight: bold;">Ejes Temáticos</div>
-            <a href="#" class="mobile-more-menu__item"><i class="fa-solid fa-microscope"></i><span>Histórico-Cultural</span></a>
-            <a href="#" class="mobile-more-menu__item"><i class="fa-solid fa-book-open"></i><span>Científico-Tecnológico</span></a>
-            
-            <hr>
-            
-            <a href="https://publicaciones.epistecnologia.com/" target="_blank" class="mobile-more-menu__item">
-                <i class="fa-solid fa-newspaper"></i><span>Revista</span> 
-                <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.7rem; margin-left: auto; opacity: 0.5;"></i>
-            </a>
-
-            <hr>
-            <button class="mobile-more-menu__item" id="theme-switcher-mobile"><i class="fa-solid fa-moon"></i><span>Cambiar Tema</span></button>
-            <button class="mobile-more-menu__item" id="mobile-more-menu-close"><i class="fa-solid fa-xmark"></i><span>Cerrar Menú</span></button>
-        </div>
-    </div>
-    
-    <div class="overlay" id="overlay"></div>
-
+    <!-- MODAL DE ONBOARDING -->
     <div id="onboarding-overlay" class="onboarding-overlay">
         <div class="onboarding-card">
             <div class="onboarding-header">
                 <h2>¡Bienvenido a Epistecnología!</h2>
-                
-                <!-- NUEVO: Mención a los XP y animación -->
+
                 <div class="xp-intro-banner">
-                    <div class="xp-icon-bounce"><i class="fa-solid fa-bolt" style="color: #f59e0b;"></i></div>
-                    <p style="margin-bottom: 0; font-size: 0.95rem; color: var(--color-primary-text);">
+                    <div class="xp-icon-bounce"><i class="fa-solid fa-bolt"></i></div>
+                    <p>
                         <strong>¡Gana hasta 100 XP hoy!</strong> Vincula tu identidad para subir a rango <em>Aprendiz</em> y desbloquear el acceso total a los cursos interactivos del Campus.
                     </p>
                 </div>
 
-                <p style="margin-top: 20px; font-weight: 500;">Para empezar, dinos cuál será tu rol principal en la red:</p>
+                <p class="onboarding-lead">Para empezar, dinos cuál será tu rol principal en la red:</p>
             </div>
-            
+
             <div class="onboarding-options">
                 <div class="onboarding-option-card" onclick="selectOnboardingRole('reader')">
                     <div class="option-icon"><i class="fa-solid fa-book-open-reader"></i></div>
                     <h3>Explorador</h3>
                     <p>Lee, dialoga y conecta. <strong>Vincula tu Bluesky</strong> para poder comentar, dar "Me gusta" y unirte al Ágora.</p>
-                    <button class="btn-option">Conectar Bluesky</button>
+                    <button type="button" class="btn-option">Conectar Bluesky</button>
                 </div>
 
                 <div class="onboarding-option-card" onclick="selectOnboardingRole('author')">
                     <div class="option-icon"><i class="fa-solid fa-microscope"></i></div>
                     <h3>Autor</h3>
                     <p>Valida tu ORCID para publicar y obtén tu propio handle <strong>@tu-nombre.epistecnologia.com</strong> en la red.</p>
-                    <button class="btn-option primary">Validar con ORCID</button>
+                    <button type="button" class="btn-option primary">Validar con ORCID</button>
                 </div>
             </div>
-            
-            <button class="onboarding-skip" onclick="closeOnboarding()">Lo haré más tarde</button>
+
+            <button type="button" class="onboarding-skip" onclick="closeOnboarding()">Lo haré más tarde</button>
         </div>
     </div>
 
-    <footer class="site-footer">
-        <div class="container footer-content">
-            <div class="footer-column" style="max-width: 300px;">
-                <img src="https://i.ibb.co/hFRyKrxY/logo-epist-v3-1x1-c.png" alt="Epistecnología Logo" style="height: 45px; margin-bottom: 1rem;">
-                <p class="footer-logo-text" style="font-family: 'Playfair Display', serif; font-size: 1.5rem; color: var(--color-text-primary);">Epistecnología</p>
-                <p style="margin-bottom: 1.5rem;">Un ecosistema digital donde la tecnología se pone al servicio de la divulgación académica y cultural.</p>
-                <div class="social-footer">
-                    <a href="#" aria-label="X"><i class="fa-brands fa-x-twitter"></i></a>
-                    <a href="#" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
-                    <a href="#" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
-                </div>
-            </div>
-
-            <div class="footer-column">
-                <h4 class="footer-heading">Navegación</h4>
-                <div class="footer-badges">
-                    <a href="/" class="footer-link">Inicio</a>
-                    <a href="https://publicaciones.epistecnologia.com/" target="_blank" class="footer-link">Revista Oficial</a>
-                    <a href="/comunidad.html" class="footer-link">Comunidad Global</a>
-                    <a href="/live.html" class="footer-link">Ágoras y Eventos</a>
-                </div>
-            </div>
-
-            <div class="footer-column">
-                <h4 class="footer-heading">Identidad Intelectual</h4>
-                <div class="footer-badges">
-                    <a href="https://doi.org/10.5281/zenodo.16403615" target="_blank" rel="noopener noreferrer" title="DOI de la Plataforma">
-                        <img src="https://zenodo.org/badge/DOI/10.5281/zenodo.16403615.svg" alt="DOI" style="margin-bottom: 5px;">
-                    </a>
-                    <a href="https://orcid.org/0009-0008-3022-5207" class="footer-link" target="_blank" rel="noopener noreferrer" title="Perfil ORCID">
-                        <i class="fa-brands fa-orcid" style="color:#A6CE39;"></i> ORCID Director
-                    </a>
-                    <p style="font-size: 0.8rem; margin-top: 10px; color: var(--color-text-secondary);"><strong>Director:</strong> Henry Márquez</p>
-                </div>
-            </div>
-
-            <div class="footer-column">
-                <h4 class="footer-heading">Contacto Editorial</h4>
-                <a href="mailto:hmarquez@epistecnologia.com" class="footer-link">
-                    <i class="fa-solid fa-envelope" style="color: var(--color-accent);"></i> hmarquez@epistecnologia.com
-                </a>
-            </div>
-        </div>
-        
-        <div class="footer-bottom-bar">
-            <div class="container" style="text-align: center; border-top: 1px solid var(--color-border); padding-top: 2rem; margin-top: 2rem;">
-                <p>&copy; <script>document.write(new Date().getFullYear())</script> Epistecnología. Todos los derechos reservados.</p>
-            </div>
-        </div>
-    </footer>
-
+    <!-- MODAL DE PAGOS Y MEMBRESÍAS (SVG INLINE YAPE / PLIN PRESERVADO) -->
     <div id="payment-modal-overlay" class="onboarding-overlay">
-        <div class="onboarding-modal" style="max-width: 500px;">
-            <button class="modal-close-btn" onclick="closePaymentModal()">&times;</button>
-            <div style="text-align: center; margin-bottom: 20px;">
+        <div class="onboarding-modal">
+            <button type="button" class="modal-close-btn" onclick="closePaymentModal()" aria-label="Cerrar">&times;</button>
+            <div class="payment-modal-head">
                 <h3 id="modal-tier-name">Nivel</h3>
-                <p class="text-muted">Has seleccionado el apoyo de: <strong id="modal-tier-price"></strong></p>
+                <p class="form-hint">Has seleccionado el apoyo de: <strong id="modal-tier-price"></strong></p>
             </div>
 
             <div class="payment-methods-list">
-                <a href="https://www.paypal.com/ncp/payment/AVNL8CGY5A2FL" target="_blank" class="payment-method-item">
+                <a href="https://www.paypal.com/ncp/payment/AVNL8CGY5A2FL" target="_blank" rel="noopener noreferrer" class="payment-method-item">
                     <div class="pm-icon" style="background:#003087"><i class="fa-brands fa-paypal"></i></div>
                     <div class="pm-info"><strong>PayPal / Tarjeta</strong><span>Pago internacional seguro</span></div>
                     <i class="fa-solid fa-chevron-right"></i>
@@ -789,10 +751,24 @@
                     <i class="fa-solid fa-qrcode"></i>
                 </div>
                 <div id="detail-yape" class="pm-detail" style="display:none;">
-                    <img src="https://i.ibb.co/xL3nC4y/qr-placeholder.png" class="qr-small">
+                    <svg class="qr-small" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Código QR Yape / Plin" style="width:96px; height:96px; background:#fff; padding:8px; border-radius:8px; color:#111;">
+                        <rect x="6" y="6" width="28" height="28" fill="none" stroke="currentColor" stroke-width="6"/>
+                        <rect x="14" y="14" width="12" height="12" fill="currentColor"/>
+                        <rect x="66" y="6" width="28" height="28" fill="none" stroke="currentColor" stroke-width="6"/>
+                        <rect x="74" y="14" width="12" height="12" fill="currentColor"/>
+                        <rect x="6" y="66" width="28" height="28" fill="none" stroke="currentColor" stroke-width="6"/>
+                        <rect x="14" y="74" width="12" height="12" fill="currentColor"/>
+                        <rect x="44" y="44" width="12" height="12" fill="currentColor"/>
+                        <rect x="64" y="64" width="10" height="10" fill="currentColor"/>
+                        <rect x="80" y="80" width="14" height="14" fill="currentColor"/>
+                        <rect x="46" y="14" width="8" height="16" fill="currentColor"/>
+                        <rect x="14" y="46" width="16" height="8" fill="currentColor"/>
+                        <rect x="66" y="46" width="24" height="8" fill="currentColor"/>
+                        <rect x="46" y="68" width="8" height="24" fill="currentColor"/>
+                    </svg>
                     <div class="copy-box">
                         <span id="yape-num-modal">993 118 573</span>
-                        <button onclick="copySupportData('yape-num-modal', this)"><i class="fa-regular fa-copy"></i></button>
+                        <button type="button" onclick="copySupportData('yape-num-modal', this)" aria-label="Copiar número"><i class="fa-regular fa-copy"></i></button>
                     </div>
                 </div>
 
@@ -802,25 +778,35 @@
                     <i class="fa-solid fa-caret-down"></i>
                 </div>
                 <div id="detail-bcp" class="pm-detail" style="display:none;">
-                    <div class="copy-box mt-2">
+                    <div class="copy-box">
                         <small>Cuenta:</small> <span id="bcp-c-modal">193-0000000-0-00</span>
-                        <button onclick="copySupportData('bcp-c-modal', this)"><i class="fa-regular fa-copy"></i></button>
+                        <button type="button" onclick="copySupportData('bcp-c-modal', this)" aria-label="Copiar cuenta"><i class="fa-regular fa-copy"></i></button>
                     </div>
-                    <div class="copy-box mt-2">
+                    <div class="copy-box">
                         <small>CCI:</small> <span id="bcp-cci-modal">002-193-000000000000-12</span>
-                        <button onclick="copySupportData('bcp-cci-modal', this)"><i class="fa-regular fa-copy"></i></button>
+                        <button type="button" onclick="copySupportData('bcp-cci-modal', this)" aria-label="Copiar CCI"><i class="fa-regular fa-copy"></i></button>
                     </div>
                 </div>
             </div>
 
             <p class="modal-footer-msg">Una vez realizado el pago, envíanos el comprobante por WhatsApp para activar tus beneficios.</p>
-            <a href="https://wa.me/51993118573?text=Hola,%20acabo%20de%20realizar%20mi%20pago%20de%20membresía" target="_blank" class="btn-primary" style="width:100%; text-decoration:none; display:block; text-align:center;">Enviar Comprobante</a>
+            <a href="https://wa.me/51993118573?text=Hola,%20acabo%20de%20realizar%20mi%20pago%20de%20membresía" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+                <i class="fa-brands fa-whatsapp"></i> Enviar Comprobante
+            </a>
         </div>
     </div>
 
+    <div class="overlay" id="overlay"></div>
+
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="/js/main.js"></script>
+    <script src="/js/r2-uploader.js"></script>
+    <script src="/inv/js/workspace-nav.js"></script>
     <script type="module" src="/inv/js/profile.js"></script>
 
+    <script>
+        const yearEl = document.getElementById('ept-footer-year');
+        if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+    </script>
 </body>
 </html>

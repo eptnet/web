@@ -4,10 +4,14 @@
 
 export const EventsManager = {
     events: [],
+    listenersAttached: false,
     
     init() {
         this.fetchEvents();
-        this.addEventListeners();
+        if (!this.listenersAttached) {
+            this.addEventListeners();
+            this.listenersAttached = true;
+        }
     },
 
     async fetchEvents() {

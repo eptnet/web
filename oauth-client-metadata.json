@@ -2,7 +2,7 @@
   "client_id": "https://epistecnologia.com/oauth-client-metadata.json",
   "client_name": "Epistecnología",
   "client_uri": "https://epistecnologia.com",
-  "logo_uri": "https://i.ibb.co/hFRyKrxY/logo-epist-v3-1x1-c.png",
+  "logo_uri": "https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png",
   "redirect_uris": [
     "https://epistecnologia.com/inv/profile.html",
     "https://epistecnologia.com/inv/profile",

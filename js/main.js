@@ -130,7 +130,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (user) {
                 // El usuario ESTÁ logueado
-                const avatar = profileData?.avatar_url || user.user_metadata?.avatar_url || 'https://i.ibb.co/wzn25c8/default-avatar.png';
+                const avatar = profileData?.avatar_url || user.user_metadata?.avatar_url || `https://api.dicebear.com/9.x/shapes/svg?seed=${encodeURIComponent(user.id || 'user')}`;
                 const name = profileData?.display_name || user.user_metadata?.full_name || 'Investigador';
                 
                 authSection.innerHTML = `
@@ -166,11 +166,21 @@ document.addEventListener('DOMContentLoaded', () => {
                 authSection.innerHTML = `
                     <a href="#" data-provider="google" class="mobile-more-menu__item login-provider-btn"><i class="fa-brands fa-google"></i><span>Iniciar con Google</span></a>
                     <a href="#" data-provider="github" class="mobile-more-menu__item login-provider-btn"><i class="fa-brands fa-github"></i><span>Iniciar con GitHub</span></a>
-                    <a href="#" class="mobile-more-menu__item is-disabled"><i class="fa-brands fa-orcid"></i><span>ORCID (Próximamente)</span></a>
                     <hr>
                 `;
             }
         };
+
+        // Helper seguro para abrir el modal de acceso (sin depender de #login-modal-trigger)
+        const openLoginModal = () => {
+            const modalOverlay = document.getElementById('login-modal-overlay');
+            if (modalOverlay) {
+                modalOverlay.classList.add('is-visible');
+                return;
+            }
+            document.getElementById('login-modal-trigger')?.click();
+        };
+        window.openLoginModal = openLoginModal;
 
         // --- Funciones de UI Principales ---
         const showUserUI = async (user) => {
@@ -178,11 +188,16 @@ document.addEventListener('DOMContentLoaded', () => {
             const userView = document.getElementById('user-view');
             if (guestView) guestView.style.display = 'none';
             if (userView) userView.style.display = 'flex';
-            
+
+            const dropdownContainer = document.getElementById('create-dropdown-container');
+            if (dropdownContainer && document.body.classList.contains('ept-public-page')) {
+                dropdownContainer.style.display = 'inline-flex';
+            }
+
             // 1. Renderizar Avatar en la cabecera de PC
             const avatarBtn = document.getElementById('user-avatar-link');
             if (avatarBtn && user) {
-                const avatarUrl = user.user_metadata?.avatar_url || 'https://i.ibb.co/wzn25c8/default-avatar.png';
+                const avatarUrl = user.user_metadata?.avatar_url || `https://api.dicebear.com/9.x/shapes/svg?seed=${encodeURIComponent(user.id || 'user')}`;
                 avatarBtn.innerHTML = `<img src="${avatarUrl}" alt="Perfil">`;
             }
 
@@ -190,29 +205,37 @@ document.addEventListener('DOMContentLoaded', () => {
             try {
                 const { data: profile } = await window.supabaseClient
                     .from('profiles')
-                    .select('orcid, display_name, avatar_url')
+                    .select('orcid, display_name, avatar_url, username')
                     .eq('id', user.id)
                     .single();
+
+                if (avatarBtn && profile?.avatar_url) {
+                    avatarBtn.innerHTML = `<img src="${profile.avatar_url}" alt="Perfil">`;
+                }
+
+                const publicProfileLink = document.getElementById('header-public-profile-link');
+                if (publicProfileLink && profile?.username) {
+                    publicProfileLink.href = `/@${encodeURIComponent(profile.username)}`;
+                }
 
                 // Actualiza el menú móvil inteligentemente
                 updateMobileMenuForUser(user, profile);
 
                 const btnCreate = document.getElementById('btn-global-create');
                 const createIcon = document.getElementById('create-icon');
-                const dropdownContainer = document.getElementById('create-dropdown-container'); 
 
                 if (btnCreate && dropdownContainer) {
                     if (profile && profile.orcid && profile.orcid !== '0000') {
                         // ROL: AUTOR (Desbloqueado)
                         btnCreate.classList.remove('create-locked');
                         btnCreate.classList.add('create-unlocked');
-                        createIcon.className = 'fa-solid fa-circle-plus';
-                        btnCreate.onclick = null; 
+                        if (createIcon) createIcon.className = 'fa-solid fa-circle-plus';
+                        btnCreate.onclick = null;
                         dropdownContainer.style.pointerEvents = 'auto';
                     } else {
                         // ROL: USUARIO/PARTICIPANTE (Bloqueado)
-                        dropdownContainer.style.pointerEvents = 'none'; 
-                        btnCreate.style.pointerEvents = 'auto'; 
+                        dropdownContainer.style.pointerEvents = 'none';
+                        btnCreate.style.pointerEvents = 'auto';
                         btnCreate.onclick = () => showToast("💡 Solo autores con ORCID validado pueden crear contenido. Ve a tu perfil para activarlo.");
                     }
                 }
@@ -224,19 +247,24 @@ document.addEventListener('DOMContentLoaded', () => {
             const userView = document.getElementById('user-view');
             if (userView) userView.style.display = 'none';
             if (guestView) guestView.style.display = 'flex';
-            
+
             // Limpia el menú móvil
             updateMobileMenuForUser(null, null);
 
             const btnCreate = document.getElementById('btn-global-create');
             const dropdownContainer = document.getElementById('create-dropdown-container');
-            
+
+            if (dropdownContainer && document.body.classList.contains('ept-public-page')) {
+                dropdownContainer.style.display = 'none';
+                return;
+            }
+
             if (btnCreate && dropdownContainer) {
-                dropdownContainer.style.pointerEvents = 'none'; 
+                dropdownContainer.style.pointerEvents = 'none';
                 btnCreate.style.pointerEvents = 'auto';
                 btnCreate.onclick = () => {
                     showToast("🔑 Inicia sesión para comenzar a crear contenido.");
-                    setTimeout(() => document.getElementById('login-modal-trigger')?.click(), 1500);
+                    setTimeout(openLoginModal, 1200);
                 };
             }
         };
@@ -244,30 +272,33 @@ document.addEventListener('DOMContentLoaded', () => {
         // MULTI-TRIGGER GLOBAL PARA EL MODAL DE ACCESO
         document.addEventListener('click', (e) => {
             if (e.target.closest('.trigger-login-modal')) {
-                e.preventDefault(); 
-                const modalOverlay = document.getElementById('login-modal-overlay');
-                if (modalOverlay) {
-                    modalOverlay.classList.add('is-visible'); 
-                } else {
-                    document.getElementById('login-modal-trigger')?.click();
-                }
+                e.preventDefault();
+                openLoginModal();
             }
         });
 
         // FUNCIÓN PARA LA NOTIFICACIÓN FLOTANTE (TOAST)
-        window.showToast = (msg) => {
+        let globalToastTimer = null;
+        window.showToast = (msg, durationMs = 3800) => {
             const toast = document.getElementById('global-toast');
-            if(!toast) return;
+            if (!toast) return;
+            if (globalToastTimer) clearTimeout(globalToastTimer);
             toast.innerHTML = msg;
             toast.classList.remove('toast-hidden');
-            setTimeout(() => toast.classList.add('toast-hidden'), 4000);
+            toast.onclick = () => toast.classList.add('toast-hidden');
+            globalToastTimer = setTimeout(() => {
+                toast.classList.add('toast-hidden');
+                globalToastTimer = null;
+            }, durationMs);
         };
         
         const applyTheme = (theme) => {
             document.body.classList.toggle("dark-theme", theme === "dark");
             const iconClass = theme === "dark" ? "fa-sun" : "fa-moon";
-            if (themeSwitcherDesktop) themeSwitcherDesktop.querySelector('i').className = `fa-solid ${iconClass}`;
-            if (themeSwitcherMobile) themeSwitcherMobile.querySelector('i').className = `fa-solid ${iconClass}`;
+            const desktopIcon = themeSwitcherDesktop?.querySelector('i');
+            const mobileIcon = themeSwitcherMobile?.querySelector('i');
+            if (desktopIcon) desktopIcon.className = `fa-solid ${iconClass}`;
+            if (mobileIcon) mobileIcon.className = `fa-solid ${iconClass}`;
         };
         
         const toggleTheme = () => {
@@ -284,7 +315,10 @@ document.addEventListener('DOMContentLoaded', () => {
         // --- Asignación de eventos ---
         if (themeSwitcherDesktop) themeSwitcherDesktop.addEventListener("click", toggleTheme);
         if (themeSwitcherMobile) themeSwitcherMobile.addEventListener("click", toggleTheme);
-        if (logoutBtn) logoutBtn.addEventListener('click', async () => { await window.supabaseClient.auth.signOut(); });
+        if (logoutBtn) logoutBtn.addEventListener('click', async (e) => {
+            e.preventDefault();
+            await window.supabaseClient.auth.signOut();
+        });
         
         const loginModalTrigger = document.getElementById('login-modal-trigger');
         const loginModalOverlay = document.getElementById('login-modal-overlay');
@@ -380,7 +414,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (session) {
                 window.open(communityUrl, '_blank');
             } else {
-                document.getElementById('login-modal-trigger')?.click();
+                openLoginModal();
             }
         };
 
@@ -395,9 +429,9 @@ document.addEventListener('DOMContentLoaded', () => {
         if (invitationToken) {
             sessionStorage.setItem('invitation_token', invitationToken);
             window.history.replaceState({}, document.title, window.location.pathname);
-            document.getElementById('login-modal-trigger')?.click();
+            openLoginModal();
         } else if (authAction === 'open') {
-            document.getElementById('login-modal-trigger')?.click();
+            openLoginModal();
             window.history.replaceState({}, document.title, window.location.pathname);
         }
 
@@ -453,8 +487,9 @@ window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     deferredPrompt = e;
     
-    // Si el usuario ya lo cerró en esta sesión, no lo mostramos de nuevo
-    if (sessionStorage.getItem('pwa-banner-dismissed') === 'true') {
+    // Si ya corre instalada como PWA o el usuario lo cerró en esta sesión, no lo mostramos
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    if (isStandalone || sessionStorage.getItem('pwa-banner-dismissed') === 'true') {
         return;
     }
     
@@ -462,19 +497,19 @@ window.addEventListener('beforeinstallprompt', (e) => {
         const banner = document.createElement('div');
         banner.id = 'pwa-install-banner';
         banner.innerHTML = `
-            <div style="position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%); background: var(--color-surface); border: 1px solid var(--color-border); padding: 10px 15px; border-radius: 50px; box-shadow: 0 10px 25px rgba(0,0,0,0.15); z-index: 9999; display: flex; align-items: center; justify-content: space-between; width: 95%; max-width: 400px; gap: 10px;">
+            <div style="position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%); background: var(--ept-surface, var(--color-surface, #ffffff)); border: 1px solid var(--ept-border-strong, var(--color-border, #cfc8bc)); padding: 10px 14px; border-radius: 999px; box-shadow: 0 12px 28px rgba(0,0,0,0.18); z-index: 1050; display: flex; align-items: center; justify-content: space-between; width: 92%; max-width: 390px; gap: 10px;">
                 
                 <div style="display: flex; align-items: center; gap: 10px; flex-grow: 1; overflow: hidden;">
-                    <img src="https://i.ibb.co/hFRyKrxY/logo-epist-v3-1x1-c.png" style="width: 32px; height: 32px; border-radius: 8px; object-fit: cover;">
+                    <img src="https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png" alt="Epistecnología" style="width: 32px; height: 32px; border-radius: 8px; object-fit: cover; flex-shrink: 0;">
                     <div style="text-align: left; line-height: 1.2; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">
-                        <p style="margin: 0; font-weight: bold; font-size: 0.9rem; color: var(--color-text-primary);">Instalar App</p>
-                        <p style="margin: 0; font-size: 0.75rem; color: var(--color-text-secondary);">Experiencia nativa</p>
+                        <p style="margin: 0; font-weight: 700; font-size: 0.88rem; color: var(--ept-text, var(--color-text-primary, #141413));">Instalar App</p>
+                        <p style="margin: 0; font-size: 0.74rem; color: var(--ept-text-secondary, var(--color-text-secondary, #4a4845));">Acceso rápido EPT</p>
                     </div>
                 </div>
                 
-                <div style="display: flex; align-items: center; gap: 8px;">
-                    <button id="btn-install-pwa" style="background: var(--color-accent); color: white; border: none; padding: 6px 14px; border-radius: 20px; font-weight: bold; font-size: 0.85rem; cursor: pointer; transition: 0.2s;">Instalar</button>
-                    <button id="btn-close-pwa-banner" style="background: transparent; border: none; color: var(--color-text-secondary); font-size: 1.2rem; cursor: pointer; padding: 4px; display: flex; align-items: center; justify-content: center;" aria-label="Cerrar"><i class="fa-solid fa-xmark"></i></button>
+                <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
+                    <button id="btn-install-pwa" style="background: var(--ept-accent, var(--color-accent, #b72a1e)); color: #ffffff; border: none; padding: 6px 14px; border-radius: 999px; font-weight: 700; font-size: 0.82rem; cursor: pointer; transition: 0.2s;">Instalar</button>
+                    <button id="btn-close-pwa-banner" style="background: transparent; border: none; color: var(--ept-text-secondary, var(--color-text-secondary, #4a4845)); font-size: 1.15rem; cursor: pointer; padding: 4px; display: flex; align-items: center; justify-content: center;" aria-label="Cerrar"><i class="fa-solid fa-xmark"></i></button>
                 </div>
                 
             </div>

@@ -1,142 +1,204 @@
 /* ==========================================================================
-   ESTILOS DEL REPRODUCTOR DE VIDEO - VERSIÓN FINAL PULIDA
-   ========================================================================== */
+ * ESTILOS DEL REPRODUCTOR VERTICAL 9:16 (MINUTO CULTURAL - SHORTS)
+ * Garantiza proporción vertical 9:16 real en escritorio y 100vw x 100dvh en móvil
+ * ========================================================================== */
 
-/* --- Módulo de Video Destacado en la Cuadrícula --- */
 .video-featured-module iframe {
     width: 100%;
     height: 100%;
     border: 0;
 }
 
-/* --- Reproductor Inmersivo de Shorts --- */
-.side-panel__content.side-panel__content--video {
-    background-color: #000;
-    padding: 0;
-    overflow: hidden;
+/* Modal inmersivo vertical siempre por encima de headers, radio y banner PWA */
+#immersion-modal-overlay {
+    z-index: 10050 !important;
+}
+
+#immersion-modal-overlay .modal-container--video {
     position: relative;
+    aspect-ratio: 9 / 16;
+    height: min(88vh, 820px);
+    width: auto;
+    max-width: 94vw;
+    background: #000000;
+    border-radius: 16px;
+    overflow: hidden;
     display: flex;
+    flex-direction: column;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
 }
 
-/* Oculta la barra de compartir que está debajo cuando el video está activo */
-.side-panel:has(.side-panel__content--video) .side-panel__share {
-    display: none;
-}
-
-#main-player-container {
-    width: 100%;
-    flex-grow: 1; 
-    min-height: 0;
-}
-#main-player-container iframe {
+#immersion-modal-overlay .modal-container--video .modal-content,
+#immersion-modal-overlay #shorts-modal-content {
+    position: relative;
     width: 100%;
     height: 100%;
-    border: none;
+    flex: 1 1 auto;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: #000000;
 }
 
-/* --- NUEVO: Botón de Mute/Sonido --- */
+.short-video-stage {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    flex: 1 1 auto;
+    overflow: hidden;
+    background: #000000;
+}
+
+.short-video-stage iframe,
+#main-player-container,
+#main-player-container iframe {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    border: 0 !important;
+    display: block;
+}
+
+/* Botón de Mute/Sonido (esquina superior izquierda, opuesto al botón cerrar) */
 #player-mute-btn {
     position: absolute;
-    top: 1rem;
-    /*  right: calc(1.5rem + 44px + 10px); Al lado del botón de cerrar */
-    width: 44px;
-    height: 44px;
-    z-index: 1004; /* Por encima de todo */
-    color: white;
-    background-color: rgba(30, 30, 30, 0.6);
-    backdrop-filter: blur(5px);
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    top: 14px;
+    left: 14px;
+    width: 40px;
+    height: 40px;
+    z-index: 35;
+    color: #ffffff;
+    background-color: rgba(20, 20, 20, 0.72);
+    backdrop-filter: blur(6px);
+    border: 1px solid rgba(255, 255, 255, 0.22);
     border-radius: 50%;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.2rem;
-    transition: transform 0.2s ease;
+    font-size: 1rem;
+    transition: transform 0.2s ease, background-color 0.2s ease;
 }
 #player-mute-btn:hover {
-    transform: scale(1.1);
+    transform: scale(1.06);
+    background-color: rgba(20, 20, 20, 0.9);
 }
 
-/* --- Carrusel de Miniaturas Flotante --- */
+/* Carrusel inferior flotante de miniaturas 9:16 */
 #thumbnail-carousel-container {
     position: absolute;
-    bottom: 15px;
+    bottom: max(14px, env(safe-area-inset-bottom));
     left: 50%;
     transform: translateX(-50%);
-    width: 85%;
-    max-width: 360px;
-    z-index: 20;
-    background: rgba(0, 0, 0, 0.4);
+    width: min(88%, 340px);
+    z-index: 25;
+    background: rgba(15, 16, 18, 0.62);
     backdrop-filter: blur(12px);
-    border-radius: 16px;
+    border-radius: 14px;
     padding: 8px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.2);
-    transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1);
-}
-#thumbnail-carousel-container.is-hidden {
-    transform: translateX(-50%) translateY(150%);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+    transition: max-height 0.3s ease, padding 0.3s ease, transform 0.3s ease;
 }
 
-/* --- NUEVO: Estado colapsado del carrusel --- */
 #thumbnail-carousel-container.is-collapsed {
-    max-height: 10px;
+    max-height: 12px;
     padding-top: 0;
     padding-bottom: 0;
     border-color: transparent;
+    overflow: visible;
+}
+
+#thumbnail-carousel-container.is-collapsed .swiper {
+    opacity: 0;
+    pointer-events: none;
+    height: 0;
+    overflow: hidden;
 }
 
 #carousel-toggle-btn {
     position: absolute;
-    top: -26px;
+    top: -24px;
     left: 50%;
     transform: translateX(-50%);
-    width: 60px;
-    height: 26px;
-    background-color: rgba(0, 0, 0, 0.4);
-    backdrop-filter: blur(12px);
-    color: white;
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    width: 56px;
+    height: 24px;
+    background-color: rgba(15, 16, 18, 0.72);
+    backdrop-filter: blur(10px);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.16);
     border-bottom: none;
     border-radius: 10px 10px 0 0;
     cursor: pointer;
-    z-index: 21;
+    z-index: 26;
     display: flex;
     justify-content: center;
     align-items: center;
-    font-size: 1rem;
+    font-size: 0.85rem;
 }
+
 #carousel-toggle-btn:hover {
-    background-color: rgba(0, 0, 0, 0.7);
+    background-color: rgba(15, 16, 18, 0.92);
+}
+
+#thumbnail-carousel-container .swiper {
+    width: 100%;
+    overflow: hidden;
+}
+
+#thumbnail-carousel-container .swiper-wrapper {
+    align-items: center;
 }
 
 #thumbnail-carousel-container .thumbnail-slide {
     aspect-ratio: 9 / 16;
-    border-radius: 10px;
+    height: auto;
+    border-radius: 8px;
     overflow: hidden;
     cursor: pointer;
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    transition: transform 0.2s ease, border-color 0.2s ease;
     border: 2px solid transparent;
 }
-#thumbnail-carousel-container .thumbnail-slide img { width: 100%; height: 100%; object-fit: cover; }
-#thumbnail-carousel-container .thumbnail-slide.thumbnail-active {
-    border-color: var(--color-accent);
-    transform: scale(1.05);
+
+#thumbnail-carousel-container .thumbnail-slide img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
 }
 
-/* --- Precargador y Mensajes --- */
-.preloader-container, .player-error-message {
+#thumbnail-carousel-container .thumbnail-slide.thumbnail-active {
+    border-color: var(--ept-accent, #b72a1e);
+    transform: scale(1.04);
+}
+
+/* Pantalla completa vertical real en móvil */
+@media (max-width: 768px) {
+    #immersion-modal-overlay {
+        padding: 0 !important;
+    }
+    #immersion-modal-overlay .modal-container--video {
+        width: 100vw;
+        height: 100dvh;
+        max-width: 100vw;
+        max-height: 100dvh;
+        aspect-ratio: auto;
+        border-radius: 0;
+    }
+}
+
+.preloader-container,
+.player-error-message {
     display: flex;
     justify-content: center;
     align-items: center;
     width: 100%;
     height: 100%;
-    color: white;
+    color: #ffffff;
     font-size: 1rem;
     padding: 2rem;
     text-align: center;
-}
-.preloader-container img { width: 60px; 
-
 }

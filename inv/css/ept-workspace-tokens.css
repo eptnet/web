@@ -1,0 +1,760 @@
+/* =============================================================================
+ * EPISTECNOLOGÍA — SISTEMA DE DISEÑO Y WORKSPACE SHELL UNIFICADO
+ * Archivo: /inv/css/ept-workspace-tokens.css
+ * Alineado 100% con /css/ept-design-system.css y la arquitectura de /inv/dashboard.html
+ * ============================================================================= */
+
+@import url('/css/ept-design-system.css');
+
+:root {
+    /* Fallbacks locales idénticos al sistema global */
+    --ept-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --ept-font-serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
+    --ept-font-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
+
+    /* Paleta Claro Editorial (Papel / Hueso) */
+    --ept-bg: #faf8f5;
+    --ept-surface: #ffffff;
+    --ept-surface-subtle: #f3f0ea;
+    --ept-surface-hover: #efeae2;
+    --ept-border: #e5e0d8;
+    --ept-border-strong: #cfc8bc;
+
+    --ept-text: #141413;
+    --ept-text-secondary: #4a4845;
+    --ept-text-muted: #6e6b65;
+
+    /* Marca y Acentos */
+    --ept-accent: #b72a1e;
+    --ept-accent-hover: #962218;
+    --ept-accent-soft: rgba(183, 42, 30, 0.08);
+    --ept-accent-border: rgba(183, 42, 30, 0.24);
+
+    /* Estados semánticos */
+    --ept-success: #059669;
+    --ept-success-soft: rgba(5, 150, 105, 0.10);
+    --ept-warning: #d97706;
+    --ept-warning-soft: rgba(217, 119, 6, 0.12);
+    --ept-danger: #dc2626;
+    --ept-danger-soft: rgba(220, 38, 38, 0.10);
+    --ept-info: #0284c7;
+    --ept-info-soft: rgba(2, 132, 199, 0.10);
+
+    /* Escala de radios, sombras y espaciados */
+    --ept-radius-xs: 6px;
+    --ept-radius-sm: 8px;
+    --ept-radius-md: 12px;
+    --ept-radius-lg: 16px;
+    --ept-radius-pill: 9999px;
+
+    --ept-shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+    --ept-shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+    --ept-shadow-md: 0 10px 28px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04);
+    --ept-focus-ring: 0 0 0 3px rgba(183, 42, 30, 0.18);
+
+    --ept-space-1: 4px;
+    --ept-space-2: 8px;
+    --ept-space-3: 12px;
+    --ept-space-4: 16px;
+    --ept-space-5: 20px;
+    --ept-space-6: 24px;
+    --ept-space-8: 32px;
+
+    --ept-transition: 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+
+    /* Dimensiones oficiales del Workspace Shell (1:1 con Dashboard) */
+    --ept-ws-sidebar-w: 264px;
+    --ept-ws-topbar-h: 64px;
+    --ept-nav-height: var(--ept-ws-topbar-h);
+}
+
+body.dark-theme {
+    --ept-bg: #0f1012;
+    --ept-surface: #181a1f;
+    --ept-surface-subtle: #20232a;
+    --ept-surface-hover: #272b34;
+    --ept-border: rgba(255, 255, 255, 0.10);
+    --ept-border-strong: rgba(255, 255, 255, 0.20);
+
+    --ept-text: #f5f3ef;
+    --ept-text-secondary: #cbc7bf;
+    --ept-text-muted: #9a968e;
+
+    --ept-accent: #e04638;
+    --ept-accent-hover: #ef5a4c;
+    --ept-accent-soft: rgba(224, 70, 56, 0.14);
+    --ept-accent-border: rgba(224, 70, 56, 0.35);
+
+    --ept-success: #34d399;
+    --ept-success-soft: rgba(52, 211, 153, 0.14);
+    --ept-warning: #fbbf24;
+    --ept-warning-soft: rgba(251, 191, 36, 0.14);
+    --ept-danger: #f87171;
+    --ept-danger-soft: rgba(248, 113, 113, 0.14);
+    --ept-info: #38bdf8;
+    --ept-info-soft: rgba(56, 189, 248, 0.14);
+
+    --ept-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.25);
+    --ept-shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.28);
+    --ept-shadow-md: 0 14px 36px rgba(0, 0, 0, 0.45);
+    --ept-focus-ring: 0 0 0 3px rgba(224, 70, 56, 0.28);
+}
+
+/* =============================================================================
+ * COMPONENTES REUTILIZABLES (.ept-*)
+ * ============================================================================= */
+.ept-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: var(--ept-radius-pill);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.4;
+    border: 1px solid transparent;
+    white-space: nowrap;
+}
+.ept-badge--neutral { background: var(--ept-surface-subtle); color: var(--ept-text-secondary); border-color: var(--ept-border); }
+.ept-badge--success { background: var(--ept-success-soft); color: var(--ept-success); border-color: rgba(16, 185, 129, 0.25); }
+.ept-badge--warning { background: var(--ept-warning-soft); color: var(--ept-warning); border-color: rgba(245, 158, 11, 0.25); }
+.ept-badge--danger  { background: var(--ept-danger-soft); color: var(--ept-danger); border-color: rgba(239, 68, 68, 0.25); }
+.ept-badge--accent  { background: var(--ept-accent-soft); color: var(--ept-accent); border-color: var(--ept-accent-border); }
+
+.ept-bento-card {
+    background: var(--ept-surface);
+    border: 1px solid var(--ept-border);
+    border-radius: var(--ept-radius-lg);
+    padding: var(--ept-space-5);
+    box-shadow: var(--ept-shadow-xs);
+    transition: border-color var(--ept-transition), box-shadow var(--ept-transition), transform var(--ept-transition);
+}
+.ept-bento-card:hover {
+    border-color: var(--ept-border-strong);
+    box-shadow: var(--ept-shadow-sm);
+}
+
+.ept-empty-state {
+    text-align: center;
+    padding: 3rem 1.5rem;
+    background: var(--ept-surface);
+    border: 1px dashed var(--ept-border-strong);
+    border-radius: var(--ept-radius-lg);
+    color: var(--ept-text-muted);
+}
+.ept-empty-state i {
+    font-size: 2.25rem;
+    opacity: 0.45;
+    margin-bottom: 0.75rem;
+    display: block;
+}
+.ept-empty-state h4 {
+    margin: 0 0 0.4rem 0;
+    color: var(--ept-text);
+    font-size: 1.05rem;
+    font-weight: 600;
+}
+.ept-empty-state p {
+    margin: 0 auto 1.25rem auto;
+    max-width: 420px;
+    font-size: 0.9rem;
+    line-height: 1.55;
+}
+
+/* =============================================================================
+ * WORKSPACE SHELL UNIFICADO (Sidebar + Topbar Minimalista — Referencia: Dashboard)
+ * Modos:
+ *   - body.ept-ws-mode-expanded : Sidebar fija >1024px, drawer <=1024px (Profile)
+ *   - body.ept-ws-mode-drawer   : Topbar compacta 52px + Sidebar drawer overlay (Editores)
+ * ============================================================================= */
+body.ept-ws-mode-expanded {
+    padding-left: var(--ept-ws-sidebar-w);
+    transition: padding-left 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Escritorio (>1024px): colapsar Sidebar suavemente sin backdrop */
+@media (min-width: 1025px) {
+    body.ept-ws-mode-expanded.ept-ws-collapsed {
+        padding-left: 0;
+    }
+    body.ept-ws-mode-expanded.ept-ws-collapsed .ept-ws-sidebar {
+        transform: translateX(-100%);
+    }
+}
+
+body.ept-ws-drawer-open {
+    overflow: hidden;
+}
+
+body.ept-ws-mode-drawer {
+    --ept-ws-topbar-h: 52px;
+    --ept-nav-height: 52px;
+}
+
+/* --- BACKDROP --- */
+.ept-ws-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.52);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+    z-index: 2590;
+}
+.ept-ws-backdrop.is-open {
+    display: block;
+}
+
+/* --- SIDEBAR DEL WORKSPACE --- */
+.ept-ws-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: var(--ept-ws-sidebar-w);
+    height: 100vh;
+    background-color: var(--ept-surface);
+    border-right: 1px solid var(--ept-border);
+    color: var(--ept-text);
+    font-family: var(--ept-font-sans);
+    display: flex;
+    flex-direction: column;
+    z-index: 2600;
+    box-sizing: border-box;
+    transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.25s ease;
+}
+
+.ept-ws-sidebar *,
+.ept-ws-topbar * {
+    box-sizing: border-box;
+}
+
+/* Modo Drawer: sidebar oculta por defecto incluso en escritorio */
+body.ept-ws-mode-drawer .ept-ws-sidebar {
+    transform: translateX(-100%);
+    box-shadow: none;
+}
+
+body.ept-ws-mode-drawer .ept-ws-sidebar.is-open {
+    transform: translateX(0);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+}
+
+/* Tema oscuro forzado para editores exclusivamente oscuros */
+.ept-ws-shell--dark.ept-ws-sidebar {
+    background-color: #11141a;
+    border-right-color: rgba(148, 163, 184, 0.16);
+    color: #f5f3ef;
+}
+
+.ept-ws-shell--dark.ept-ws-topbar {
+    background-color: rgba(17, 20, 26, 0.92);
+    border-bottom-color: rgba(148, 163, 184, 0.16);
+    color: #f5f3ef;
+}
+
+.ept-ws-sidebar__header {
+    height: 64px;
+    padding: 0 1rem;
+    border-bottom: 1px solid var(--ept-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-shrink: 0;
+}
+
+.ept-ws-shell--dark .ept-ws-sidebar__header {
+    border-bottom-color: rgba(148, 163, 184, 0.16);
+}
+
+.ept-ws-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    text-decoration: none;
+    color: inherit;
+    min-width: 0;
+}
+
+.ept-ws-brand img {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.ept-ws-brand__copy {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.15;
+    min-width: 0;
+}
+
+.ept-ws-brand__name {
+    font-family: var(--ept-font-serif);
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: inherit;
+}
+
+.ept-ws-brand__sub {
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ept-text-muted);
+}
+
+.ept-ws-shell--dark .ept-ws-brand__sub {
+    color: #94a3b8;
+}
+
+.ept-ws-close-btn {
+    display: none;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--ept-radius-sm);
+    border: 1px solid var(--ept-border);
+    background: transparent;
+    color: var(--ept-text-secondary);
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    font-size: 0.95rem;
+    transition: background-color var(--ept-transition), color var(--ept-transition);
+}
+
+body.ept-ws-mode-drawer .ept-ws-close-btn {
+    display: inline-flex;
+}
+
+.ept-ws-close-btn:hover {
+    background-color: var(--ept-surface-subtle);
+    color: var(--ept-text);
+}
+
+.ept-ws-shell--dark .ept-ws-close-btn {
+    border-color: rgba(148, 163, 184, 0.22);
+    color: #cbd5e1;
+}
+
+.ept-ws-shell--dark .ept-ws-close-btn:hover {
+    background-color: rgba(148, 163, 184, 0.14);
+    color: #ffffff;
+}
+
+/* Navegación agrupada */
+.ept-ws-nav {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding: 0.9rem 0.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+}
+
+.ept-ws-group {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.ept-ws-group__label {
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ept-text-muted);
+    padding: 0 0.7rem 0.35rem;
+    opacity: 0.85;
+}
+
+.ept-ws-shell--dark .ept-ws-group__label {
+    color: #94a3b8;
+}
+
+.ept-ws-link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.58rem 0.75rem;
+    border-radius: var(--ept-radius-sm);
+    text-decoration: none;
+    color: var(--ept-text-secondary);
+    font-size: 0.875rem;
+    font-weight: 500;
+    border: none;
+    background: transparent;
+    width: 100%;
+    text-align: left;
+    cursor: pointer;
+    font-family: var(--ept-font-sans);
+    transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.ept-ws-shell--dark .ept-ws-link {
+    color: #cbd5e1;
+}
+
+.ept-ws-link i {
+    width: 18px;
+    text-align: center;
+    font-size: 0.95rem;
+    opacity: 0.85;
+    flex-shrink: 0;
+}
+
+.ept-ws-link:hover {
+    background-color: var(--ept-surface-subtle);
+    color: var(--ept-text);
+}
+
+.ept-ws-shell--dark .ept-ws-link:hover {
+    background-color: rgba(148, 163, 184, 0.12);
+    color: #ffffff;
+}
+
+.ept-ws-link.is-active {
+    background-color: var(--ept-accent-soft);
+    color: var(--ept-accent);
+    font-weight: 600;
+}
+
+.ept-ws-link.is-active i {
+    opacity: 1;
+}
+
+.ept-ws-link--danger:hover {
+    background-color: var(--ept-danger-soft);
+    color: var(--ept-danger);
+}
+
+/* Pie fijo de la Sidebar */
+.ept-ws-sidebar__footer {
+    border-top: 1px solid var(--ept-border);
+    padding: 0.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    flex-shrink: 0;
+}
+
+.ept-ws-shell--dark .ept-ws-sidebar__footer {
+    border-top-color: rgba(148, 163, 184, 0.16);
+}
+
+.ept-ws-user-card {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.5rem 0.6rem;
+    border-radius: var(--ept-radius-sm);
+    text-decoration: none;
+    color: inherit;
+    background: var(--ept-surface-subtle);
+    border: 1px solid transparent;
+    transition: border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.ept-ws-shell--dark .ept-ws-user-card {
+    background: rgba(148, 163, 184, 0.10);
+}
+
+.ept-ws-user-card:hover {
+    border-color: var(--ept-border-strong);
+}
+
+.ept-ws-user-card img {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1px solid var(--ept-border);
+    flex-shrink: 0;
+}
+
+.ept-ws-user-card__meta {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.ept-ws-user-card__meta strong {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: inherit;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ept-ws-user-card__meta span {
+    font-size: 0.72rem;
+    color: var(--ept-text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ept-ws-shell--dark .ept-ws-user-card__meta span {
+    color: #94a3b8;
+}
+
+/* --- TOPBAR MINIMALISTA DEL WORKSPACE --- */
+.ept-ws-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 1200;
+    height: var(--ept-ws-topbar-h);
+    min-height: var(--ept-ws-topbar-h);
+    background-color: color-mix(in srgb, var(--ept-surface) 90%, transparent);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--ept-border);
+    color: var(--ept-text);
+    font-family: var(--ept-font-sans);
+    padding: 0 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-shrink: 0;
+}
+
+.ept-ws-topbar__left {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+}
+
+.ept-ws-menu-btn {
+    display: inline-flex;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--ept-radius-sm);
+    border: 1px solid var(--ept-border);
+    background: var(--ept-surface);
+    color: var(--ept-text);
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 0.95rem;
+    padding: 0;
+    flex-shrink: 0;
+    transition: background-color var(--ept-transition), border-color var(--ept-transition);
+}
+
+.ept-ws-menu-btn:hover {
+    background-color: var(--ept-surface-subtle);
+    border-color: var(--ept-border-strong);
+}
+
+.ept-ws-shell--dark .ept-ws-menu-btn {
+    background: rgba(148, 163, 184, 0.10);
+    border-color: rgba(148, 163, 184, 0.22);
+    color: #f8fafc;
+}
+
+.ept-ws-shell--dark .ept-ws-menu-btn:hover {
+    background: rgba(148, 163, 184, 0.20);
+}
+
+.ept-ws-topbar__title {
+    margin: 0;
+    font-family: var(--ept-font-sans);
+    font-size: 1.08rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: inherit;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+body.ept-ws-mode-drawer .ept-ws-topbar__title {
+    font-size: 0.96rem;
+}
+
+.ept-ws-topbar__right {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex-shrink: 0;
+}
+
+.ept-ws-pill-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.42rem 0.88rem;
+    border-radius: var(--ept-radius-pill);
+    border: 1px solid var(--ept-border);
+    background: var(--ept-surface);
+    color: var(--ept-text);
+    text-decoration: none;
+    font-size: 0.82rem;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: border-color var(--ept-transition), background-color var(--ept-transition), color var(--ept-transition);
+}
+
+.ept-ws-pill-btn:hover {
+    border-color: var(--ept-border-strong);
+    background: var(--ept-surface-subtle);
+}
+
+.ept-ws-shell--dark .ept-ws-pill-btn {
+    background: rgba(148, 163, 184, 0.10);
+    border-color: rgba(148, 163, 184, 0.24);
+    color: #f8fafc;
+}
+
+.ept-ws-shell--dark .ept-ws-pill-btn:hover {
+    background: rgba(148, 163, 184, 0.20);
+}
+
+.ept-ws-icon-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--ept-radius-sm);
+    border: 1px solid var(--ept-border);
+    background: var(--ept-surface);
+    color: var(--ept-text-secondary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 0.92rem;
+    padding: 0;
+    transition: background-color var(--ept-transition), color var(--ept-transition), border-color var(--ept-transition);
+}
+
+.ept-ws-icon-btn:hover {
+    background-color: var(--ept-surface-subtle);
+    color: var(--ept-text);
+    border-color: var(--ept-border-strong);
+}
+
+.ept-ws-shell--dark .ept-ws-icon-btn {
+    background: rgba(148, 163, 184, 0.10);
+    border-color: rgba(148, 163, 184, 0.22);
+    color: #cbd5e1;
+}
+
+.ept-ws-shell--dark .ept-ws-icon-btn:hover {
+    background: rgba(148, 163, 184, 0.20);
+    color: #ffffff;
+}
+
+/* --- RESPONSIVE DEL SHELL (<= 1024px) --- */
+@media (max-width: 1024px) {
+    body.ept-ws-mode-expanded {
+        padding-left: 0;
+    }
+
+    body.ept-ws-mode-expanded .ept-ws-sidebar {
+        transform: translateX(-100%);
+        box-shadow: none;
+    }
+
+    body.ept-ws-mode-expanded .ept-ws-sidebar.is-open {
+        transform: translateX(0);
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+
+    body.ept-ws-mode-expanded .ept-ws-menu-btn,
+    body.ept-ws-mode-expanded .ept-ws-close-btn {
+        display: inline-flex;
+    }
+
+    .ept-ws-topbar {
+        padding: 0 1rem;
+    }
+}
+
+@media (max-width: 600px) {
+    .ept-ws-pill-btn span {
+        display: none;
+    }
+    .ept-ws-pill-btn {
+        padding: 0.45rem 0.65rem;
+    }
+}
+
+/* --- AJUSTE SEGURO DE ALTURA PARA EDITORES DE VIEWPORT COMPLETO --- */
+body.ept-has-ws-shell.studio-body .studio-workspace,
+body.ept-has-ws-shell.nooc-builder-body .builder-layout,
+body.ept-has-ws-shell .studio-layout {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 0;
+}
+
+body.ept-has-ws-shell.podcast-studio-body {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+}
+
+body.ept-has-ws-shell.podcast-studio-body .main-container {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 0;
+}
+
+/* Blindaje global del toast en todas las vistas autenticadas (anula css/style.css) */
+#global-toast {
+    position: fixed;
+    top: auto !important;
+    bottom: 24px;
+    right: 24px;
+    left: auto;
+    transform: translateY(0);
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    width: fit-content;
+    min-width: 0;
+    max-width: min(420px, calc(100vw - 32px));
+    padding: 12px 18px;
+    border-radius: 12px;
+    border: 1px solid var(--ept-border-strong);
+    border-bottom: 1px solid var(--ept-border-strong);
+    background: var(--ept-text);
+    color: var(--ept-surface);
+    font-family: var(--ept-font-sans);
+    font-size: 0.88rem;
+    font-weight: 500;
+    line-height: 1.4;
+    text-align: left;
+    box-shadow: var(--ept-shadow-md);
+    z-index: 1200;
+    pointer-events: auto;
+    visibility: visible;
+    opacity: 1;
+    transition: opacity 0.22s ease, transform 0.22s ease, visibility 0.22s ease;
+}
+
+#global-toast.toast-hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    top: auto !important;
+    transform: translateY(12px) !important;
+}
+
+@media (max-width: 640px) {
+    #global-toast {
+        left: 16px;
+        right: 16px;
+        bottom: 16px;
+        width: auto;
+        max-width: calc(100vw - 32px);
+        margin: 0 auto;
+        text-align: center;
+    }
+}

@@ -7,7 +7,6 @@ const SessionConfigApp = {
     userProfile: null,
     currentProject: null,
     currentSession: null, // <-- NUEVO: Guarda la sesión actual para no duplicar eventos en YouTube
-    IMGBB_API_KEY: "89d606fc7588367140913f93a4c89785", 
     addedParticipants: [],
     isEditMode: false,
     editSessionId: null,
@@ -15,7 +14,7 @@ const SessionConfigApp = {
     async init() {
         const SUPABASE_URL = 'https://seyknzlheaxmwztkfxmk.supabase.co';
         const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNleWtuemxoZWF4bXd6dGtmeG1rIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDkyNjc5MTQsImV4cCI6MjA2NDg0MzkxNH0.waUUTIWH_p6wqlYVmh40s4ztG84KBPM_Ut4OFF6WC4E';
-        this.supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        this.supabase = window.supabaseClient || window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
         const { data: { session } } = await this.supabase.auth.getSession();
         if (!session) { window.location.href='/'; return; }
@@ -61,7 +60,7 @@ const SessionConfigApp = {
             radio.addEventListener('change', (e) => this.handlePlatformChange(e.target.value));
         });
         document.getElementById('search-participant-btn').addEventListener('click', () => this.searchParticipants());
-        document.getElementById('file-thumbnail').addEventListener('change', (e) => this.uploadToImgBB(e));
+        document.getElementById('file-thumbnail').addEventListener('change', (e) => this.uploadThumbnailToR2(e));
         
         document.getElementById('btn-save-session').addEventListener('click', () => this.saveSession());
         document.getElementById('btn-enter-studio').addEventListener('click', () => {
@@ -342,7 +341,7 @@ const SessionConfigApp = {
             let cleanPrompt = `${title}. ${promptInput}. No text, no watermarks`;
             
             // Si elige cómic, lo adaptamos al idioma que entiende tu Edge Function
-            if (style === 'Cartoon & Comic Classic') {
+            if (style === 'comic' || style === 'Cartoon & Comic Classic') {
                 cleanPrompt += ", detailed comic book style, 2d illustration. No text, no watermarks";
                 finalStyle = 'vector'; 
             }
@@ -351,6 +350,7 @@ const SessionConfigApp = {
                 body: { prompt: cleanPrompt, style: finalStyle, ratio: '16:9', engine: engine } 
             });
             if (imgError) throw imgError;
+            if (imgData?.error || !imgData?.image) throw new Error(imgData?.error || 'No se recibió imagen del servidor.');
 
             const finalBase64 = await new Promise((resolve, reject) => {
                 const img = new Image();
@@ -426,21 +426,20 @@ const SessionConfigApp = {
         btn.disabled = true;
 
         try {
-            const base64Clean = document.getElementById('ai-gallery-img').src.split(',')[1];
-            const formData = new FormData();
-            formData.append("image", base64Clean);
-            
-            const response = await fetch(`https://api.imgbb.com/1/upload?key=${this.IMGBB_API_KEY}`, { method: "POST", body: formData });
-            if (!response.ok) throw new Error("Fallo al subir a ImgBB");
-            const uploadedData = await response.json();
+            const imgSrc = document.getElementById('ai-gallery-img').src;
+            const { url } = await window.R2Uploader.uploadFile(imgSrc, {
+                folder: 'sessions',
+                supabase: this.supabase,
+                filename: 'sesion-portada-ia',
+            });
             
             const thumbnailInput = document.getElementById('session-thumbnail');
-            thumbnailInput.value = uploadedData.data.url;
+            thumbnailInput.value = url;
             thumbnailInput.dispatchEvent(new Event('input')); 
 
             document.getElementById('ai-gallery').classList.add('hidden'); 
         } catch(err) {
-            alert("Error subiendo la imagen.");
+            alert(err.message || "Error subiendo la imagen.");
         } finally { btn.innerHTML = originalHTML; btn.disabled = false; }
     },
 
@@ -763,9 +762,9 @@ const SessionConfigApp = {
         }
     },
 
-    async uploadToImgBB(e) {
+    async uploadThumbnailToR2(e) {
         const file = e.target.files[0];
-        if (!file) return;
+        if (!file || !window.R2Uploader) return;
         
         const btn = e.target.nextElementSibling;
         const originalText = btn.innerHTML;
@@ -773,17 +772,15 @@ const SessionConfigApp = {
         btn.disabled = true;
 
         try {
-            const formData = new FormData(); 
-            formData.append("image", file);
-            const res = await fetch(`https://api.imgbb.com/1/upload?key=${this.IMGBB_API_KEY}`, { method: "POST", body: formData });
-            const data = await res.json();
-            if (data.success) {
-                const urlInput = document.getElementById('session-thumbnail');
-                urlInput.value = data.data.url;
-                urlInput.dispatchEvent(new Event('input')); 
-            } else throw new Error();
+            const { url } = await window.R2Uploader.uploadFile(file, {
+                folder: 'sessions',
+                supabase: this.supabase,
+            });
+            const urlInput = document.getElementById('session-thumbnail');
+            urlInput.value = url;
+            urlInput.dispatchEvent(new Event('input')); 
         } catch (error) {
-            alert("Error al subir la imagen.");
+            alert(error.message || "Error al subir la imagen.");
         } finally {
             btn.innerHTML = originalText; 
             btn.disabled = false; 
@@ -808,7 +805,7 @@ const SessionConfigApp = {
 
         resultsContainer.innerHTML = data.map(user => `
             <div class="result-item" onclick="SessionConfigApp.addParticipant('${user.id}', '${user.display_name}')">
-                <img src="${user.avatar_url || 'https://i.ibb.co/61fJv24/default-avatar.png'}" style="width:30px; height:30px; border-radius:50%; object-fit:cover;">
+                <img src="${user.avatar_url || `https://api.dicebear.com/9.x/shapes/svg?seed=${encodeURIComponent(user.username || user.id || 'user')}`}" style="width:30px; height:30px; border-radius:50%; object-fit:cover;">
                 <span>${user.display_name} (@${user.username})</span>
             </div>
         `).join('');

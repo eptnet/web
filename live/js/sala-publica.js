@@ -152,7 +152,7 @@ const PublicRoomApp = {
         
         const title = `${this.sessionData.session_title} | EPT Live`;
         const desc = this.sessionData.description || 'Únete a la conversación en este evento en vivo de Epistecnología.';
-        const image = this.sessionData.thumbnail_url || 'https://i.ibb.co/ZRmgqZ6h/eptlive-rrss.jpg';
+        const image = this.sessionData.thumbnail_url || 'https://cdn.img.epistecnologia.com/assets/covers/eptlive-rrss.jpg';
         const url = window.location.href;
 
         // Actualiza el título de la pestaña del navegador
@@ -174,7 +174,7 @@ const PublicRoomApp = {
         const s = this.sessionData;
         const brandingElement = document.querySelector('.room-branding');
         if (brandingElement && s.organizer && s.organizer.username) {
-            brandingElement.innerHTML = `<img src="https://i.ibb.co/hFRyKrxY/logo-epist-v3-1x1-c.png" alt="Logo"> Ágora con<span style="color:var(--text-main); font-weight:800; margin-left:4px;">@${s.organizer.username}</span>`;
+            brandingElement.innerHTML = `<img src="https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png" alt="Logo"> Ágora con<span style="color:var(--text-main); font-weight:800; margin-left:4px;">@${s.organizer.username}</span>`;
         }
         
         let effectiveStatus = s.status;
@@ -232,7 +232,7 @@ const PublicRoomApp = {
         if (s.event_participants && s.event_participants.length > 0) {
             speakersContainer.innerHTML = s.event_participants.map(ep => {
                 const p = ep.profiles;
-                return `<div class="speaker-item"><img src="${p.avatar_url || 'https://i.ibb.co/61fJv24/default-avatar.png'}" alt="Avatar" class="avatar-modal-trigger" data-user-id="${p.id}"><div class="speaker-info"><strong>${p.display_name}</strong><a href="/@${p.username}" target="_blank" class="speaker-handle">@${p.username}</a></div></div>`;
+                return `<div class="speaker-item"><img src="${p.avatar_url || `https://api.dicebear.com/9.x/shapes/svg?seed=${encodeURIComponent(p.username || p.id || 'speaker')}`}" alt="Avatar" class="avatar-modal-trigger" data-user-id="${p.id}"><div class="speaker-info"><strong>${p.display_name}</strong><a href="/@${p.username}" target="_blank" class="speaker-handle">@${p.username}</a></div></div>`;
             }).join('');
         } else {
             speakersContainer.innerHTML = '<p class="text-muted" style="font-size:0.9rem;">Ponentes no registrados en el sistema.</p>';
@@ -244,7 +244,7 @@ const PublicRoomApp = {
         document.title = `${pageTitle} - Epistecnología`;
         document.getElementById('meta-og-title')?.setAttribute('content', pageTitle);
         document.getElementById('meta-og-desc')?.setAttribute('content', s.description || '');
-        document.getElementById('meta-og-image')?.setAttribute('content', s.thumbnail_url || 'https://i.ibb.co/hFRyKrxY/logo-epist-v3-1x1-c.png');
+        document.getElementById('meta-og-image')?.setAttribute('content', s.thumbnail_url || 'https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png');
         document.getElementById('meta-og-url')?.setAttribute('content', window.location.href);
     },
 
@@ -274,7 +274,7 @@ const PublicRoomApp = {
         // Configuración de datos para la Tarjeta Externa
         if (s.platform === 'external' && externalCard) {
             document.getElementById('external-card-title').textContent = s.title || s.session_title;
-            document.getElementById('external-card-thumb').src = s.thumbnail_url || 'https://i.ibb.co/hFRyKrxY/logo-epist-v3-1x1-c.png';
+            document.getElementById('external-card-thumb').src = s.thumbnail_url || 'https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png';
             document.getElementById('external-platform-label').textContent = s.platform_name || 'Enlace Externo';
             document.getElementById('btn-external-access').href = s.platform_url || '#';
         }
@@ -289,7 +289,7 @@ const PublicRoomApp = {
 
             if (s.recording_url) {
                 const embedUrl = getEmbedUrl(s.recording_url);
-                playerContainer.insertAdjacentHTML('beforeend', `<iframe src="${embedUrl}" allow="autoplay; fullscreen" style="position:absolute; top:0; left:0; width:100%; height:100%; border:none; z-index:1;"></iframe>`);
+                playerContainer.insertAdjacentHTML('beforeend', `<iframe src="${embedUrl}" credentialless="true" allow="autoplay; fullscreen" style="position:absolute; top:0; left:0; width:100%; height:100%; border:none; z-index:1;"></iframe>`);
             } else {
                 playerContainer.style.backgroundImage = `linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.9)), url(${s.thumbnail_url || ''})`;
                 playerContainer.innerHTML += `
@@ -373,7 +373,7 @@ const PublicRoomApp = {
                     else if (s.platform === 'vdo_ninja') iframeSrc = `${s.viewer_url}&transparent=1&autoplay=1`;
 
                     if (iframeSrc) {
-                        playerContainer.insertAdjacentHTML('beforeend', `<iframe src="${iframeSrc}" allow="autoplay; fullscreen; microphone; camera" style="position:absolute; top:0; left:0; width:100%; height:100%; border:none; z-index:1;"></iframe>`);
+                        playerContainer.insertAdjacentHTML('beforeend', `<iframe src="${iframeSrc}" credentialless="true" allow="autoplay; fullscreen; microphone; camera" style="position:absolute; top:0; left:0; width:100%; height:100%; border:none; z-index:1;"></iframe>`);
                     }
                 }
             }
@@ -563,7 +563,7 @@ const PublicRoomApp = {
         await this.supabase.from('live_chat_messages').insert([{
             session_id: this.sessionId,
             user_name: this.currentUserProfile.display_name,
-            user_avatar: this.currentUserProfile.avatar_url || 'https://i.ibb.co/61fJv24/default-avatar.png',
+            user_avatar: this.currentUserProfile.avatar_url || `https://api.dicebear.com/9.x/shapes/svg?seed=${encodeURIComponent(this.currentUserProfile.display_name || this.user?.id || 'user')}`,
             message: text,
             is_director: false,
             video_timestamp: videoTime
@@ -703,7 +703,7 @@ const PublicRoomApp = {
             const { data: user } = await this.supabase.from('profiles').select('*').eq('id', userId).single();
             const modalContent = document.getElementById('investigator-modal-content');
             modalContent.innerHTML = `
-                <img src="${user.avatar_url || 'https://i.ibb.co/61fJv24/default-avatar.png'}" class="avatar">
+                <img src="${user.avatar_url || `https://api.dicebear.com/9.x/shapes/svg?seed=${encodeURIComponent(user.username || user.id || 'user')}`}" class="avatar">
                 <h3>${user.display_name}</h3>
                 <a href="/@${user.username}" target="_blank" class="btn-primary" style="display:inline-block; margin-top:10px; padding: 5px 15px; font-size: 0.85rem;">Ver Perfil Completo</a>
                 <p class="investigator-bio" style="margin-top: 15px;">${user.bio || 'Investigador en Epistecnología.'}</p>
@@ -871,7 +871,7 @@ const PublicRoomApp = {
 
         div.innerHTML = `
             <div class="comment-item-avatar">
-                <img src="${message.author.avatar || 'https://i.ibb.co/61fJv24/default-avatar.png'}" alt="Avatar">
+                <img src="${message.author.avatar || `https://api.dicebear.com/9.x/shapes/svg?seed=${encodeURIComponent(message.author.handle || message.author.displayName || 'user')}`}" alt="Avatar">
             </div>
             <div class="comment-item-content">
                 <div class="comment-item-header">

@@ -1,41 +1,41 @@
 /* =================================================================
- * ARCHIVO ACTUALIZADO: /inv/css/comunidad.css (Responsive & Gen Z)
+ * ARCHIVO ACTUALIZADO: /css/comunidad.css (Unificado con EPT Design System)
  * ================================================================= */
 
 :root {
-    --color-background: #f4f7f9;
-    --color-surface: #ffffff;
-    --color-primary-text: #0f141a;
-    --color-secondary-text: #5f6b7a;
-    --color-accent: #b72a1e;
-    --color-accent-hover: #962218;
-    --color-accent-light: #fbeae9;
-    --color-border: rgba(0, 0, 0, 0.05);
-    --border-radius: 20px;
-    --border-radius-sm: 12px;
-    --shadow-soft: 0 8px 30px rgba(0, 0, 0, 0.04);
-    --shadow-hover: 0 12px 40px rgba(0, 0, 0, 0.08);
-    --transition-speed: 0.3s;
+    --color-background: var(--ept-bg, #faf8f5);
+    --color-surface: var(--ept-surface, #ffffff);
+    --color-primary-text: var(--ept-text, #141413);
+    --color-secondary-text: var(--ept-text-muted, #6e6b65);
+    --color-accent: var(--ept-accent, #b72a1e);
+    --color-accent-hover: var(--ept-accent-hover, #962218);
+    --color-accent-light: var(--ept-accent-soft, rgba(183, 42, 30, 0.08));
+    --color-border: var(--ept-border, #e5e0d8);
+    --border-radius: var(--ept-radius-lg, 16px);
+    --border-radius-sm: var(--ept-radius-sm, 8px);
+    --shadow-soft: var(--ept-shadow-xs, 0 1px 2px rgba(20, 20, 19, 0.04));
+    --shadow-hover: var(--ept-shadow-sm, 0 4px 14px rgba(20, 20, 19, 0.06));
+    --transition-speed: 0.2s;
 }
 
 body.dark-theme {
-    --color-background: #121418;
-    --color-surface: #1e2126;
-    --color-primary-text: #f0f2f5;
-    --color-secondary-text: #a0aab5;
-    --color-border: rgba(255, 255, 255, 0.05);
-    --color-accent-light: rgba(183, 42, 30, 0.15);
-    --shadow-soft: 0 8px 30px rgba(0, 0, 0, 0.2);
-    --shadow-hover: 0 12px 40px rgba(0, 0, 0, 0.4);
+    --color-background: var(--ept-bg, #0f1012);
+    --color-surface: var(--ept-surface, #181a1f);
+    --color-primary-text: var(--ept-text, #f5f3ef);
+    --color-secondary-text: var(--ept-text-muted, #9a968e);
+    --color-border: var(--ept-border, rgba(255, 255, 255, 0.10));
+    --color-accent-light: var(--ept-accent-soft, rgba(224, 70, 56, 0.14));
+    --shadow-soft: var(--ept-shadow-xs, 0 1px 2px rgba(0, 0, 0, 0.30));
+    --shadow-hover: var(--ept-shadow-sm, 0 6px 18px rgba(0, 0, 0, 0.35));
 }
 
 * { box-sizing: border-box; } /* CRÍTICO PARA RESPONSIVE */
 
 .page-container {
-    padding: 1.5rem 1rem;
-    max-width: 1400px;
+    padding: 1.5rem 1.25rem;
+    max-width: var(--ept-container-max, 1280px);
     margin: 0 auto;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-family: var(--ept-font-sans, 'Inter', -apple-system, BlinkMacSystemFont, sans-serif);
 }
 
 /* --- SOLUCIÓN RESPONSIVE MÓVIL Y ESCRITORIO --- */
@@ -45,23 +45,29 @@ body.dark-theme {
     gap: 1.5rem;
 }
 /* Orden en MÓVIL: 1º Feed (Contenido), 2º Perfil, 3º Video/Podcast */
-.main-column-feed { order: 1; }
-.left-column { order: 2; }
-.right-column { order: 3; }
+.main-column-feed { order: 1; min-width: 0; }
+.left-column { order: 2; min-width: 0; }
+.right-column { order: 3; min-width: 0; }
 
 /* Tablet y Escritorio */
 @media (min-width: 1024px) {
     .community-layout {
         display: grid;
-        grid-template-columns: 300px minmax(0, 1fr) 380px; 
-        gap: 2rem;
+        grid-template-columns: 280px minmax(0, 1fr) 340px;
+        gap: 1.75rem;
     }
     /* Restauramos el orden visual para escritorio */
     .left-column { order: 1; }
     .main-column-feed { order: 2; }
     .right-column { order: 3; }
-    
-    .left-column, .right-column { position: sticky; top: 2rem; align-self: start; max-height: calc(100vh - 4rem); overflow-y: auto; }
+
+    .left-column, .right-column {
+        position: sticky;
+        top: calc(var(--ept-header-height, 64px) + 1.25rem);
+        align-self: start;
+        max-height: calc(100vh - var(--ept-header-height, 64px) - 2rem);
+        overflow-y: auto;
+    }
     .left-column::-webkit-scrollbar, .right-column::-webkit-scrollbar { display: none; }
 }
 
@@ -1506,4 +1512,290 @@ body.dark-theme {
     border: 1px solid rgba(255, 255, 255, 0.1);
     backdrop-filter: blur(0px);
     margin-bottom: 5px;
+}
+
+/* =============================================================================
+ * UNIFICACIÓN EDITORIAL E.3 + MINUTO CULTURAL (SHORTS) EN COMUNIDAD
+ * ============================================================================= */
+body.comunidad-page .user-panel-box h3,
+body.comunidad-page .bento-box h4 {
+    font-family: var(--ept-font-serif, Georgia, serif);
+}
+
+body.comunidad-page .btn,
+body.comunidad-page .btn-primary,
+body.comunidad-page .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    padding: 0.56rem 1.05rem;
+    border-radius: var(--ept-radius-sm, 8px);
+    font-family: var(--ept-font-sans, 'Inter', sans-serif);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+    text-decoration: none;
+}
+
+body.comunidad-page .btn-primary {
+    background: var(--ept-accent, #b72a1e);
+    color: #ffffff !important;
+}
+body.comunidad-page .btn-primary:hover {
+    background: var(--ept-accent-hover, #962218);
+}
+
+body.comunidad-page .btn-secondary {
+    background: var(--ept-bg, #faf8f5);
+    color: var(--ept-text, #141413);
+    border-color: var(--ept-border-strong, #cfc8bc);
+}
+body.comunidad-page .btn-secondary:hover {
+    background: var(--ept-surface-subtle, #f3f0ea);
+}
+
+body.comunidad-page .w-100 { width: 100%; }
+body.comunidad-page .mt-2 { margin-top: 0.65rem; }
+
+/* Evitar colisión entre el FAB de Radio EPT y el Speed Dial (+ / GoLive) en escritorio */
+@media (min-width: 769px) {
+    body.comunidad-page .ept-radio-fab {
+        left: 20px;
+        right: auto;
+    }
+}
+
+/* Tarjeta lateral Minuto Cultural (Shorts 9:16 reales) */
+.comunidad-shorts-card {
+    margin-top: 1.25rem;
+    padding: 1.15rem !important;
+}
+
+.comunidad-shorts-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.85rem;
+}
+
+.comunidad-shorts-head h4 {
+    margin: 0 !important;
+    font-size: 0.96rem;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    color: var(--ept-text);
+}
+
+.comunidad-shorts-head h4 i {
+    color: var(--ept-accent);
+}
+
+.comunidad-shorts-rail {
+    display: flex;
+    gap: 0.6rem;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+}
+.comunidad-shorts-rail::-webkit-scrollbar { display: none; }
+
+.comunidad-short-tile {
+    position: relative;
+    flex: 0 0 92px;
+    width: 92px;
+    aspect-ratio: 9 / 16;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--ept-border);
+    background: #141413;
+    cursor: pointer;
+    padding: 0;
+    scroll-snap-align: start;
+    transition: transform 0.18s ease, border-color 0.18s ease;
+}
+
+.comunidad-short-tile:hover {
+    transform: translateY(-2px);
+    border-color: var(--ept-accent);
+}
+
+.comunidad-short-tile img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.comunidad-short-tile__play {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(180deg, transparent 40%, rgba(0, 0, 0, 0.55) 100%);
+    color: #ffffff;
+    font-size: 0.95rem;
+}
+
+/* Modal vertical blindado para Minuto Cultural (detalles base en /css/video-player.css) */
+body.comunidad-page #immersion-modal-overlay {
+    z-index: 10050;
+}
+
+body.comunidad-page #immersion-modal-overlay .modal-close-btn {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    z-index: 35;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: rgba(20, 20, 20, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Modal de Reglas del Ágora */
+body.comunidad-page #rules-modal-overlay .investigator-modal {
+    width: 100%;
+    max-width: 500px;
+    background: var(--ept-surface);
+    border: 1px solid var(--ept-border);
+    border-radius: var(--ept-radius-lg);
+    overflow: hidden;
+    box-shadow: var(--ept-shadow-md);
+}
+body.comunidad-page #rules-modal-overlay .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.15rem 1.35rem;
+    border-bottom: 1px solid var(--ept-border);
+}
+
+/* =============================================================================
+ * MODAL OPACO DE PUBLICACIÓN Y DETALLE (#modal-container)
+ * ============================================================================= */
+body.comunidad-page #modal-container .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(12, 13, 16, 0.62);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    z-index: 3500;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.18s ease, visibility 0.18s ease;
+}
+
+body.comunidad-page #modal-container .modal-overlay.is-visible {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+body.comunidad-page #modal-container .modal-content,
+body.comunidad-page #modal-container .modal-content.post-modal {
+    position: relative;
+    width: 100%;
+    max-width: 600px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: var(--ept-surface, #ffffff);
+    color: var(--ept-text, #141413);
+    border: 1px solid var(--ept-border, #e5e0d8);
+    border-radius: 16px;
+    padding: 1.35rem;
+    box-shadow: var(--ept-shadow-md, 0 18px 42px rgba(0, 0, 0, 0.28));
+}
+
+body.comunidad-page #modal-container .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 0 0 0.5rem 0;
+    margin: 0;
+    border-bottom: none;
+}
+
+body.comunidad-page #modal-container .modal-close-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid var(--ept-border, #e5e0d8);
+    background: var(--ept-surface-subtle, #f3f0ea);
+    color: var(--ept-text-secondary, #4a4845) !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.15rem;
+    line-height: 1;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+body.comunidad-page #modal-container .modal-close-btn:hover {
+    background: var(--ept-accent-soft, rgba(183, 42, 30, 0.1));
+    border-color: var(--ept-accent-border, rgba(183, 42, 30, 0.3));
+    color: var(--ept-accent, #b72a1e) !important;
+}
+
+body.comunidad-page #modal-container .modal-content > .modal-close-btn {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 5;
+}
+
+/* =============================================================================
+ * AUTO-OCULTADO MÓVIL ESTILO APP NATIVA (<= 768px) — MAXIMIZAR ALTURA DEL FEED
+ * ============================================================================= */
+@media (max-width: 768px) {
+    body.comunidad-page .ept-global-header {
+        transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.22s ease, border-color 0.22s ease;
+        will-change: transform;
+    }
+
+    body.comunidad-page .community-mobile-tabs {
+        top: var(--ept-header-height, 64px);
+        z-index: 1050;
+        margin: -1.5rem -1.25rem 1.15rem -1.25rem;
+        transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+        will-change: transform;
+    }
+
+    body.comunidad-page .community-feed-tabs {
+        position: static !important;
+        top: auto !important;
+        margin-left: 0;
+        margin-right: 0;
+        padding: 4px 0 12px 0;
+        background: transparent !important;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+
+    body.comunidad-page.comunidad-scroll-down .ept-global-header {
+        transform: translateY(-100%);
+    }
+
+    body.comunidad-page.comunidad-scroll-down .community-mobile-tabs {
+        transform: translateY(calc(-100% - var(--ept-header-height, 64px)));
+        pointer-events: none;
+    }
 }

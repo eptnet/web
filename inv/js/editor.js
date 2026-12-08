@@ -60,7 +60,7 @@ const StudioApp = {
 
         const SUPABASE_URL = 'https://seyknzlheaxmwztkfxmk.supabase.co';
         const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNleWtuemxoZWF4bXd6dGtmeG1rIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDkyNjc5MTQsImV4cCI6MjA2NDg0MzkxNH0.waUUTIWH_p6wqlYVmh40s4ztG84KBPM_Ut4OFF6WC4E';
-        this.supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        this.supabase = window.supabaseClient || window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
         const { data: { session } } = await this.supabase.auth.getSession();
         if (!session) { window.location.href = '/'; return; }
@@ -197,6 +197,11 @@ const StudioApp = {
             themeBtn.innerHTML = isDark ? '<i class="fa-solid fa-sun"></i>' : '<i class="fa-solid fa-moon"></i>';
         });
 
+        document.getElementById('logout-btn')?.addEventListener('click', async () => {
+            await this.supabase.auth.signOut();
+            window.location.href = '/';
+        });
+
         const titleInput = document.getElementById('post-title');
         titleInput?.addEventListener('input', () => this.triggerAutoSave());
         
@@ -315,7 +320,7 @@ const StudioApp = {
         });
     },
 
-    async setProjectFocus(projectId) {
+    async setProjectFocus(projectId, { insertContext = true } = {}) {
         this.currentPost.projectId = projectId;
         const select = document.getElementById('active-project-select');
         select.value = projectId;
@@ -334,14 +339,22 @@ const StudioApp = {
         const linkInput = document.getElementById('social-post-link');
         if (linkInput) linkInput.value = projectDoi ? `https://doi.org/${projectDoi}` : `https://epistecnologia.com/@${this.currentUserProfile?.username || ''}`;
 
+        if (!insertContext) return;
+
         const { data } = await this.supabase.from('projects').select('description').eq('id', projectId).single();
         if(data && data.description) {
             await this.editorInstance.isReady;
-            this.isProgrammaticChange = true;
-            this.editorInstance.blocks.insert('paragraph', { 
-                text: `<b>Contexto del Proyecto:</b> ${data.description}` 
-            });
-            setTimeout(() => { this.isProgrammaticChange = false; }, 500);
+            const currentData = await this.editorInstance.save();
+            const alreadyHasContext = (currentData?.blocks || []).some(
+                (b) => typeof b?.data?.text === 'string' && b.data.text.includes('Contexto del Proyecto:')
+            );
+            if (!alreadyHasContext) {
+                this.isProgrammaticChange = true;
+                this.editorInstance.blocks.insert('paragraph', { 
+                    text: `<b>Contexto del Proyecto:</b> ${data.description}` 
+                });
+                setTimeout(() => { this.isProgrammaticChange = false; }, 500);
+            }
         }
     },
 
@@ -358,16 +371,15 @@ const StudioApp = {
                         config: {
                             uploader: {
                                 uploadByFile: async (file) => {
-                                    const formData = new FormData();
-                                    formData.append("image", file);
                                     try {
-                                        const response = await fetch('https://api.imgbb.com/1/upload?key=89d606fc7588367140913f93a4c89785', {
-                                            method: 'POST', body: formData
+                                        const { url } = await window.R2Uploader.uploadFile(file, {
+                                            folder: 'posts',
+                                            supabase: this.supabase,
                                         });
-                                        const result = await response.json();
-                                        return { success: 1, file: { url: result.data.url } };
+                                        return { success: 1, file: { url } };
                                     } catch (error) {
-                                        console.error("Error subiendo a ImgBB:", error);
+                                        console.error("Error subiendo imagen a R2:", error);
+                                        alert(error.message || "Error al subir la imagen.");
                                         return { success: 0, file: { url: null } };
                                     }
                                 }
@@ -408,7 +420,7 @@ const StudioApp = {
             this.editorInstance.render({ blocks: [] });
         }
         
-        if (this.currentPost.projectId) this.setProjectFocus(this.currentPost.projectId);
+        if (this.currentPost.projectId) this.setProjectFocus(this.currentPost.projectId, { insertContext: false });
     },
 
     triggerAutoSave() {
@@ -562,14 +574,6 @@ const StudioApp = {
         }
     },
 
-    insertIntoEditor() {
-        const content = document.getElementById('hidden-ai-result').innerHTML;
-        this.isProgrammaticChange = true;
-        this.editorInstance.insertContent(`<p><br></p>${content}<p><br></p>`);
-        setTimeout(() => { this.isProgrammaticChange = false; }, 500);
-        this.triggerAutoSave();
-    },
-
     async callImageAI() {
         const promptInput = document.getElementById('ai-image-prompt').value.trim();
         const style = document.getElementById('ai-image-style').value;
@@ -588,6 +592,7 @@ const StudioApp = {
                 body: { prompt: promptInput, style: style, ratio: ratio, engine: engine } 
             });
             if (error) throw error;
+            if (data?.error || !data?.image) throw new Error(data?.error || 'No se recibió imagen del servidor.');
             
             const watermarkedBase64 = await new Promise((resolve, reject) => {
                 const img = new Image();
@@ -665,27 +670,19 @@ const StudioApp = {
         document.body.removeChild(a);
     },
 
-    async uploadToImgBB() {
-        const btn = document.getElementById('upload-imgbb-btn');
+    async uploadToR2() {
+        const btn = document.getElementById('upload-r2-btn');
         const imgSrc = document.getElementById('lightbox-img').src; 
         
         btn.disabled = true;
         btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Subiendo...';
 
         try {
-            const base64Data = imgSrc.split(',')[1];
-            const formData = new FormData();
-            formData.append("image", base64Data);
-            
-            const IMGBB_API_KEY = "89d606fc7588367140913f93a4c89785"; 
-            const response = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`, {
-                method: "POST",
-                body: formData
+            const { url: cleanUrl } = await window.R2Uploader.uploadFile(imgSrc, {
+                folder: 'posts',
+                supabase: this.supabase,
+                filename: 'ept-ia-articulo',
             });
-            
-            if (!response.ok) throw new Error("Fallo al subir a ImgBB");
-            const data = await response.json();
-            const cleanUrl = data.data.url;
 
             this.isProgrammaticChange = true;
             this.editorInstance.blocks.insert('image', {

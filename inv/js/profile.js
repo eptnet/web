@@ -86,6 +86,24 @@ const ProfileApp = {
                 navigateToTab('tab-comunidad');
             }
         });
+
+        // Soporte para enlaces profundos desde el Dashboard o Editores (ej: ?tab=tab-proyectos, ?tab=tab-invitaciones)
+        const rawTab = (new URLSearchParams(window.location.search).get('tab') || '').trim();
+        const tabAliases = {
+            'tab-invitaciones': 'tab-invitados',
+            'invitaciones': 'tab-invitados',
+            'invitados': 'tab-invitados',
+            'doi': 'tab-proyectos',
+            'orcid': 'tab-identidad',
+            'perfil': 'tab-perfil',
+            'actividad': 'tab-gestion',
+            'membresias': 'tab-membresias',
+            'servicios': 'tab-servicios',
+        };
+        const initialTab = tabAliases[rawTab] || rawTab;
+        if (initialTab && document.getElementById(initialTab)) {
+            navigateToTab(initialTab);
+        }
     },
     
     // --- FUNCIÓN FUSIONADA Y CORREGIDA ---
@@ -109,23 +127,25 @@ const ProfileApp = {
                 await this.supabase.auth.signOut();
                 window.location.href = '/';
             }
-            else if (action === 'theme-switcher-desktop') this.toggleTheme();
             else if (action === 'sync-orcid-works-btn') this.handleSyncWorks();
             else if (action === 'bsky-disconnect-btn') this.handleBlueskyDisconnect();
             else if (action === 'connect-community-btn-modal') this.openCommunityModal();
-
-            const themeSwitcherDesktop = document.getElementById('theme-switcher-desktop');
-            themeSwitcherDesktop?.addEventListener('click', () => this.toggleTheme());
-
-            // También preparamos el del menú móvil para consistencia
-            const themeSwitcherMobile = document.getElementById('theme-switcher-mobile');
-            themeSwitcherMobile?.addEventListener('click', () => this.toggleTheme());
         });
 
         // Listeners para los formularios
         document.getElementById('profile-form')?.addEventListener('submit', (e) => this.handleSave(e, 'profile'));
         document.getElementById('platforms-form')?.addEventListener('submit', (e) => this.handleSave(e, 'platforms'));
         document.getElementById('avatar-update-form')?.addEventListener('submit', (e) => this.handleUpdateAvatar(e));
+        if (window.R2Uploader) {
+            window.R2Uploader.bindInputUploader({
+                fileInput: document.getElementById('avatar-file-input'),
+                urlInput: document.getElementById('avatar-url'),
+                triggerBtn: document.getElementById('avatar-upload-btn'),
+                previewImg: document.getElementById('profile-card-avatar'),
+                folder: 'avatars',
+                supabase: this.supabase,
+            });
+        }
         document.getElementById('zenodo-form')?.addEventListener('submit', (e) => this.handleZenodoSubmit(e));
         document.getElementById('invite-form')?.addEventListener('submit', (e) => this.handleInviteSubmit(e));
 
@@ -173,7 +193,7 @@ const ProfileApp = {
             document.body.classList.toggle('public-view', !isEditable);
 
             // Poblar tarjeta lateral (sidebar)
-            document.getElementById('profile-card-avatar').src = profile.avatar_url || 'https://i.ibb.co/61fJv24/default-avatar.png';
+            document.getElementById('profile-card-avatar').src = profile.avatar_url || `https://api.dicebear.com/9.x/shapes/svg?seed=${encodeURIComponent(profile.username || profile.id || 'user')}`;
             document.getElementById('profile-card-bio').textContent = profile.bio || '';
 
             // --- LÓGICA DE GAMIFICACIÓN E INSIGNIAS ---
@@ -228,6 +248,7 @@ const ProfileApp = {
             // --- FUNCIONES RESTAURADAS ---
             this.renderOrcidSection(profile, isEditable);
             this.renderSidebarButtons(profile, isMyOwnProfile);
+            this.renderVerificationChecklist(profile, hasOrcid, hasBsky);
 
             // Lógica para habilitar/deshabilitar el botón de sincronización
             const syncButton = document.getElementById('sync-orcid-works-btn');
@@ -452,6 +473,33 @@ const ProfileApp = {
     // --- A PARTIR DE AQUÍ, SON LAS FUNCIONES DE TU ARCHIVO ESTABLE ---
     // (Asegúrate de que estas funciones estén presentes en tu archivo)
     
+    renderVerificationChecklist(profile, hasOrcid, hasBsky) {
+        const hasProfileInfo = Boolean(profile.display_name && profile.bio && profile.bio.trim().length >= 10);
+        const items = [
+            { id: 'verify-item-profile', done: hasProfileInfo },
+            { id: 'verify-item-orcid', done: Boolean(hasOrcid) },
+            { id: 'verify-item-bsky', done: Boolean(hasBsky) },
+        ];
+        let doneCount = 0;
+        items.forEach(({ id, done }) => {
+            if (done) doneCount += 1;
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.toggle('is-done', done);
+            const status = el.querySelector('.verify-step-status');
+            if (status) {
+                status.innerHTML = done
+                    ? '<i class="fa-solid fa-circle-check"></i> Completado'
+                    : '<i class="fa-regular fa-circle"></i> Pendiente';
+            }
+        });
+        const pct = Math.round((doneCount / items.length) * 100);
+        const bar = document.getElementById('verify-progress-bar');
+        const text = document.getElementById('verify-progress-text');
+        if (bar) bar.style.width = `${pct}%`;
+        if (text) text.textContent = `${doneCount} de ${items.length} verificados (${pct}%)`;
+    },
+
     renderOrcidSection(profile, isEditable) {
         const orcidSection = document.getElementById('orcid-section');
         const orcidCardText = document.getElementById('profile-card-orcid');
@@ -475,55 +523,31 @@ const ProfileApp = {
 
         let buttonsHTML = '';
 
-        // --- INICIO: NUEVO BOTÓN DESTACADO AL CAMPUS ---
+        // --- CONEXIÓN A BLUESKY (ATPROTO) ---
         if (isMyOwnProfile) {
-            buttonsHTML += `
-                <a href="/edu/" class="profile-card-nav__link" style="background: rgba(183, 42, 30, 0.1); border-color: var(--color-accent); color: var(--color-accent);">
-                    <i class="fa-solid fa-graduation-cap"></i> Ir al Campus (Cursos)
-                </a>
-            `;
+            if (this.bskyCreds) {
+                buttonsHTML += `
+                    <div class="status-badge connected profile-bsky-pill">
+                        <i class="fa-solid fa-circle-check"></i>
+                        <span>Bluesky: <strong>@${this.bskyCreds.handle}</strong></span>
+                    </div>
+                    <button type="button" id="bsky-disconnect-btn" class="btn btn-secondary btn-sm">Desconectar Bluesky</button>
+                `;
+            } else {
+                buttonsHTML += `
+                    <button type="button" id="connect-community-btn-modal" class="btn btn-primary btn-sm">
+                        <i class="fa-brands fa-bluesky"></i> Conectar Bluesky
+                    </button>
+                `;
+            }
         }
-        // --- FIN ---
 
-        // --- Botones de Navegación (como antes) ---
-        if (profile.orcid) {
-            buttonsHTML += `<a href="/inv/directorio.html" class="profile-card-nav__link"><i class="fa-solid fa-users"></i> Directorio</a>`;
-        }
-        if (isMyOwnProfile) {
-            buttonsHTML += `<a href="/comunidad.html" class="profile-card-nav__link"><i class="fa-solid fa-comments"></i> Ir a la Comunidad</a>`;
-        }
-        buttonsHTML += `<a href="/inv/dashboard.html" class="profile-card-nav__link"><i class="fa-solid fa-arrow-right"></i> Ir al Dashboard</a>`;
-
-        // --- INICIO: NUEVO BOTÓN DE APOYO A LA PLATAFORMA ---
+        // --- BOTÓN DE APOYO A LA PLATAFORMA ---
         buttonsHTML += `
             <a href="https://www.paypal.com/ncp/payment/AVNL8CGY5A2FL" target="_blank" rel="noopener noreferrer" class="profile-card-nav__link support-btn">
                 <i class="fa-solid fa-heart"></i> Apoyar la Plataforma
             </a>
         `;
-        // --- FIN ---
-        
-        // --- LÓGICA DE CONEXIÓN A BLUESKY AÑADIDA AQUÍ ---
-        if (isMyOwnProfile) {
-
-            // Comprobamos si el usuario ya conectó su cuenta (usando la variable this.bskyCreds que ya cargamos)
-            if (this.bskyCreds) {
-                // Si está conectado, mostramos un estado de conexión y el botón de desconectar
-                buttonsHTML += `
-                    <div class="status-badge connected" style="text-align: left; padding: 0.5rem 0;">
-                        <i class="fa-solid fa-circle-check"></i>
-                        <span>Conectado como: <strong>${this.bskyCreds.handle}</strong></span>
-                    </div>
-                    <button id="bsky-disconnect-btn" class="btn btn-secondary">Desconectar Cuenta</button>
-                `;
-            } else {
-                // Si no está conectado, mostramos el botón de conectar
-                buttonsHTML += `
-                    <button id="connect-community-btn-modal" class="btn btn-primary">
-                        <i class="fa-solid fa-link"></i> Conectar Cuenta (Bluesky)
-                    </button>
-                `;
-            }
-        }
 
         sidebarButtonsContainer.innerHTML = buttonsHTML;
     },
@@ -712,9 +736,12 @@ const ProfileApp = {
     
     async handleUpdateAvatar(e) {
         e.preventDefault();
-        const newUrl = document.getElementById('avatar-url').value.trim();
-        if (!newUrl) { alert("Por favor, pega una URL."); return; }
-        const { error } = await this.supabase.from('profiles').update({ avatar_url: newUrl }).eq('id', this.user.id);
+        const rawUrl = document.getElementById('avatar-url').value.trim();
+        const check = window.R2Uploader
+            ? window.R2Uploader.validateImageUrl(rawUrl)
+            : { valid: Boolean(rawUrl), url: rawUrl, error: 'Por favor, pega una URL válida.' };
+        if (!check.valid) { alert(check.error || 'Por favor, pega una URL válida.'); return; }
+        const { error } = await this.supabase.from('profiles').update({ avatar_url: check.url }).eq('id', this.user.id);
         if (error) { alert('Hubo un error al actualizar tu avatar.'); } 
         else { alert('¡Avatar actualizado con éxito!'); location.reload(); }
     },
@@ -984,7 +1011,7 @@ const ProfileApp = {
                 return `
                     <article class="feed-post" aria-labelledby="post-author-${post.cid}">
                         <div class="post-header">
-                            <img src="${author.avatar || 'https://i.ibb.co/61fJv24/default-avatar.png'}" alt="Avatar de ${author.displayName}" class="post-avatar" loading="lazy">
+                            <img src="${author.avatar || `https://api.dicebear.com/9.x/shapes/svg?seed=${encodeURIComponent(author.handle || author.displayName || 'author')}`}" alt="Avatar de ${author.displayName}" class="post-avatar" loading="lazy">
                             <div class="post-author">
                                 <strong id="post-author-${post.cid}">${author.displayName || author.handle}</strong>
                                 <span class="post-handle">@${author.handle}</span>
@@ -1131,8 +1158,9 @@ const ProfileApp = {
 
     // --- DENTRO DE ProfileApp ---
         checkSupportBanner() {
-            if (!localStorage.getItem('support_banner_dismissed')) {
-                document.getElementById('support-banner').style.display = 'block';
+            const banner = document.getElementById('support-banner');
+            if (banner && !localStorage.getItem('support_banner_dismissed')) {
+                banner.style.display = 'block';
             }
         },
 
@@ -1263,7 +1291,8 @@ const ProfileApp = {
 
 // --- LÓGICA DE BANNER ---
 window.dismissBanner = () => {
-    document.getElementById('support-banner').style.display = 'none';
+    const banner = document.getElementById('support-banner');
+    if (banner) banner.style.display = 'none';
     localStorage.setItem('support_banner_dismissed', 'true');
 };
 

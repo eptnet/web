@@ -1,0 +1,24 @@
+name = "epistecnologia-r2-uploader"
+account_id = "cf8f4bfa9f7fb1c5909ba5a51bf082db"
+main = "src/index.js"
+compatibility_date = "2025-05-01"
+workers_dev = true
+
+# Variables públicas (sin secretos)
+[vars]
+PUBLIC_CDN_URL = "https://cdn.img.epistecnologia.com"
+SUPABASE_URL = "https://seyknzlheaxmwztkfxmk.supabase.co"
+
+# Binding nativo a Cloudflare R2 (sin claves S3 en el Worker)
+[[r2_buckets]]
+binding = "R2_BUCKET"
+bucket_name = "img-ept-cdn"
+
+# Secretos que debes cargar con Wrangler (NO escribir en este archivo):
+#   wrangler secret put SUPABASE_ANON_KEY
+#
+# Opcional: si publicas el Worker bajo un subdominio propio (recomendado),
+# descomenta y ajusta:
+# routes = [
+#   { pattern = "upload.epistecnologia.com/*", zone_name = "epistecnologia.com" }
+# ]

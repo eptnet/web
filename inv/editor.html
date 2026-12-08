@@ -4,8 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Estudio Omnicanal - Epistecnología</title>
-    <link rel="icon" type="image/png" href="https://i.ibb.co/hFRyKrxY/logo-epist-v3-1x1-c.png">
+    <link rel="icon" type="image/png" href="https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png">
     
+    <link rel="stylesheet" href="/inv/css/ept-workspace-tokens.css">
     <link rel="stylesheet" href="/inv/css/dashboard.css">
     <link rel="stylesheet" href="/inv/css/editor.css"> <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
     
@@ -19,7 +20,7 @@
     <header class="studio-topbar">
         <div class="topbar-left">
             <a href="/inv/dashboard.html" class="back-btn" title="Volver al Dashboard"><i class="fa-solid fa-arrow-left"></i></a>
-            <img src="https://i.ibb.co/hFRyKrxY/logo-epist-v3-1x1-c.png" alt="Logo" class="studio-logo hide-on-laptop">
+            <img src="https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png" alt="Logo" class="studio-logo hide-on-laptop">
             
             <div class="project-focus-selector">
                 <label for="active-project-select" title="Proyecto Activo"><i class="fa-solid fa-microscope"></i> <span class="hide-on-laptop">Proyecto:</span></label>
@@ -217,13 +218,15 @@
             <img id="lightbox-img" src="" style="max-width:90%; max-height:70%; border-radius:8px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); margin-bottom: 20px;">
             <div style="display: flex; gap: 15px; flex-wrap: wrap; justify-content: center;">
                 <button onclick="StudioApp.downloadLocalImage()" class="btn-secondary"><i class="fa-solid fa-download"></i> Guardar en PC</button>
-                <button id="upload-imgbb-btn" onclick="StudioApp.uploadToImgBB()" class="btn-primary"><i class="fa-solid fa-cloud-arrow-up"></i> Insertar al Artículo</button>
+                <button id="upload-r2-btn" onclick="StudioApp.uploadToR2()" class="btn-primary"><i class="fa-solid fa-cloud-arrow-up"></i> Insertar al Artículo</button>
             </div>
         </div>
 
     </main>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="/js/r2-uploader.js"></script>
+    <script src="/inv/js/workspace-nav.js"></script>
     <script type="module" src="/inv/js/editor.js"></script>
 </body>
 </html>

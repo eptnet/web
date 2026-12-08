@@ -3,162 +3,457 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Editor de Microsite - Epistecnología</title>
-    
-    <link rel="icon" type="image/png" href="https://i.ibb.co/hFRyKrxY/logo-epist-v3-1x1-c.png">
-    <link rel="stylesheet" href="/inv/css/style-editor.css">
+    <title>Editor de Microsite — Epistecnología</title>
+
+    <link rel="icon" type="image/png" href="https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    <script src="https://cdn.tiny.cloud/1/wac03ii8izevsozn0if0ssfme0syw62i0zw7szp05f8trx3o/tinymce/6/tinymce.min.js" referrerpolicy="origin"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/quill@2/dist/quill.snow.css">
+
+    <link rel="stylesheet" href="/inv/css/ept-workspace-tokens.css">
+    <link rel="stylesheet" href="/inv/css/style-editor.css">
 </head>
-<body>
+<body class="microsite-editor-page" data-workspace-mode="drawer" data-workspace-title="Editor de Microsite">
 
-    <header class="editor-main-header">
-        <a href="/inv/dashboard.html" class="header-logo">
-            <img src="https://i.ibb.co/hFRyKrxY/logo-epist-v3-1x1-c.png" alt="Logo">
-            <span>Editor Visual</span>
-        </a>
-        <nav class="header-nav">
-            <a href="/inv/dashboard.html"><i class="fa-solid fa-table-columns"></i> Dashboard</a>
-            <button id="preview-btn-header" class="btn-header-secondary"><i class="fa-solid fa-eye"></i> Previsualizar</button>
-            <button id="save-btn-header" class="btn-header-primary"><i class="fa-solid fa-cloud-arrow-up"></i> Publicar Cambios</button>
-        </nav>
-    </header>
+    <div id="global-toast" class="toast-hidden"></div>
 
-    <div class="editor-container">
-        <div class="editor-panel">
-            <div class="editor-hero">
-                <h1>Construye tu Legado</h1>
-                <p>Diseña la experiencia inmersiva de tu proyecto científico.</p>
+    <!-- BARRA STICKY DE PUBLICACIÓN Y ESTADO -->
+    <div class="editor-main-header editor-publish-bar">
+        <div class="publish-bar__project">
+            <span class="publish-bar__eyebrow">Microsite de Proyecto</span>
+            <div class="publish-bar__title-row">
+                <h2 id="editor-project-title">Cargando proyecto...</h2>
+                <span id="editor-project-doi" class="ept-badge ept-badge--neutral" style="display: none;">
+                    <i class="fa-solid fa-fingerprint"></i> <span>DOI</span>
+                </span>
             </div>
+        </div>
 
-            <form id="microsite-form">
-                
-                <fieldset class="builder-section">
-                    <legend><i class="fa-solid fa-image text-accent"></i> 1. Impacto Visual (Portada)</legend>
-                    
-                    <div class="form-group">
-                        <label for="cover-headline">Titular Principal:</label>
-                        <div class="input-with-ai">
-                            <input type="text" id="cover-headline" placeholder="Un titular breve y potente...">
-                            <button type="button" class="ai-button" data-target="cover-headline" title="Generar Título con IA"><i class="fa-solid fa-wand-magic-sparkles"></i></button>
-                        </div>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label for="cover-image-url">Imagen de Fondo (Cinemática):</label>
-                        <div class="input-with-upload">
-                            <input type="text" id="cover-image-url" placeholder="Sube una imagen o pega una URL...">
-                            <input type="file" id="file-cover-image" accept="image/*" style="display:none;">
-                            <button type="button" class="btn-upload" onclick="document.getElementById('file-cover-image').click()"><i class="fa-solid fa-cloud-arrow-up"></i> Subir</button>
-                        </div>
-                    </div>
+        <div class="publish-bar__actions">
+            <label class="visibility-toggle" title="Activar o pausar la visibilidad pública del microsite">
+                <span class="switch modern-switch">
+                    <input type="checkbox" id="microsite-is-public">
+                    <span class="slider round"></span>
+                </span>
+                <span id="public-status-text" class="status-text">Privado</span>
+            </label>
 
-                    <div class="form-group">
-                        <label for="seo-image-url">Miniatura para Redes Sociales (SEO):</label>
-                        <div class="input-with-upload">
-                            <input type="text" id="seo-image-url" placeholder="Imagen que se verá al compartir en WhatsApp/Bluesky...">
-                            <input type="file" id="file-seo-image" accept="image/*" style="display:none;">
-                            <button type="button" class="btn-upload" onclick="document.getElementById('file-seo-image').click()"><i class="fa-solid fa-cloud-arrow-up"></i> Subir</button>
-                        </div>
-                    </div>
-                </fieldset>
+            <button type="button" id="copy-microsite-url-btn" class="btn-header-secondary" title="Copiar URL del Microsite">
+                <i class="fa-regular fa-copy"></i> <span>Copiar URL</span>
+            </button>
 
-                <fieldset class="builder-section">
-                    <legend><i class="fa-solid fa-bullseye text-accent"></i> 2. La Esencia (Resumen)</legend>
-                    <div class="form-group">
-                        <div class="flex-between">
-                            <label for="summary-content">Contenido del Proyecto:</label>
-                            <button type="button" class="ai-button-text" id="ai-rewrite-summary" title="Simplificar y mejorar redacción con IA"><i class="fa-solid fa-wand-magic-sparkles"></i> Mejorar con IA</button>
-                        </div>
-                        <textarea id="summary-content" class="tinymce-editor" placeholder="Desarrolla la idea central de tu investigación..."></textarea>
-                    </div>
-                </fieldset>
+            <button type="button" id="preview-btn-header" class="btn-header-secondary" title="Abrir página pública en una nueva pestaña">
+                <i class="fa-solid fa-arrow-up-right-from-square"></i> <span>Ver página pública</span>
+            </button>
 
-                <fieldset class="builder-section readonly-section">
-                    <legend><i class="fa-solid fa-database text-accent"></i> 3. Datos Sincronizados</legend>
-                    <p class="form-hint mb-3">Estos datos se extraen automáticamente de tu base de datos central.</p>
-                    
-                    <div class="sync-grids" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1.5rem;">
-                        <div class="sync-col">
-                            <h5><i class="fa-solid fa-users"></i> Equipo</h5>
-                            <div id="researchers-preview-container" class="preview-grid mini-grid"></div>
-                        </div>
-                        <div class="sync-col">
-                            <h5><i class="fa-solid fa-video"></i> Sesiones</h5>
-                            <div id="sessions-preview-container" class="preview-grid mini-grid"></div>
-                        </div>
-                        <div class="sync-col">
-                            <h5><i class="fa-solid fa-newspaper"></i> Artículos Públicos</h5>
-                            <div id="posts-preview-container" class="preview-grid mini-grid"></div>
-                        </div>
-                    </div>
-
-                    <div class="form-group mt-3">
-                        <label for="associated-event-select">Asignar Evento Principal:</label>
-                        <select id="associated-event-select" class="modern-select">
-                            <option value="">-- Ningún evento asociado --</option>
-                        </select>
-                    </div>
-                </fieldset>
-
-                <fieldset class="builder-section">
-                    <legend><i class="fa-solid fa-cubes text-accent"></i> 4. Constructor de Módulos</legend>
-                    <p class="form-hint mb-3">Añade bloques de contenido y usa las flechas (↑ ↓) para ordenar cómo se verán en la página.</p>
-                    
-                    <div id="custom-modules-container" class="modules-canvas"></div>
-                    
-                    <div class="module-actions-bar">
-                        <span>Añadir bloque:</span>
-                        <button type="button" class="btn-add-mod" data-type="text"><i class="fa-solid fa-align-left"></i> Texto</button>
-                        <button type="button" class="btn-add-mod" data-type="embed"><i class="fa-solid fa-play"></i> Media (Video)</button>
-                        <button type="button" class="btn-add-mod" data-type="subscription"><i class="fa-solid fa-envelope"></i> Suscripción</button>
-                        <button type="button" class="btn-add-mod" data-type="sponsors"><i class="fa-solid fa-handshake"></i> Apoyos</button>
-                        <button type="button" class="btn-add-mod" data-type="timeline"><i class="fa-solid fa-stream"></i> Hitos</button>
-                    </div>
-                </fieldset>
-
-                <fieldset class="builder-section bg-light-panel">
-                    <legend><i class="fa-solid fa-gear text-accent"></i> 5. Configuración de Lanzamiento</legend>
-                    
-                    <div class="settings-grid">
-                        <div class="setting-box">
-                            <label>Diseño y Tema</label>
-                            <select id="template-style-select" class="modern-select mb-2">
-                                <option value="modern">Moderna (Inmersiva)</option>
-                                <option value="classic">Clásica (Bento Estándar)</option>
-                            </select>
-                            <select id="color-palette-select" class="modern-select">
-                                <option value="dark">Cinemático (Oscuro)</option>
-                                <option value="default">Agencia (Claro)</option>
-                                <option value="sand">Académico (Arena)</option>
-                            </select>
-                        </div>
-
-                        <div class="setting-box">
-                            <label>Enlace del Proyecto (Slug)</label>
-                            <div class="slug-editor">
-                                <span class="slug-prefix">epistecnologia.com/p/</span>
-                                <input type="text" id="project-slug" placeholder="mi-proyecto-increible">
-                            </div>
-                            <p class="form-hint" style="font-size:0.75rem; margin-top:5px;">Usa solo letras minúsculas, números y guiones medios (-).</p>
-                        </div>
-
-                        <div class="setting-box flex-center-col">
-                            <label style="text-align:center;">Estado del Microsite</label>
-                            <label class="switch modern-switch">
-                                <input type="checkbox" id="microsite-is-public">
-                                <span class="slider round"></span>
-                            </label>
-                            <span id="public-status-text" class="status-text mt-2">Borrador Privado</span>
-                        </div>
-                    </div>
-                </fieldset>
-
-            </form>
+            <button type="button" id="save-btn-header" class="btn-header-primary">
+                <i class="fa-solid fa-cloud-arrow-up"></i> <span>Guardar cambios</span>
+            </button>
         </div>
     </div>
 
+    <main class="editor-container">
+        <div class="editor-panel">
+
+            <!-- NAVEGACIÓN GUIADA EN 4 PASOS -->
+            <nav class="editor-stepper" role="tablist" aria-label="Pasos del editor de microsite">
+                <button type="button" class="stepper-tab active" role="tab" aria-selected="true" data-step="step-identity">
+                    <span class="stepper-num">1</span>
+                    <span class="stepper-copy">
+                        <strong>Identidad y Portada</strong>
+                        <small>Titular, imágenes y URL</small>
+                    </span>
+                </button>
+                <button type="button" class="stepper-tab" role="tab" aria-selected="false" data-step="step-content">
+                    <span class="stepper-num">2</span>
+                    <span class="stepper-copy">
+                        <strong>Resumen y Módulos</strong>
+                        <small>Contenido Quill y bloques</small>
+                    </span>
+                </button>
+                <button type="button" class="stepper-tab" role="tab" aria-selected="false" data-step="step-ecosystem">
+                    <span class="stepper-num">3</span>
+                    <span class="stepper-copy">
+                        <strong>Conexiones</strong>
+                        <small>Evento, equipo y artículos</small>
+                    </span>
+                </button>
+                <button type="button" class="stepper-tab" role="tab" aria-selected="false" data-step="step-design">
+                    <span class="stepper-num">4</span>
+                    <span class="stepper-copy">
+                        <strong>Diseño y Plantilla</strong>
+                        <small>Estilo editorial y paleta</small>
+                    </span>
+                </button>
+            </nav>
+
+            <form id="microsite-form">
+
+                <!-- =========================================================
+                     PASO 1: IDENTIDAD Y PORTADA
+                     ========================================================= -->
+                <section id="step-identity" class="editor-step active" role="tabpanel">
+                    <fieldset class="builder-section">
+                        <div class="section-head">
+                            <div>
+                                <span class="section-kicker">Paso 1 de 4</span>
+                                <h3>Identidad y Portada</h3>
+                                <p class="form-hint">Define el titular principal, las imágenes de portada/SEO y la dirección permanente de tu proyecto.</p>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="cover-headline">Titular principal de portada</label>
+                            <div class="input-with-ai">
+                                <input type="text" id="cover-headline" placeholder="Un titular breve, claro y riguroso para tu proyecto...">
+                                <button type="button" class="ai-button" data-target="cover-headline" title="Sugerir titular con IA">
+                                    <i class="fa-solid fa-wand-magic-sparkles"></i> <span>Sugerir IA</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="project-slug">Dirección pública del microsite (Slug)</label>
+                            <div class="slug-editor">
+                                <span class="slug-prefix">epistecnologia.com/p/</span>
+                                <input type="text" id="project-slug" placeholder="mi-proyecto-investigacion">
+                            </div>
+                            <p class="form-hint">Usa solo letras minúsculas, números y guiones medios (-). También se abrirá en <code>/site.html?slug=...</code>.</p>
+                        </div>
+
+                        <div class="media-upload-grid">
+                            <div class="media-upload-card">
+                                <label for="cover-image-url">Imagen de portada (Hero 16:9)</label>
+                                <div class="media-preview-frame" id="cover-preview-frame">
+                                    <img id="cover-preview-img" src="" alt="Vista previa de portada" style="display: none;">
+                                    <div class="media-preview-empty" id="cover-preview-empty">
+                                        <i class="fa-regular fa-image"></i>
+                                        <span>Sin imagen (se usará portada tipográfica editorial)</span>
+                                    </div>
+                                </div>
+                                <div class="input-with-upload">
+                                    <input type="text" id="cover-image-url" placeholder="Sube una imagen o pega una URL...">
+                                    <input type="file" id="file-cover-image" accept="image/*" style="display:none;">
+                                    <button type="button" class="btn-upload" onclick="document.getElementById('file-cover-image').click()">
+                                        <i class="fa-solid fa-cloud-arrow-up"></i> Subir
+                                    </button>
+                                </div>
+                                <p class="form-hint">Recomendado: 1920×1080 px (JPG o WebP). Subida directa a Cloudflare R2.</p>
+                            </div>
+
+                            <div class="media-upload-card">
+                                <label for="seo-image-url">Miniatura para redes sociales (SEO / Open Graph)</label>
+                                <div class="media-preview-frame" id="seo-preview-frame">
+                                    <img id="seo-preview-img" src="" alt="Vista previa SEO" style="display: none;">
+                                    <div class="media-preview-empty" id="seo-preview-empty">
+                                        <i class="fa-solid fa-share-nodes"></i>
+                                        <span>Imagen visible al compartir en WhatsApp, LinkedIn y Bluesky</span>
+                                    </div>
+                                </div>
+                                <div class="input-with-upload">
+                                    <input type="text" id="seo-image-url" placeholder="Sube una miniatura o pega una URL...">
+                                    <input type="file" id="file-seo-image" accept="image/*" style="display:none;">
+                                    <button type="button" class="btn-upload" onclick="document.getElementById('file-seo-image').click()">
+                                        <i class="fa-solid fa-cloud-arrow-up"></i> Subir
+                                    </button>
+                                </div>
+                                <p class="form-hint">Recomendado: 1200×630 px para una vista previa limpia al compartir.</p>
+                            </div>
+                        </div>
+                    </fieldset>
+
+                    <div class="step-footer-nav">
+                        <span></span>
+                        <button type="button" class="btn-step-next" data-goto="step-content">
+                            Siguiente: Resumen y Módulos <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- =========================================================
+                     PASO 2: RESUMEN Y MÓDULOS
+                     ========================================================= -->
+                <section id="step-content" class="editor-step" role="tabpanel">
+                    <fieldset class="builder-section">
+                        <div class="section-head">
+                            <div>
+                                <span class="section-kicker">Paso 2 de 4</span>
+                                <h3>Resumen del Proyecto</h3>
+                                <p class="form-hint">Redacta el propósito, metodología y hallazgos clave en un tono claro para investigadores y público general.</p>
+                            </div>
+                            <button type="button" class="ai-button-text" id="ai-rewrite-summary" data-target="summary-content" title="Simplificar y mejorar redacción con IA">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i> Mejorar con IA
+                            </button>
+                        </div>
+
+                        <div class="form-group mb-0">
+                            <div id="summary-content" class="quill-editor-host"></div>
+                        </div>
+                    </fieldset>
+
+                    <fieldset class="builder-section">
+                        <div class="section-head">
+                            <div>
+                                <h3>Módulos Personalizados</h3>
+                                <p class="form-hint">Añade bloques opcionales para enriquecer la página. Puedes plegarlos o reordenarlos con las flechas (↑ ↓).</p>
+                            </div>
+                        </div>
+
+                        <div id="custom-modules-container" class="modules-canvas"></div>
+
+                        <div class="module-actions-bar">
+                            <span class="module-actions-label"><i class="fa-solid fa-plus-circle"></i> Añadir bloque:</span>
+                            <button type="button" class="btn-add-mod" data-type="text"><i class="fa-solid fa-align-left"></i> Texto</button>
+                            <button type="button" class="btn-add-mod" data-type="embed"><i class="fa-solid fa-play"></i> Video / Embed</button>
+                            <button type="button" class="btn-add-mod" data-type="subscription"><i class="fa-solid fa-envelope"></i> Suscripción</button>
+                            <button type="button" class="btn-add-mod" data-type="sponsors"><i class="fa-solid fa-handshake"></i> Patrocinadores</button>
+                            <button type="button" class="btn-add-mod" data-type="timeline"><i class="fa-solid fa-stream"></i> Timeline</button>
+                        </div>
+                    </fieldset>
+
+                    <div class="step-footer-nav">
+                        <button type="button" class="btn-step-prev" data-goto="step-identity">
+                            <i class="fa-solid fa-arrow-left"></i> Identidad y Portada
+                        </button>
+                        <button type="button" class="btn-step-next" data-goto="step-ecosystem">
+                            Siguiente: Conexiones <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- =========================================================
+                     PASO 3: CONEXIONES DEL ECOSISTEMA
+                     ========================================================= -->
+                <section id="step-ecosystem" class="editor-step" role="tabpanel">
+                    <fieldset class="builder-section">
+                        <div class="section-head">
+                            <div>
+                                <span class="section-kicker">Paso 3 de 4</span>
+                                <h3>Evento Principal Asociado</h3>
+                                <p class="form-hint">
+                                    Vincula aquí un congreso, seminario o evento creado desde la sección <strong>Eventos</strong> de tu Dashboard.
+                                    Si el proyecto además tiene sesiones individuales de LiveRoom, el microsite público mostrará <strong>ambos</strong> con jerarquía clara.
+                                </p>
+                            </div>
+                            <a href="/inv/event-editor.html" target="_blank" rel="noopener noreferrer" class="btn-header-secondary">
+                                <i class="fa-solid fa-calendar-plus"></i> Crear / Editar Evento
+                            </a>
+                        </div>
+
+                        <div class="form-group mb-0">
+                            <label for="associated-event-select">Seleccionar evento principal</label>
+                            <select id="associated-event-select" class="modern-select">
+                                <option value="">-- Ningún evento asociado --</option>
+                            </select>
+                        </div>
+                    </fieldset>
+
+                    <fieldset class="builder-section readonly-section">
+                        <div class="section-head">
+                            <div>
+                                <h3>Datos Sincronizados Automáticamente</h3>
+                                <p class="form-hint">Estos bloques se alimentan en tiempo real desde tu perfil, sesiones de LiveRoom y artículos publicados vinculados a este proyecto.</p>
+                            </div>
+                        </div>
+
+                        <div class="sync-grids">
+                            <div class="sync-col">
+                                <div class="sync-col__header">
+                                    <h5><i class="fa-solid fa-users"></i> Equipo</h5>
+                                    <span id="researchers-count" class="sync-count-badge">0</span>
+                                </div>
+                                <div id="researchers-search-wrap" class="sync-search-wrap" style="display: none;">
+                                    <i class="fa-solid fa-magnifying-glass"></i>
+                                    <input type="text" id="researchers-search-input" class="sync-search-input" placeholder="Filtrar equipo...">
+                                </div>
+                                <div id="researchers-preview-container" class="preview-grid mini-grid sync-list-viewport"></div>
+                                <button type="button" id="researchers-toggle-btn" class="sync-toggle-btn" style="display: none;"></button>
+                                <div class="sync-col__footer">
+                                    <a href="/inv/profile.html?tab=tab-invitaciones" target="_blank" rel="noopener noreferrer" class="sync-action-btn">
+                                        <i class="fa-solid fa-user-plus"></i> Invitar colegas
+                                    </a>
+                                </div>
+                            </div>
+
+                            <div class="sync-col">
+                                <div class="sync-col__header">
+                                    <h5><i class="fa-solid fa-video"></i> Sesiones LiveRoom</h5>
+                                    <span id="sessions-count" class="sync-count-badge">0</span>
+                                </div>
+                                <div id="sessions-search-wrap" class="sync-search-wrap" style="display: none;">
+                                    <i class="fa-solid fa-magnifying-glass"></i>
+                                    <input type="text" id="sessions-search-input" class="sync-search-input" placeholder="Filtrar sesiones...">
+                                </div>
+                                <div id="sessions-preview-container" class="preview-grid mini-grid sync-list-viewport"></div>
+                                <button type="button" id="sessions-toggle-btn" class="sync-toggle-btn" style="display: none;"></button>
+                                <div class="sync-col__footer">
+                                    <button type="button" id="btn-create-session-from-microsite" class="sync-action-btn">
+                                        <i class="fa-solid fa-plus"></i> Crear sesión
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="sync-col">
+                                <div class="sync-col__header">
+                                    <h5><i class="fa-solid fa-newspaper"></i> Artículos Publicados</h5>
+                                    <span id="posts-count" class="sync-count-badge">0</span>
+                                </div>
+                                <div id="posts-search-wrap" class="sync-search-wrap" style="display: none;">
+                                    <i class="fa-solid fa-magnifying-glass"></i>
+                                    <input type="text" id="posts-search-input" class="sync-search-input" placeholder="Filtrar artículos...">
+                                </div>
+                                <div id="posts-preview-container" class="preview-grid mini-grid sync-list-viewport"></div>
+                                <button type="button" id="posts-toggle-btn" class="sync-toggle-btn" style="display: none;"></button>
+                                <div class="sync-col__footer">
+                                    <button type="button" id="btn-write-post-from-microsite" class="sync-action-btn">
+                                        <i class="fa-solid fa-pen-nib"></i> Escribir artículo
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </fieldset>
+
+                    <div class="step-footer-nav">
+                        <button type="button" class="btn-step-prev" data-goto="step-content">
+                            <i class="fa-solid fa-arrow-left"></i> Resumen y Módulos
+                        </button>
+                        <button type="button" class="btn-step-next" data-goto="step-design">
+                            Siguiente: Diseño y Plantilla <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- =========================================================
+                     PASO 4: DISEÑO Y PLANTILLA (TARJETAS VISUALES)
+                     ========================================================= -->
+                <section id="step-design" class="editor-step" role="tabpanel">
+                    <fieldset class="builder-section">
+                        <div class="section-head">
+                            <div>
+                                <span class="section-kicker">Paso 4 de 4</span>
+                                <h3>Plantilla Editorial</h3>
+                                <p class="form-hint">Elige cómo se estructurará la portada y la grilla de contenido en la vista pública del microsite.</p>
+                            </div>
+                        </div>
+
+                        <select id="template-style-select" class="visually-hidden-select" aria-label="Plantilla editorial">
+                            <option value="modern">Moderna (Inmersiva)</option>
+                            <option value="classic">Clásica (Revista Editorial)</option>
+                        </select>
+
+                        <div class="visual-picker-grid visual-picker-grid--2" role="radiogroup" aria-label="Selector de plantilla">
+                            <button type="button" class="visual-choice-card" data-picker="template" data-value="modern">
+                                <div class="tpl-wireframe tpl-wireframe--modern" aria-hidden="true">
+                                    <div class="wf-hero"><span></span></div>
+                                    <div class="wf-bento">
+                                        <div class="wf-col-8"></div>
+                                        <div class="wf-col-4"></div>
+                                    </div>
+                                </div>
+                                <div class="visual-choice-meta">
+                                    <strong>Moderna (Inmersiva)</strong>
+                                    <small>Portada amplia con superposición sutil y grilla Bento asimétrica de lectura.</small>
+                                </div>
+                                <span class="choice-check"><i class="fa-solid fa-circle-check"></i></span>
+                            </button>
+
+                            <button type="button" class="visual-choice-card" data-picker="template" data-value="classic">
+                                <div class="tpl-wireframe tpl-wireframe--classic" aria-hidden="true">
+                                    <div class="wf-hero-classic"><span></span></div>
+                                    <div class="wf-editorial-col">
+                                        <div class="wf-line"></div>
+                                        <div class="wf-line short"></div>
+                                    </div>
+                                </div>
+                                <div class="visual-choice-meta">
+                                    <strong>Clásica (Revista Académica)</strong>
+                                    <small>Cabecera editorial sobria, divisores de 1px y lectura centrada tipo monografía.</small>
+                                </div>
+                                <span class="choice-check"><i class="fa-solid fa-circle-check"></i></span>
+                            </button>
+                        </div>
+                    </fieldset>
+
+                    <fieldset class="builder-section">
+                        <div class="section-head">
+                            <div>
+                                <h3>Paleta de Color</h3>
+                                <p class="form-hint">Define la atmósfera cromática predeterminada (los lectores también podrán alternar claro/oscuro desde la barra superior).</p>
+                            </div>
+                        </div>
+
+                        <select id="color-palette-select" class="visually-hidden-select" aria-label="Paleta de color">
+                            <option value="dark">Cinemático (Oscuro)</option>
+                            <option value="default">Editorial (Claro Papel)</option>
+                            <option value="sand">Académico (Arena Cálida)</option>
+                        </select>
+
+                        <div class="visual-picker-grid visual-picker-grid--3" role="radiogroup" aria-label="Selector de paleta de color">
+                            <button type="button" class="visual-choice-card" data-picker="palette" data-value="dark">
+                                <div class="palette-swatch-strip" aria-hidden="true">
+                                    <span style="background: #0f1012;"></span>
+                                    <span style="background: #181a1f;"></span>
+                                    <span style="background: #e04638;"></span>
+                                    <span style="background: #f5f3ef;"></span>
+                                </div>
+                                <div class="visual-choice-meta">
+                                    <strong>Cinemático (Oscuro)</strong>
+                                    <small>Fondo grafito profundo con alto contraste y acento carmesí.</small>
+                                </div>
+                                <span class="choice-check"><i class="fa-solid fa-circle-check"></i></span>
+                            </button>
+
+                            <button type="button" class="visual-choice-card" data-picker="palette" data-value="default">
+                                <div class="palette-swatch-strip" aria-hidden="true">
+                                    <span style="background: #faf8f5;"></span>
+                                    <span style="background: #ffffff;"></span>
+                                    <span style="background: #b72a1e;"></span>
+                                    <span style="background: #141413;"></span>
+                                </div>
+                                <div class="visual-choice-meta">
+                                    <strong>Editorial (Claro Papel)</strong>
+                                    <small>Papel hueso luminoso y tinta oscura estilo revista científica.</small>
+                                </div>
+                                <span class="choice-check"><i class="fa-solid fa-circle-check"></i></span>
+                            </button>
+
+                            <button type="button" class="visual-choice-card" data-picker="palette" data-value="sand">
+                                <div class="palette-swatch-strip" aria-hidden="true">
+                                    <span style="background: #f3ede2;"></span>
+                                    <span style="background: #fcfaf6;"></span>
+                                    <span style="background: #9a3412;"></span>
+                                    <span style="background: #292524;"></span>
+                                </div>
+                                <div class="visual-choice-meta">
+                                    <strong>Académico (Arena)</strong>
+                                    <small>Tonos pergamino cálidos y acento terracota para lectura prolongada.</small>
+                                </div>
+                                <span class="choice-check"><i class="fa-solid fa-circle-check"></i></span>
+                            </button>
+                        </div>
+                    </fieldset>
+
+                    <div class="step-footer-nav">
+                        <button type="button" class="btn-step-prev" data-goto="step-ecosystem">
+                            <i class="fa-solid fa-arrow-left"></i> Conexiones
+                        </button>
+                        <button type="button" id="save-btn-footer" class="btn-header-primary">
+                            <i class="fa-solid fa-cloud-arrow-up"></i> Guardar cambios
+                        </button>
+                    </div>
+                </section>
+
+            </form>
+        </div>
+    </main>
+
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/quill@2/dist/quill.js"></script>
+    <script src="/js/r2-uploader.js"></script>
+    <script src="/inv/js/workspace-nav.js"></script>
+    <script src="/inv/js/quill-helper.js"></script>
     <script src="/inv/js/microsite-editor.js"></script>
 </body>
 </html>

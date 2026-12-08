@@ -6,7 +6,6 @@ const NoocApp = {
     supabase: null,
     user: null,
     userProfile: null,
-    IMGBB_KEY: "89d606fc7588367140913f93a4c89785",
     
     courseData: { thumbnail_url: null },
     modules: [], 
@@ -21,7 +20,7 @@ const NoocApp = {
     async init() {
         const SUPABASE_URL = 'https://seyknzlheaxmwztkfxmk.supabase.co';
         const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNleWtuemxoZWF4bXd6dGtmeG1rIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDkyNjc5MTQsImV4cCI6MjA2NDg0MzkxNH0.waUUTIWH_p6wqlYVmh40s4ztG84KBPM_Ut4OFF6WC4E';
-        this.supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        this.supabase = window.supabaseClient || window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
         
         const { data: { session } } = await this.supabase.auth.getSession();
         if (!session) { window.location.href = '/'; return; }
@@ -41,11 +40,14 @@ const NoocApp = {
     },
 
     setupListeners() {
-        document.getElementById('thumbnail-upload-box')?.addEventListener('click', () => this.uploadImageToImgBB());
+        document.getElementById('thumbnail-upload-box')?.addEventListener('click', () => this.uploadCourseThumbnail());
         
         document.getElementById('course-thumbnail-url')?.addEventListener('input', async (e) => {
             const url = e.target.value.trim();
-            if (url.startsWith('http')) {
+            const isValid = window.R2Uploader
+                ? window.R2Uploader.validateImageUrl(url).valid
+                : url.startsWith('http');
+            if (isValid) {
                 this.courseData.thumbnail_url = url;
                 document.getElementById('thumbnail-upload-box').innerHTML = `<img src="${url}" style="width:100%; border-radius:8px; display:block; object-fit:cover; height:100%;">`;
                 this.rawImageBlob = url;
@@ -159,7 +161,7 @@ const NoocApp = {
         try {
             const cleanPrompt = `${promptInput}, cinematic, highly detailed, 4k, no text, no watermarks`;
             const { data: imgData, error } = await this.supabase.functions.invoke('generate-image', { 
-                body: { prompt: cleanPrompt, style: 'photographic', ratio: '16:9', engine: 'flux' } 
+                body: { prompt: cleanPrompt, style: 'realistic', ratio: '16:9', engine: 'flux' } 
             });
             
             if (error) throw error;
@@ -210,7 +212,7 @@ const NoocApp = {
             });
 
             const baseImg = await loadImage(this.rawImageBlob);
-            const logoEdu = await loadImage('https://i.ibb.co/DHyTWkH0/LOGO-EDU.png');
+            const logoEdu = await loadImage('https://cdn.img.epistecnologia.com/assets/brand/logo-edu.png');
 
             const canvas = document.createElement('canvas');
             canvas.width = 1280; canvas.height = 720; 
@@ -300,31 +302,30 @@ const NoocApp = {
         }
     },
 
-    // --- 4. SUBIR A IMGBB ---
+    // --- 4. SUBIR PORTADA A CLOUDFLARE R2 ---
     async uploadGeneratedImage(e) {
         const btn = e.target;
         btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Subiendo a la Nube...';
         btn.disabled = true;
 
         try {
-            const base64Clean = document.getElementById('ai-gallery-img').src.split(',')[1];
-            const formData = new FormData();
-            formData.append("image", base64Clean);
-            
-            const response = await fetch(`https://api.imgbb.com/1/upload?key=${this.IMGBB_KEY}`, { method: "POST", body: formData });
-            if (!response.ok) throw new Error("Fallo ImgBB");
-            const data = await response.json();
+            const imgSrc = document.getElementById('ai-gallery-img').src;
+            const { url } = await window.R2Uploader.uploadFile(imgSrc, {
+                folder: 'nooc',
+                supabase: this.supabase,
+                filename: 'nooc-portada-ia',
+            });
             
             const urlInput = document.getElementById('course-thumbnail-url');
-            if (urlInput) urlInput.value = data.data.url;
+            if (urlInput) urlInput.value = url;
             
-            this.courseData.thumbnail_url = data.data.url;
-            document.getElementById('thumbnail-upload-box').innerHTML = `<img src="${data.data.url}" style="width:100%; border-radius:8px; display:block; object-fit:cover; height:100%;">`;
+            this.courseData.thumbnail_url = url;
+            document.getElementById('thumbnail-upload-box').innerHTML = `<img src="${url}" style="width:100%; border-radius:8px; display:block; object-fit:cover; height:100%;">`;
             
             document.getElementById('ai-gallery').style.display = 'none';
             alert("¡Portada anclada al curso con éxito!");
         } catch(err) {
-            alert("Error subiendo la imagen.");
+            alert(err.message || "Error subiendo la imagen.");
         } finally { 
             btn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> Guardar Portada'; 
             btn.disabled = false; 
@@ -361,7 +362,7 @@ const NoocApp = {
                         postLink: courseUrl,
                         linkTitle: `NOOC: ${title}`,
                         linkDescription: document.getElementById('course-description')?.value || 'Inscríbete, aprende y valida tu conocimiento.',
-                        linkThumb: this.courseData?.thumbnail_url || 'https://i.ibb.co/BV0dKC2h/Portada-EPT-WEB.jpg'
+                        linkThumb: this.courseData?.thumbnail_url || 'https://cdn.img.epistecnologia.com/assets/covers/portada-ept-web.jpg'
                     }
                 });
                 if (troncoError || !tronco?.success) throw new Error("Error con Bluesky al crear el Tronco.");
@@ -375,7 +376,7 @@ const NoocApp = {
                 description: document.getElementById('course-description')?.value || null,
                 institution_name: isInstActive ? document.getElementById('inst-name')?.value : null,
                 institution_logo: isInstActive ? document.getElementById('inst-logo')?.value : null,
-                thumbnail_url: this.courseData?.thumbnail_url || 'https://i.ibb.co/BV0dKC2h/Portada-EPT-WEB.jpg',
+                thumbnail_url: this.courseData?.thumbnail_url || 'https://cdn.img.epistecnologia.com/assets/covers/portada-ept-web.jpg',
                 created_by: this.user.id, 
                 is_published: isPublished,
                 bsky_uri: bskyUri, bsky_cid: bskyCid,
@@ -682,10 +683,17 @@ const NoocApp = {
                     config: {
                         uploader: {
                             uploadByFile: async (file) => {
-                                const formData = new FormData(); formData.append('image', file);
-                                const res = await fetch(`https://api.imgbb.com/1/upload?key=${this.IMGBB_KEY}`, { method: 'POST', body: formData });
-                                const data = await res.json();
-                                return { success: 1, file: { url: data.data.url } };
+                                try {
+                                    const { url } = await window.R2Uploader.uploadFile(file, {
+                                        folder: 'nooc',
+                                        supabase: this.supabase,
+                                    });
+                                    return { success: 1, file: { url } };
+                                } catch (err) {
+                                    console.error('Error subiendo imagen de lección a R2:', err);
+                                    alert(err.message || 'Error al subir la imagen.');
+                                    return { success: 0, file: { url: null } };
+                                }
                             }
                         }
                     }
@@ -694,25 +702,26 @@ const NoocApp = {
         });
     },
 
-    async uploadImageToImgBB() {
-        const input = document.createElement('input'); input.type = 'file'; input.accept = 'image/*';
+    async uploadCourseThumbnail() {
+        const input = document.createElement('input'); input.type = 'file'; input.accept = 'image/jpeg,image/png,image/webp,image/gif,image/avif';
         input.onchange = async (e) => {
-            const file = e.target.files[0]; if(!file) return;
+            const file = e.target.files[0]; if(!file || !window.R2Uploader) return;
             const box = document.getElementById('thumbnail-upload-box');
             box.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Subiendo...';
-            const formData = new FormData(); formData.append('image', file);
             try {
-                const res = await fetch(`https://api.imgbb.com/1/upload?key=${this.IMGBB_KEY}`, { method: 'POST', body: formData });
-                const data = await res.json();
-                this.courseData.thumbnail_url = data.data.url;
-                if(document.getElementById('course-thumbnail-url')) document.getElementById('course-thumbnail-url').value = data.data.url;
-                box.innerHTML = `<img src="${data.data.url}" style="width:100%; border-radius:8px; display:block; object-fit:cover; height:100%;">`;
+                const { url } = await window.R2Uploader.uploadFile(file, {
+                    folder: 'nooc',
+                    supabase: this.supabase,
+                });
+                this.courseData.thumbnail_url = url;
+                if(document.getElementById('course-thumbnail-url')) document.getElementById('course-thumbnail-url').value = url;
+                box.innerHTML = `<img src="${url}" style="width:100%; border-radius:8px; display:block; object-fit:cover; height:100%;">`;
                 
-                this.rawImageBlob = data.data.url;
-                document.getElementById('ai-gallery-img').src = data.data.url;
+                this.rawImageBlob = url;
+                document.getElementById('ai-gallery-img').src = url;
                 document.getElementById('ai-gallery').style.display = 'block';
 
-            } catch (err) { alert("Error al subir imagen"); box.innerHTML = 'Error'; }
+            } catch (err) { alert(err.message || "Error al subir imagen"); box.innerHTML = 'Error'; }
         };
         input.click();
     }

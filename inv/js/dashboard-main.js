@@ -52,14 +52,17 @@ const App = {
             .select('*', { count: 'exact', head: true })
             .eq('user_id', this.userId);
             
-        this.hasProjects = count > 0;
-        this.isAdmin = this.userProfile.role === 'admin';
+        this.projectsCount = count || 0;
+        this.hasProjects = this.projectsCount > 0;
+        this.isAdmin = this.userProfile.role === 'admin' || this.userProfile.is_admin === true;
         // -------------------------------------
 
         // --- NUEVO: OCULTAR BOTONES DE ADMINISTRADOR ---
         if (!this.isAdmin) {
+            const adminGroup = document.getElementById('sidebar-admin-group');
             const commLink = document.querySelector('.nav-link[data-section="community-section"]');
             const contLink = document.querySelector('.nav-link[data-section="content-section"]');
+            if (adminGroup) adminGroup.style.display = 'none';
             if (commLink) commLink.style.display = 'none';
             if (contLink) contLink.style.display = 'none';
         }
@@ -72,7 +75,8 @@ const App = {
         // Inicializar UI General
         Header.init(this.userProfile);
         Navigation.init(); // Esto renderiza el home-section y bsky-status-container
-        
+        DashboardWorkspace.hydrate(this.userProfile, this.projectsCount);
+
         // CAMBIO: Agregamos el await para que espere la respuesta de la red social
         await BlueskyIntegration.init(); 
     }
@@ -168,8 +172,6 @@ const BlueskyIntegration = {
                     <p class="status-msg">Tus publicaciones serán realizadas por 🤖EPT Bot</p>
                     <button class="btn-secondary btn-sm" id="open-bsky-modal" style="margin-top:10px;">Conectar mi Bluesky</button>
                 `;
-                // Re-vinculamos el evento al nuevo botón
-                document.getElementById('open-bsky-modal')?.addEventListener('click', () => this.openConnectModal());
             }
         } catch (error) {
             console.error("Error al verificar Bluesky:", error);
@@ -180,7 +182,6 @@ const BlueskyIntegration = {
                 </div>
                 <button class="btn-secondary btn-sm" id="open-bsky-modal" style="margin-top:10px;">Reintentar Conexión</button>
             `;
-            document.getElementById('open-bsky-modal')?.addEventListener('click', () => this.openConnectModal());
         }
     },
 
@@ -219,18 +220,12 @@ const BlueskyIntegration = {
         modalContainer.querySelector('.modal-overlay').addEventListener('click', (e) => {
             if (e.target.classList.contains('modal-overlay')) closeModal();
         });
-
-        // 5. Conectar el botón Azul de OAuth
-        const oauthBtn = modalContainer.querySelector('#bsky-oauth-start-btn');
-        if (oauthBtn) {
-            // Pasamos el evento (e) para que handleConnectSubmit lo procese
-            oauthBtn.addEventListener('click', (e) => this.handleConnectSubmit(e));
-        }
     },
 
     async handleConnectSubmit(e) {
         e.preventDefault();
-        const btn = e.currentTarget;
+        const btn = e.target?.closest?.('#bsky-oauth-start-btn') || document.getElementById('bsky-oauth-start-btn');
+        if (!btn || btn.disabled) return;
         btn.disabled = true;
         btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Redirigiendo...';
 
@@ -262,6 +257,113 @@ const Header = {
         if (el) el.textContent = `Panel de ${nombre}`;
     }
 };
+
+// Hidratación contextual del Bento Summary Header y Sidebar Footer
+const DashboardWorkspace = {
+    hydrate(profile, projectsCount) {
+        const displayName = profile.display_name || profile.full_name || 'Investigador';
+        const username = (profile.username || '').trim();
+        const seed = encodeURIComponent(username || profile.id || 'ept');
+        const avatarUrl = profile.avatar_url || `https://api.dicebear.com/9.x/shapes/svg?seed=${seed}`;
+        const publicHref = username ? `/@${username}` : '/';
+
+        // Sidebar footer & public link
+        const avatarEl = document.getElementById('sidebar-user-avatar');
+        const nameEl = document.getElementById('sidebar-user-name');
+        const handleEl = document.getElementById('sidebar-user-handle');
+        const publicSidebarLink = document.getElementById('sidebar-public-profile-link');
+
+        if (avatarEl) avatarEl.src = avatarUrl;
+        if (nameEl) nameEl.textContent = displayName;
+        if (handleEl) handleEl.textContent = username ? `@${username}` : 'Completar perfil';
+        if (publicSidebarLink) {
+            publicSidebarLink.href = publicHref;
+            publicSidebarLink.title = username ? `Ver perfil público (@${username})` : 'Ver sitio público';
+        }
+
+        // Bento Summary Header pills
+        const projectsCountEl = document.getElementById('dashboard-projects-count');
+        if (projectsCountEl) projectsCountEl.textContent = String(projectsCount || 0);
+
+        const publicPill = document.getElementById('dashboard-public-pill');
+        if (publicPill) {
+            publicPill.href = publicHref;
+            publicPill.innerHTML = username
+                ? `<i class="fa-solid fa-globe"></i> /@${username}`
+                : '<i class="fa-solid fa-globe"></i> Sitio público';
+        }
+
+        const orcidPill = document.getElementById('dashboard-orcid-pill');
+        if (orcidPill) {
+            const orcidId = (profile.orcid || profile.orcid_id || '').trim();
+            if (orcidId) {
+                orcidPill.className = 'ept-badge ept-badge--success';
+                orcidPill.innerHTML = `<i class="fa-brands fa-orcid"></i> ORCID ${orcidId}`;
+            } else {
+                orcidPill.className = 'ept-badge ept-badge--warning';
+                orcidPill.innerHTML = '<i class="fa-brands fa-orcid"></i> ORCID sin vincular';
+            }
+        }
+    },
+
+    syncSidebarAria() {
+        const toggleBtn = document.getElementById('mobile-sidebar-toggle');
+        const sidebar = document.getElementById('dashboard-sidebar');
+        if (!toggleBtn || !sidebar) return;
+        const isMobile = window.matchMedia('(max-width: 1024px)').matches;
+        if (isMobile) {
+            toggleBtn.setAttribute('aria-expanded', sidebar.classList.contains('is-open') ? 'true' : 'false');
+        } else {
+            toggleBtn.setAttribute('aria-expanded', document.body.classList.contains('ept-ws-collapsed') ? 'false' : 'true');
+        }
+    },
+
+    closeMobileSidebar() {
+        const sidebar = document.getElementById('dashboard-sidebar');
+        const backdrop = document.getElementById('sidebar-backdrop');
+        if (sidebar) sidebar.classList.remove('is-open');
+        if (backdrop) backdrop.classList.remove('is-open');
+        document.body.classList.remove('ept-ws-drawer-open');
+        this.syncSidebarAria();
+    },
+
+    toggleMobileSidebar() {
+        const sidebar = document.getElementById('dashboard-sidebar');
+        const backdrop = document.getElementById('sidebar-backdrop');
+        if (!sidebar) return;
+
+        const isMobile = window.matchMedia('(max-width: 1024px)').matches;
+        if (!isMobile) {
+            // Escritorio (>1024px): colapsar/expandir Sidebar suavemente SIN backdrop
+            this.closeMobileSidebar();
+            document.body.classList.toggle('ept-ws-collapsed');
+            this.syncSidebarAria();
+            return;
+        }
+
+        // Móvil y Tablet (<=1024px): abrir/cerrar como drawer sobre backdrop desenfocado
+        const willOpen = !sidebar.classList.contains('is-open');
+        sidebar.classList.toggle('is-open', willOpen);
+        if (backdrop) backdrop.classList.toggle('is-open', willOpen);
+        document.body.classList.toggle('ept-ws-drawer-open', willOpen);
+        this.syncSidebarAria();
+    }
+};
+
+// Limpieza de drawer/backdrop al cruzar 1024px y tecla Escape
+(() => {
+    const mobileMq = window.matchMedia('(max-width: 1024px)');
+    const handleViewportChange = () => DashboardWorkspace.closeMobileSidebar();
+    if (typeof mobileMq.addEventListener === 'function') {
+        mobileMq.addEventListener('change', handleViewportChange);
+    } else if (typeof mobileMq.addListener === 'function') {
+        mobileMq.addListener(handleViewportChange);
+    }
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') DashboardWorkspace.closeMobileSidebar();
+    });
+    document.addEventListener('DOMContentLoaded', () => DashboardWorkspace.syncSidebarAria());
+})();
 
 // ==========================================
 // TEMA Y EVENTOS GLOBALES
@@ -348,5 +450,24 @@ document.addEventListener('click', (e) => {
     // 2. Detectar clic en el botón de autorizar dentro del modal
     if (e.target.id === 'bsky-oauth-start-btn' || e.target.closest('#bsky-oauth-start-btn')) {
         BlueskyIntegration.handleConnectSubmit(e);
+    }
+
+    // 3. Drawer móvil del sidebar
+    if (e.target.closest('#mobile-sidebar-toggle')) {
+        DashboardWorkspace.toggleMobileSidebar();
+    }
+    if (e.target.closest('#mobile-sidebar-close') || e.target.id === 'sidebar-backdrop') {
+        DashboardWorkspace.closeMobileSidebar();
+    }
+    if (e.target.closest('#dashboard-sidebar .nav-link')) {
+        DashboardWorkspace.closeMobileSidebar();
+    }
+
+    // 4. Accesos rápidos del Bento Header hacia secciones del Dashboard
+    const quickBtn = e.target.closest('[data-quick-section]');
+    if (quickBtn) {
+        const targetSection = quickBtn.dataset.quickSection;
+        const navLink = document.querySelector(`.nav-link[data-section="${targetSection}"]`);
+        if (navLink) navLink.click();
     }
 });

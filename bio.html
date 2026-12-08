@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Perfil | Epistecnología</title>
-    <link id="dynamic-favicon" rel="icon" type="image/png" href="https://i.ibb.co/hFRyKrxY/logo-epist-v3-1x1-c.png">
+    <link id="dynamic-favicon" rel="icon" type="image/png" href="https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png">
     
     <link rel="stylesheet" href="/css/style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
@@ -281,8 +281,8 @@
 
         function renderProfileHeader(profile, bskyCreds, totalProjects) {
             // --- 1. DATOS BÁSICOS ---
-            document.getElementById('p-avatar').src = profile.avatar_url || 'https://i.ibb.co/61fJv24/default-avatar.png';
-            document.getElementById('dynamic-favicon').href = profile.avatar_url || 'https://i.ibb.co/hFRyKrxY/logo-epist-v3-1x1-c.png';
+            document.getElementById('p-avatar').src = profile.avatar_url || `https://api.dicebear.com/9.x/shapes/svg?seed=${encodeURIComponent(profile.username || profile.id || 'user')}`;
+            document.getElementById('dynamic-favicon').href = profile.avatar_url || 'https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png';
             
             let displayRole = profile.role === 'admin' ? 'Investigador' : (profile.role || 'Miembro');
             document.getElementById('p-role').textContent = displayRole;
