@@ -3,123 +3,206 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cargando Evento...</title>
+    <title>Evento — Epistecnología</title>
+    <meta name="theme-color" content="#b72a1e">
 
     <meta property="og:type" content="website">
     <meta property="og:title" id="og-title" content="Epistecnología">
-    <meta property="og:description" id="og-description" content="Un evento de divulgación científica y cultural.">
+    <meta property="og:description" id="og-description" content="Un evento de divulgación científica y cultural en Epistecnología.">
     <meta property="og:image" id="og-image" content="https://cdn.img.epistecnologia.com/assets/covers/eptlive-rrss.jpg">
     <meta property="og:url" id="og-url" content="">
     <meta name="twitter:card" content="summary_large_image">
 
-    <link href="https://fonts.googleapis.com" rel="preconnect">
-    <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
     <link rel="icon" type="image/png" href="https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png">
-    
-    <link rel="stylesheet" href="/css/evento.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-</head>
-<body class="palette-dark">
 
-    <nav class="site-nav" id="site-nav">
+    <link rel="stylesheet" href="/css/ept-design-system.css">
+    <link rel="stylesheet" href="/css/evento.css">
+</head>
+<body class="evento-public-page">
+
+    <div id="global-toast" class="toast-hidden"></div>
+
+    <!-- NAVEGACIÓN STICKY TRANSLÚCIDA 100% RESPONSIVA -->
+    <nav class="site-nav" id="site-nav" aria-label="Navegación del evento">
         <div class="nav-content">
-            <span id="nav-event-title" class="nav-project-title">Cargando...</span>
-            <div style="display: flex; align-items: center; gap: 1rem;">
-                <ul id="nav-link-list">
-                    <li><a href="#about-section">Sobre el Evento</a></li>
-                    <li><a href="#speakers-section">Ponentes</a></li>
-                    <li><a href="#program-section">Programa</a></li>
-                </ul>
-                <button id="mobile-menu-btn" class="mobile-menu-btn"><i class="fa-solid fa-bars"></i></button>
+            <div class="nav-brand-group">
+                <a href="/" class="nav-ept-mark" title="Volver a Epistecnología">
+                    <img src="https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png" alt="Epistecnología">
+                    <span class="nav-ept-label">Epistecnología</span>
+                </a>
+                <span class="nav-divider" aria-hidden="true">/</span>
+                <span id="nav-event-title" class="nav-project-title">Cargando evento...</span>
+            </div>
+
+            <div class="nav-right-group">
+                <ul id="nav-link-list" class="nav-links-list"></ul>
+                <a href="#" id="nav-register-btn" class="btn-nav-register" target="_blank" rel="noopener noreferrer" style="display: none;">
+                    <i class="fa-solid fa-ticket"></i> <span>Inscribirse</span>
+                </a>
+                <button type="button" id="theme-switcher-btn" class="btn-nav-icon" title="Cambiar tema claro / oscuro" aria-label="Cambiar tema">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+                <button type="button" id="mobile-menu-btn" class="btn-nav-icon mobile-menu-btn" aria-label="Abrir secciones" aria-expanded="false">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
             </div>
         </div>
     </nav>
 
-    <header id="cover-section" class="cover-cinematic">
-        <div class="cover-overlay"></div>
+    <!-- HERO EDITORIAL DE CONGRESO / SIMPOSIO -->
+    <header id="cover-section" class="cover-cinematic no-cover-image">
+        <div class="cover-overlay" aria-hidden="true"></div>
         <div class="cover-content scroll-animate">
-            <div class="hero-badge"><span class="badge" id="event-badge">✨ Evento Especial</span></div>
-            <h1 id="event-title-cover">Cargando...</h1>
-            <p id="event-project-doi" class="lead-text"></p>
-            
-            <div id="edition-selector-container" style="display: none; margin-bottom: 2.5rem;">
-                <select id="edition-selector" class="edition-dropdown"></select>
+            <div class="hero-top-meta">
+                <span class="hero-kicker" id="event-badge"><i class="fa-solid fa-sparkles"></i> Evento Académico y Cultural</span>
+                <span id="event-project-doi" class="hero-doi-chip" style="display: none;"></span>
+                <div id="edition-selector-container" class="edition-selector-wrap" style="display: none;">
+                    <select id="edition-selector" class="edition-dropdown" aria-label="Seleccionar edición del evento"></select>
+                </div>
             </div>
-            
-            <div id="countdown-timer" class="countdown-bento"></div>
-            
-            <div class="hero-buttons mt-4">
-                <a href="#" id="main-registration-btn" class="btn btn-primary" style="display: none;"><i class="fa-solid fa-ticket"></i> Inscribirse ahora</a>
-                <a href="#bento-main-grid" class="btn btn-secondary">Explorar Evento <i class="fa-solid fa-arrow-down"></i></a>
+
+            <h1 id="event-title-cover">Cargando evento...</h1>
+
+            <div id="event-meta-strip" class="event-meta-strip" style="display: none;"></div>
+
+            <!-- Cuenta regresiva configurable -->
+            <div id="countdown-timer" class="countdown-bento" style="display: none;"></div>
+
+            <!-- Botón de Registro Principal (debajo del contador) + Compartir -->
+            <div class="hero-actions-bar">
+                <div class="hero-cta-group">
+                    <a href="#" id="main-registration-btn" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-register-hero" style="display: none;">
+                        <i class="fa-solid fa-ticket"></i> Inscribirse ahora
+                    </a>
+                    <a href="#bento-main-grid" class="btn btn-secondary">
+                        Explorar Evento <i class="fa-solid fa-arrow-down"></i>
+                    </a>
+                </div>
+
+                <div class="hero-share-bar" aria-label="Compartir este evento">
+                    <span class="hero-share-label">Compartir</span>
+                    <button type="button" id="share-copy-btn" class="share-icon-btn" title="Copiar enlace" aria-label="Copiar enlace">
+                        <i class="fa-solid fa-link"></i>
+                    </button>
+                    <a id="share-bsky-link" href="#" target="_blank" rel="noopener noreferrer" class="share-icon-btn" title="Compartir en Bluesky" aria-label="Compartir en Bluesky">
+                        <i class="fa-brands fa-bluesky"></i>
+                    </a>
+                    <a id="share-x-link" href="#" target="_blank" rel="noopener noreferrer" class="share-icon-btn" title="Compartir en X" aria-label="Compartir en X">
+                        <i class="fa-brands fa-x-twitter"></i>
+                    </a>
+                    <a id="share-linkedin-link" href="#" target="_blank" rel="noopener noreferrer" class="share-icon-btn" title="Compartir en LinkedIn" aria-label="Compartir en LinkedIn">
+                        <i class="fa-brands fa-linkedin-in"></i>
+                    </a>
+                    <a id="share-wa-link" href="#" target="_blank" rel="noopener noreferrer" class="share-icon-btn" title="Compartir en WhatsApp" aria-label="Compartir en WhatsApp">
+                        <i class="fa-brands fa-whatsapp"></i>
+                    </a>
+                </div>
             </div>
         </div>
     </header>
 
-    <main class="container">
+    <!-- ARQUITECTURA EDITORIAL DEL EVENTO -->
+    <main class="container event-main-container">
         <div id="bento-main-grid" class="bento-grid">
-            
-            <div id="about-section" class="bento-box span-8 scroll-animate" style="display: none;"></div>
 
-            <div id="call-for-papers-section" class="bento-box span-4 scroll-animate" style="display: none;"></div>
+            <!-- 1. Sobre el Evento + Ponentes (2 columnas proporcionadas en escritorio) -->
+            <section id="about-section" class="bento-box span-7 scroll-animate" style="display: none;"></section>
 
-            <div id="speakers-section" class="bento-box span-12 scroll-animate" style="display: none;"></div>
+            <aside id="speakers-section" class="bento-box span-5 scroll-animate" style="display: none;"></aside>
 
-            <div id="program-section" class="bento-box span-12 scroll-animate" style="display: none;">
-                <div class="bento-header">
-                    <i class="fa-solid fa-list-check text-accent"></i>
-                    <h2>Programa Oficial</h2>
+            <!-- 2. Programa Interactivo por Días -->
+            <section id="program-section" class="bento-box span-12 scroll-animate" style="display: none;">
+                <div class="bento-header bento-header--split">
+                    <div class="bento-header__left">
+                        <i class="fa-solid fa-list-check text-accent"></i>
+                        <h2>Programa Oficial</h2>
+                        <span id="program-total-badge" class="section-count-pill">0</span>
+                    </div>
                 </div>
-                <div id="program-day-tabs" class="program-day-tabs"></div>
+                <div id="program-day-tabs" class="program-day-tabs" role="tablist"></div>
                 <div id="program-content" class="program-content"></div>
-            </div>
+            </section>
 
-            <div id="liveroom-sessions-section" class="bento-box span-12 scroll-animate" style="display: none;"></div>
+            <!-- 3. Sesiones LiveRoom Asociadas (Justo después del Programa y antes de Call for Papers) -->
+            <section id="liveroom-sessions-section" class="bento-box span-12 scroll-animate" style="display: none;"></section>
+
+            <!-- 4. Call for Papers / Convocatoria -->
+            <section id="call-for-papers-section" class="bento-box span-12 scroll-animate" style="display: none;"></section>
+
+            <!-- 5. Ediciones Anteriores / Selector (si hay >1 edición) -->
+            <section id="editions-archive-section" class="bento-box span-12 scroll-animate" style="display: none;"></section>
 
         </div>
     </main>
-    
-    <footer class="footer">
-        <p>Un evento impulsado por <strong>Epistecnología</strong></p>
+
+    <!-- FOOTER INSTITUCIONAL ELEGANTE -->
+    <footer class="site-institutional-footer">
+        <div class="site-footer-inner">
+            <a href="/" class="site-footer-brand">
+                <img src="https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png" alt="Epistecnología">
+                <div>
+                    <strong>Evento publicado en Epistecnología</strong>
+                    <span>Ciencia abierta · Transmisión y archivo digital · ISSN 3119-7108</span>
+                </div>
+            </a>
+            <div class="site-footer-links">
+                <a href="/">Portada Principal</a>
+                <a href="/live.html">EPT Live</a>
+                <a href="/inv/directorio.html">Directorio</a>
+            </div>
+        </div>
     </footer>
 
+    <!-- MODAL DE PONENCIA / ACTIVIDAD DEL PROGRAMA (~50% escritorio, portada ancho completo) -->
     <div id="program-modal" class="modal-overlay">
         <div class="modal-content program-modal-content">
-            <button class="modal-close-btn">&times;</button>
-            <img id="modal-item-cover" class="modal-item-cover" src="" alt="Portada">
-            <div style="padding: 2rem;">
+            <button type="button" class="modal-close-btn" aria-label="Cerrar detalle">&times;</button>
+            <div id="modal-item-cover-wrap" class="modal-item-cover-wrap" style="display: none;">
+                <img id="modal-item-cover" class="modal-item-cover" src="" alt="Portada de ponencia">
+            </div>
+            <div class="program-modal-body">
+                <span class="article-badge">Actividad del Programa</span>
                 <h3 id="modal-item-title" class="modal-title-main"></h3>
-                <p id="modal-item-time" class="modal-time-badge"></p>
-                
-                <div class="modal-time-actions">
+
+                <div class="modal-schedule-row">
+                    <p id="modal-item-time" class="modal-time-badge"></p>
                     <div id="modal-calendar-container"></div>
                 </div>
 
                 <div id="modal-item-speaker" class="modal-item-speaker hidden">
-                    <img id="modal-speaker-avatar" src="" alt="Avatar">
+                    <img id="modal-speaker-avatar" src="" alt="Avatar del ponente">
                     <div class="modal-speaker-info">
-                        <span id="modal-speaker-name"></span>
+                        <strong id="modal-speaker-name"></strong>
                         <span id="modal-speaker-bio"></span>
                     </div>
                 </div>
 
                 <div id="modal-item-description" class="prose mt-3"></div>
-                <a id="modal-item-link" href="#" target="_blank" class="btn btn-primary w-100 mt-3" style="display:none;"></a>
+                <a id="modal-item-link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary w-100 mt-3" style="display:none;"></a>
             </div>
         </div>
     </div>
 
+    <!-- MODAL DE PERFIL DEL PONENTE -->
     <div id="speaker-modal-overlay" class="modal-overlay">
         <div class="modal-content profile-modal">
-            <button class="modal-close-btn">&times;</button>
+            <button type="button" class="modal-close-btn" aria-label="Cerrar ponente">&times;</button>
             <div id="modal-speaker-content"></div>
         </div>
     </div>
 
+    <!-- MODAL DE AGRADECIMIENTO POST-REGISTRO (?gracias=true) -->
     <div id="thank-you-modal" class="modal-overlay">
-        <div class="modal-content profile-modal">
-            <button id="thank-you-modal-close-btn" class="modal-close-btn">&times;</button>
-            <div id="thank-you-modal-content" class="prose"></div>
+        <div class="modal-content thank-you-modal-card">
+            <button type="button" id="thank-you-modal-close-btn" class="modal-close-btn" aria-label="Cerrar mensaje">&times;</button>
+            <div class="thank-you-badge-icon"><i class="fa-solid fa-circle-check"></i></div>
+            <h2 class="thank-you-title">¡Registro completado!</h2>
+            <div id="thank-you-modal-content" class="prose thank-you-body"></div>
+            <button type="button" class="btn btn-primary w-100 mt-3 modal-close-trigger">Continuar viendo el evento</button>
         </div>
     </div>
 
