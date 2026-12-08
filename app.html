@@ -1,12 +1,19 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <!-- Redirección inmediata opcional si el usuario eligió abrir la Portada Editorial por defecto (respetando ?hub=1) -->
+    <!-- Redirección inmediata opcional según pantalla de inicio elegida (siempre respetando ?hub=1) -->
     <script>
         (function () {
             try {
                 var params = new URLSearchParams(window.location.search);
-                if (!params.has('hub') && localStorage.getItem('ept_pwa_start_home') === 'true') {
+                if (params.has('hub')) return;
+                var pref = localStorage.getItem('ept_pwa_start_view');
+                if (!pref && localStorage.getItem('ept_pwa_start_home') === 'true') {
+                    pref = 'home';
+                }
+                if (pref === 'comunidad') {
+                    window.location.replace('/comunidad.html');
+                } else if (pref === 'home') {
                     window.location.replace('/');
                 }
             } catch (e) {}
@@ -290,27 +297,34 @@
         .quick-create-grid {
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 0.85rem;
+            gap: 12px;
         }
 
         .quick-tile {
             display: flex;
             flex-direction: column;
+            justify-content: center;
             gap: 0.55rem;
-            padding: 1.1rem;
-            border-radius: var(--ept-radius-md);
+            min-height: 84px;
+            padding: 14px;
+            border-radius: 14px;
             border: 1px solid var(--ept-border);
             background: var(--ept-surface);
             color: var(--ept-text-primary);
             text-decoration: none;
-            transition: transform var(--ept-transition-fast), border-color var(--ept-transition-fast), box-shadow var(--ept-transition-fast);
+            transition: transform 0.14s ease, border-color var(--ept-transition-fast), box-shadow var(--ept-transition-fast), background-color var(--ept-transition-fast);
             min-width: 0;
+            -webkit-tap-highlight-color: transparent;
         }
 
         .quick-tile:hover {
             transform: translateY(-2px);
             border-color: var(--ept-accent);
             box-shadow: var(--ept-shadow-md);
+        }
+
+        .quick-tile:active {
+            transform: scale(0.98);
         }
 
         .quick-tile__icon {
@@ -404,10 +418,110 @@
             max-width: 60ch;
         }
 
-        .guest-quick-actions {
+        /* Botón principal a ancho completo (estilo App Nativa / Substack) */
+        .hub-primary-cta {
             display: flex;
-            flex-wrap: wrap;
-            gap: 0.6rem;
+            align-items: center;
+            justify-content: center;
+            gap: 0.65rem;
+            width: 100%;
+            min-height: 52px;
+            padding: 0.85rem 1.25rem;
+            border-radius: 14px;
+            border: none;
+            background: var(--ept-accent);
+            color: #ffffff !important;
+            font-family: var(--ept-font-sans);
+            font-size: 1rem;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(183, 42, 30, 0.22);
+            transition: transform 0.14s ease, background-color var(--ept-transition-fast), box-shadow var(--ept-transition-fast);
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .hub-primary-cta:hover {
+            background: var(--ept-accent-hover);
+            box-shadow: 0 10px 24px rgba(183, 42, 30, 0.28);
+        }
+
+        .hub-primary-cta:active {
+            transform: scale(0.98);
+        }
+
+        /* Mosaicos táctiles 2x2 */
+        .hub-tile-grid-2x2 {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .hub-app-tile {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            width: 100%;
+            min-height: 76px;
+            padding: 14px;
+            border-radius: 14px;
+            border: 1px solid var(--ept-border);
+            background: var(--ept-surface-subtle);
+            color: var(--ept-text-primary);
+            font-family: var(--ept-font-sans);
+            text-align: left;
+            text-decoration: none;
+            cursor: pointer;
+            min-width: 0;
+            transition: transform 0.14s ease, border-color var(--ept-transition-fast), background-color var(--ept-transition-fast), box-shadow var(--ept-transition-fast);
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .hub-app-tile:hover {
+            border-color: var(--ept-accent);
+            background: var(--ept-surface);
+            box-shadow: var(--ept-shadow-sm);
+        }
+
+        .hub-app-tile:active {
+            transform: scale(0.98);
+        }
+
+        .hub-app-tile__icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 11px;
+            background: var(--ept-accent-soft);
+            color: var(--ept-accent);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.05rem;
+            flex-shrink: 0;
+        }
+
+        .hub-app-tile__icon--blue { background: rgba(2, 132, 199, 0.12); color: #0284c7; }
+        .hub-app-tile__icon--amber { background: rgba(217, 119, 6, 0.14); color: #d97706; }
+        .hub-app-tile__icon--green { background: rgba(5, 150, 105, 0.12); color: #059669; }
+
+        .hub-app-tile__body {
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 0.12rem;
+        }
+
+        .hub-app-tile__body strong {
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: var(--ept-text-primary);
+            line-height: 1.2;
+        }
+
+        .hub-app-tile__body span {
+            font-size: 0.76rem;
+            color: var(--ept-text-muted);
+            line-height: 1.25;
         }
 
         /* Artículos destacados (knowledge_base) */
@@ -507,13 +621,12 @@
             max-width: 52ch;
         }
 
-        /* --- PREFERENCIA DE INICIO PWA --- */
+        /* --- SELECTOR DE PANTALLA INICIAL (3 OPCIONES) --- */
         .hub-pref-card {
             display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 1rem;
-            padding: 1rem 1.25rem;
+            flex-direction: column;
+            gap: 0.85rem;
+            padding: 1.15rem 1.25rem;
             border-radius: var(--ept-radius-lg);
             border: 1px solid var(--ept-border);
             background: var(--ept-surface);
@@ -521,60 +634,72 @@
 
         .hub-pref-copy strong {
             display: block;
-            font-size: 0.88rem;
+            font-size: 0.92rem;
             color: var(--ept-text-primary);
+            margin-bottom: 0.15rem;
         }
 
         .hub-pref-copy small {
             display: block;
-            font-size: 0.78rem;
+            font-size: 0.79rem;
             color: var(--ept-text-muted);
-            line-height: 1.4;
+            line-height: 1.45;
         }
 
-        .hub-switch {
-            position: relative;
-            display: inline-block;
-            width: 44px;
-            height: 24px;
-            flex-shrink: 0;
+        .hub-start-segmented {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 8px;
+            padding: 5px;
+            border-radius: 14px;
+            background: var(--ept-surface-subtle);
+            border: 1px solid var(--ept-border);
         }
 
-        .hub-switch input {
-            opacity: 0;
-            width: 0;
-            height: 0;
-            position: absolute;
-        }
-
-        .hub-slider {
-            position: absolute;
+        .hub-start-option {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.18rem;
+            min-height: 54px;
+            padding: 8px 6px;
+            border-radius: 10px;
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--ept-text-secondary);
+            font-family: var(--ept-font-sans);
             cursor: pointer;
-            inset: 0;
-            border-radius: 999px;
-            background: var(--ept-border-strong);
-            transition: background-color 0.2s ease;
+            text-align: center;
+            transition: transform 0.12s ease, background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+            -webkit-tap-highlight-color: transparent;
         }
 
-        .hub-slider::before {
-            content: "";
-            position: absolute;
-            width: 18px;
-            height: 18px;
-            left: 3px;
-            bottom: 3px;
-            border-radius: 50%;
-            background: #ffffff;
-            transition: transform 0.2s ease;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+        .hub-start-option:active {
+            transform: scale(0.98);
         }
 
-        .hub-switch input:checked + .hub-slider {
-            background: var(--ept-accent);
+        .hub-start-option strong {
+            font-size: 0.84rem;
+            font-weight: 700;
+            line-height: 1.2;
         }
 
-        .hub-switch input:checked + .hub-slider::before {
-            transform: translateX(20px);
+        .hub-start-option span {
+            font-size: 0.7rem;
+            color: var(--ept-text-muted);
+            line-height: 1.2;
+        }
+
+        .hub-start-option.is-active {
+            background: var(--ept-surface);
+            color: var(--ept-accent);
+            border-color: var(--ept-accent-border);
+            box-shadow: var(--ept-shadow-xs);
+        }
+
+        .hub-start-option.is-active span {
+            color: var(--ept-text-secondary);
         }
 
         @media (max-width: 768px) {
@@ -601,7 +726,20 @@
             }
 
             .quick-tile {
-                padding: 0.9rem;
+                min-height: 80px;
+                padding: 14px;
+            }
+
+            .hub-app-tile {
+                min-height: 76px;
+                padding: 12px;
+                gap: 0.65rem;
+            }
+
+            .hub-app-tile__icon {
+                width: 38px;
+                height: 38px;
+                font-size: 0.96rem;
             }
 
             .author-avatar {
@@ -788,13 +926,45 @@
             <section class="hub-card guest-hero-card">
                 <span class="hub-section-kicker"><i class="fa-solid fa-compass"></i> App Epistecnología</span>
                 <h1>Ciencia abierta y cultura con <em>Sabiduría</em>, a un toque</h1>
-                <p>Lee los ensayos más recientes de nuestra red de investigadores, escucha Radio EPT en vivo o explora transmisiones, comunidad y directorio.</p>
-                <div class="guest-quick-actions">
-                    <a href="/" class="ept-btn ept-btn--primary ept-btn--sm"><i class="fa-solid fa-newspaper"></i> Ir a Portada Editorial</a>
-                    <button type="button" class="ept-btn ept-btn--secondary ept-btn--sm" data-radio-toggle="true"><i class="fa-solid fa-radio"></i> Escuchar Radio EPT</button>
-                    <a href="/comunidad.html" class="ept-btn ept-btn--secondary ept-btn--sm"><i class="fa-solid fa-users"></i> Comunidad</a>
-                    <a href="/live.html" class="ept-btn ept-btn--secondary ept-btn--sm"><i class="fa-solid fa-tower-broadcast"></i> EPT Live</a>
-                    <a href="/inv/directorio.html" class="ept-btn ept-btn--secondary ept-btn--sm"><i class="fa-solid fa-address-book"></i> Directorio</a>
+                <p>Conversa con investigadores en el Ágora, lee ensayos de nuestra revista, escucha Radio EPT en vivo o explora transmisiones y el directorio.</p>
+
+                <a href="/comunidad.html" class="hub-primary-cta">
+                    <i class="fa-solid fa-users"></i>
+                    <span>Entrar a Comunidad</span>
+                </a>
+
+                <div class="hub-tile-grid-2x2" aria-label="Accesos rápidos principales">
+                    <a href="/" class="hub-app-tile">
+                        <span class="hub-app-tile__icon"><i class="fa-solid fa-newspaper"></i></span>
+                        <span class="hub-app-tile__body">
+                            <strong>Portada Editorial</strong>
+                            <span>Revista y ensayos</span>
+                        </span>
+                    </a>
+
+                    <button type="button" class="hub-app-tile" data-radio-toggle="true">
+                        <span class="hub-app-tile__icon hub-app-tile__icon--amber"><i class="fa-solid fa-radio"></i></span>
+                        <span class="hub-app-tile__body">
+                            <strong>Radio EPT</strong>
+                            <span>Audio y podcasts</span>
+                        </span>
+                    </button>
+
+                    <a href="/live.html" class="hub-app-tile">
+                        <span class="hub-app-tile__icon hub-app-tile__icon--blue"><i class="fa-solid fa-tower-broadcast"></i></span>
+                        <span class="hub-app-tile__body">
+                            <strong>EPT Live</strong>
+                            <span>Salas en vivo</span>
+                        </span>
+                    </a>
+
+                    <a href="/inv/directorio.html" class="hub-app-tile">
+                        <span class="hub-app-tile__icon hub-app-tile__icon--green"><i class="fa-solid fa-address-book"></i></span>
+                        <span class="hub-app-tile__body">
+                            <strong>Directorio</strong>
+                            <span>Red científica</span>
+                        </span>
+                    </a>
                 </div>
             </section>
 
@@ -828,16 +998,26 @@
 
         </div>
 
-        <!-- PREFERENCIA OPCIONAL DE INICIO DE LA APP -->
+        <!-- SELECTOR DE PANTALLA DE INICIO DE LA APP -->
         <section class="hub-pref-card" aria-label="Preferencia de pantalla inicial">
             <div class="hub-pref-copy">
-                <strong>Al abrir la app, ir directo a la Portada Editorial</strong>
-                <small>Si lo activas, la app abrirá directamente la portada principal. Siempre puedes volver a este Hub con <code>/app.html?hub=1</code>.</small>
+                <strong>Pantalla al abrir la app</strong>
+                <small>Elige dónde aterrizar cada vez que abras Epistecnología. Siempre puedes regresar aquí desde «Más» → Hub Rápido.</small>
             </div>
-            <label class="hub-switch" aria-label="Ir directo a la Portada Editorial al abrir la app">
-                <input type="checkbox" id="pref-start-home-toggle">
-                <span class="hub-slider"></span>
-            </label>
+            <div class="hub-start-segmented" id="hub-start-pref-group" role="radiogroup" aria-label="Pantalla inicial al abrir la app">
+                <button type="button" class="hub-start-option" role="radio" aria-checked="true" data-start-view="hub">
+                    <strong>Este Hub</strong>
+                    <span>Accesos rápidos</span>
+                </button>
+                <button type="button" class="hub-start-option" role="radio" aria-checked="false" data-start-view="comunidad">
+                    <strong>Comunidad</strong>
+                    <span>Directo al feed</span>
+                </button>
+                <button type="button" class="hub-start-option" role="radio" aria-checked="false" data-start-view="home">
+                    <strong>Portada</strong>
+                    <span>Edición principal</span>
+                </button>
+            </div>
         </section>
 
     </main>
@@ -879,7 +1059,7 @@
                 <hr>
             </div>
 
-            <a href="/app.html?hub=1" class="mobile-more-menu__item"><i class="fa-solid fa-grip"></i><span>Hub Rápido PWA</span></a>
+            <a href="/app.html?hub=1" class="mobile-more-menu__item"><i class="fa-solid fa-grip"></i><span>Hub Rápido</span></a>
             <a href="/inv/dashboard.html" class="mobile-more-menu__item"><i class="fa-solid fa-table-columns"></i><span>Mi Dashboard</span></a>
             <a href="/edu/index.html" class="mobile-more-menu__item"><i class="fa-solid fa-graduation-cap"></i><span>Campus EDU</span></a>
             <a href="/inv/directorio.html" class="mobile-more-menu__item"><i class="fa-solid fa-address-book"></i><span>Directorio</span></a>
@@ -914,18 +1094,42 @@
             }
 
             function setupStartPreference() {
-                const toggle = document.getElementById('pref-start-home-toggle');
-                if (!toggle) return;
-                toggle.checked = localStorage.getItem('ept_pwa_start_home') === 'true';
-                toggle.addEventListener('change', () => {
-                    localStorage.setItem('ept_pwa_start_home', toggle.checked ? 'true' : 'false');
-                    if (window.showToast) {
-                        window.showToast(
-                            toggle.checked
-                                ? '✅ Al abrir la app irás directo a la Portada Editorial.'
-                                : '✅ Al abrir la app verás primero este Hub rápido.'
-                        );
-                    }
+                const group = document.getElementById('hub-start-pref-group');
+                if (!group) return;
+                const buttons = Array.from(group.querySelectorAll('.hub-start-option[data-start-view]'));
+                const labels = {
+                    hub: '✅ Al abrir la app verás primero este Hub rápido.',
+                    comunidad: '✅ Al abrir la app entrarás directo a Comunidad.',
+                    home: '✅ Al abrir la app irás directo a la Portada Editorial.'
+                };
+
+                let current = localStorage.getItem('ept_pwa_start_view');
+                if (!current && localStorage.getItem('ept_pwa_start_home') === 'true') {
+                    current = 'home';
+                }
+                if (!labels[current]) current = 'hub';
+
+                const applyActive = (val) => {
+                    buttons.forEach((btn) => {
+                        const isSelected = btn.dataset.startView === val;
+                        btn.classList.toggle('is-active', isSelected);
+                        btn.setAttribute('aria-checked', isSelected ? 'true' : 'false');
+                    });
+                };
+
+                applyActive(current);
+
+                buttons.forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        const nextVal = btn.dataset.startView;
+                        if (!labels[nextVal]) return;
+                        localStorage.setItem('ept_pwa_start_view', nextVal);
+                        localStorage.removeItem('ept_pwa_start_home');
+                        applyActive(nextVal);
+                        if (window.showToast) {
+                            window.showToast(labels[nextVal]);
+                        }
+                    });
                 });
             }
 

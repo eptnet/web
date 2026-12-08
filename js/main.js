@@ -166,7 +166,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 authSection.innerHTML = `
                     <a href="#" data-provider="google" class="mobile-more-menu__item login-provider-btn"><i class="fa-brands fa-google"></i><span>Iniciar con Google</span></a>
                     <a href="#" data-provider="github" class="mobile-more-menu__item login-provider-btn"><i class="fa-brands fa-github"></i><span>Iniciar con GitHub</span></a>
-                    <a href="#" class="mobile-more-menu__item is-disabled"><i class="fa-brands fa-orcid"></i><span>ORCID (Próximamente)</span></a>
                     <hr>
                 `;
             }

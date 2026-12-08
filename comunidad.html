@@ -338,9 +338,9 @@
 
     <template id="post-form-template">
         <div class="modal-overlay">
-            <div class="modal-content post-modal" style="border-radius: 16px; padding: 1.5rem; max-width: 600px;">
-                <div class="modal-header" style="border-bottom: none; padding-bottom: 0;">
-                    <button class="modal-close-btn" style="color: var(--color-accent); font-size: 1rem; font-weight: 600; background: transparent;">X</button>
+            <div class="modal-content post-modal">
+                <div class="modal-header">
+                    <button type="button" class="modal-close-btn" aria-label="Cerrar">&times;</button>
                 </div>
                 <div class="modal-body">
                     <form id="create-post-form-modal" class="clean-post-form">
@@ -588,6 +588,7 @@
                 <hr>
             </div>
 
+            <a href="/app.html?hub=1" class="mobile-more-menu__item"><i class="fa-solid fa-grip"></i><span>Hub Rápido</span></a>
             <a href="/edu/index.html" class="mobile-more-menu__item"><i class="fa-solid fa-graduation-cap"></i><span>Campus EDU</span></a>
             <a href="/inv/directorio.html" class="mobile-more-menu__item"><i class="fa-solid fa-address-book"></i><span>Directorio de Investigadores</span></a>
             <a href="https://publicaciones.epistecnologia.com/" target="_blank" rel="noopener noreferrer" class="mobile-more-menu__item">
@@ -719,6 +720,52 @@
     <script>
         const yearEl = document.getElementById('ept-footer-year');
         if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+
+        // Auto-ocultado inteligente de cabecera + pestañas móviles al deslizar (<= 768px)
+        (function setupMobileAutoHideChrome() {
+            const mq = window.matchMedia('(max-width: 768px)');
+            let lastY = window.scrollY || 0;
+            let ticking = false;
+
+            const showChrome = () => {
+                document.body.classList.remove('comunidad-scroll-down');
+            };
+
+            const onScroll = () => {
+                if (ticking) return;
+                ticking = true;
+                window.requestAnimationFrame(() => {
+                    ticking = false;
+                    if (!mq.matches) {
+                        showChrome();
+                        lastY = window.scrollY || 0;
+                        return;
+                    }
+
+                    const currentY = Math.max(0, window.scrollY || 0);
+                    const delta = currentY - lastY;
+                    const hasOpenOverlay = Boolean(
+                        document.querySelector('.modal-overlay.is-visible, #mobile-more-menu.is-open')
+                    );
+
+                    if (hasOpenOverlay || currentY <= 40 || delta < -6) {
+                        showChrome();
+                    } else if (currentY > 60 && delta > 10) {
+                        document.body.classList.add('comunidad-scroll-down');
+                    }
+
+                    lastY = currentY;
+                });
+            };
+
+            window.addEventListener('scroll', onScroll, { passive: true });
+            if (mq.addEventListener) {
+                mq.addEventListener('change', (e) => { if (!e.matches) showChrome(); });
+            }
+            document.querySelectorAll('.community-tab-btn').forEach((btn) => {
+                btn.addEventListener('click', showChrome);
+            });
+        })();
 
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {

@@ -1681,3 +1681,121 @@ body.comunidad-page #rules-modal-overlay .modal-header {
     padding: 1.15rem 1.35rem;
     border-bottom: 1px solid var(--ept-border);
 }
+
+/* =============================================================================
+ * MODAL OPACO DE PUBLICACIÓN Y DETALLE (#modal-container)
+ * ============================================================================= */
+body.comunidad-page #modal-container .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(12, 13, 16, 0.62);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    z-index: 3500;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.18s ease, visibility 0.18s ease;
+}
+
+body.comunidad-page #modal-container .modal-overlay.is-visible {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+body.comunidad-page #modal-container .modal-content,
+body.comunidad-page #modal-container .modal-content.post-modal {
+    position: relative;
+    width: 100%;
+    max-width: 600px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: var(--ept-surface, #ffffff);
+    color: var(--ept-text, #141413);
+    border: 1px solid var(--ept-border, #e5e0d8);
+    border-radius: 16px;
+    padding: 1.35rem;
+    box-shadow: var(--ept-shadow-md, 0 18px 42px rgba(0, 0, 0, 0.28));
+}
+
+body.comunidad-page #modal-container .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 0 0 0.5rem 0;
+    margin: 0;
+    border-bottom: none;
+}
+
+body.comunidad-page #modal-container .modal-close-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid var(--ept-border, #e5e0d8);
+    background: var(--ept-surface-subtle, #f3f0ea);
+    color: var(--ept-text-secondary, #4a4845) !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.15rem;
+    line-height: 1;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+body.comunidad-page #modal-container .modal-close-btn:hover {
+    background: var(--ept-accent-soft, rgba(183, 42, 30, 0.1));
+    border-color: var(--ept-accent-border, rgba(183, 42, 30, 0.3));
+    color: var(--ept-accent, #b72a1e) !important;
+}
+
+body.comunidad-page #modal-container .modal-content > .modal-close-btn {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 5;
+}
+
+/* =============================================================================
+ * AUTO-OCULTADO MÓVIL ESTILO APP NATIVA (<= 768px) — MAXIMIZAR ALTURA DEL FEED
+ * ============================================================================= */
+@media (max-width: 768px) {
+    body.comunidad-page .ept-global-header {
+        transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.22s ease, border-color 0.22s ease;
+        will-change: transform;
+    }
+
+    body.comunidad-page .community-mobile-tabs {
+        top: var(--ept-header-height, 64px);
+        z-index: 1050;
+        margin: -1.5rem -1.25rem 1.15rem -1.25rem;
+        transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+        will-change: transform;
+    }
+
+    body.comunidad-page .community-feed-tabs {
+        position: static !important;
+        top: auto !important;
+        margin-left: 0;
+        margin-right: 0;
+        padding: 4px 0 12px 0;
+        background: transparent !important;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+
+    body.comunidad-page.comunidad-scroll-down .ept-global-header {
+        transform: translateY(-100%);
+    }
+
+    body.comunidad-page.comunidad-scroll-down .community-mobile-tabs {
+        transform: translateY(calc(-100% - var(--ept-header-height, 64px)));
+        pointer-events: none;
+    }
+}
