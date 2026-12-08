@@ -21,11 +21,20 @@ const REQUEST_TIMEOUT_MS = 45_000;
 const ALLOWED_ENGINES = new Set([
   "flux",
   "z-image",
+  "z-image-turbo",
   "zimage",
+  "flux-klein",
+  "klein",
   "turbo",
   "gptimage",
   "nanobanana",
 ]);
+
+function isBalanceOrQuotaError(status: number, bodyText: string): boolean {
+  if (status === 402 || status === 403) return true;
+  const lower = (bodyText || "").toLowerCase();
+  return lower.includes("paid balance") || lower.includes("balance") || lower.includes("insufficient") || lower.includes("quota");
+}
 
 const STYLE_MODIFIERS: Record<string, string> = {
   editorial:
@@ -113,7 +122,8 @@ function resolveImageProviderConfig(_userId: string, requestedEngineRaw: string)
     .map((e) => e.trim().toLowerCase())
     .filter((e) => ALLOWED_ENGINES.has(e));
 
-  const fallbackChain = envFallbacks.length > 0 ? envFallbacks : ["flux", "turbo"];
+  // Catálogo verificado en capa gratuita (paid_only: false en gen.pollinations.ai/image/models)
+  const fallbackChain = envFallbacks.length > 0 ? envFallbacks : ["flux", "z-image", "flux-klein"];
   const engines = Array.from(new Set([requestedEngine, ...fallbackChain]));
 
   return {
@@ -192,6 +202,7 @@ Deno.serve(async (req: Request) => {
 
   // 3. Intentar motores en cascada enviando API key solo en Authorization: Bearer
   let lastError = "No se pudo generar la imagen con ningún motor.";
+  let sawBalanceError = false;
 
   for (const currentEngine of provider.engines) {
     const imageUrl = `${provider.baseUrl}/${encodedPrompt}?width=${width}&height=${height}&model=${encodeURIComponent(currentEngine)}&seed=${randomSeed}`;
@@ -209,7 +220,11 @@ Deno.serve(async (req: Request) => {
       );
 
       if (!response.ok) {
-        lastError = `Motor "${currentEngine}" respondió HTTP ${response.status} (${response.statusText})`;
+        const errBody = await response.text().catch(() => "");
+        if (isBalanceOrQuotaError(response.status, errBody)) {
+          sawBalanceError = true;
+        }
+        lastError = `Motor "${currentEngine}" respondió HTTP ${response.status} (${response.statusText}): ${errBody.slice(0, 160)}`;
         console.warn(`[generate-image] ${lastError}`);
         continue;
       }
@@ -249,8 +264,8 @@ Deno.serve(async (req: Request) => {
   }
 
   console.error("[generate-image] Todos los motores fallaron:", lastError);
-  return jsonResponse(
-    { success: false, error: "No se pudo generar la imagen en este momento. Intenta nuevamente." },
-    502
-  );
+  const userMessage = sawBalanceError
+    ? "La cuota gratuita del generador de imágenes IA se agotó temporalmente o el motor elegido requiere saldo. Intenta nuevamente con Flux o más tarde."
+    : "No se pudo generar la imagen en este momento. Intenta nuevamente.";
+  return jsonResponse({ success: false, error: userMessage }, 502);
 });

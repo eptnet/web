@@ -63,6 +63,9 @@
             <h1 id="cover-headline">Cargando proyecto...</h1>
             <p id="project-authors-list" class="lead-text"></p>
 
+            <!-- Cinta editorial de métricas reales del proyecto (solo valores > 0) -->
+            <div id="hero-metrics-strip" class="hero-metrics-strip" style="display: none;" aria-label="Métricas del proyecto"></div>
+
             <div class="hero-actions-bar">
                 <a href="#bento-main-grid" class="btn btn-primary">
                     Explorar Proyecto <i class="fa-solid fa-arrow-down"></i>
@@ -117,11 +120,17 @@
 
             <!-- Publicaciones y Resultados -->
             <section id="posts-bento" class="bento-box span-12 scroll-animate" style="display: none;">
-                <div class="bento-header">
-                    <i class="fa-solid fa-newspaper text-accent"></i>
-                    <h2>Publicaciones y Resultados</h2>
+                <div class="bento-header bento-header--split">
+                    <div class="bento-header__left">
+                        <i class="fa-solid fa-newspaper text-accent"></i>
+                        <h2>Publicaciones y Resultados</h2>
+                        <span id="posts-total-badge" class="section-count-pill">0</span>
+                    </div>
                 </div>
                 <div id="posts-container" class="posts-grid"></div>
+                <div id="posts-load-more-wrap" class="load-more-wrap" style="display: none;">
+                    <button type="button" id="btn-load-more-posts" class="btn-load-more"></button>
+                </div>
             </section>
 
             <!-- Módulos Personalizados -->

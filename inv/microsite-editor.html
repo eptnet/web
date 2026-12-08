@@ -260,16 +260,57 @@
 
                         <div class="sync-grids">
                             <div class="sync-col">
-                                <h5><i class="fa-solid fa-users"></i> Equipo de Investigación</h5>
-                                <div id="researchers-preview-container" class="preview-grid mini-grid"></div>
+                                <div class="sync-col__header">
+                                    <h5><i class="fa-solid fa-users"></i> Equipo</h5>
+                                    <span id="researchers-count" class="sync-count-badge">0</span>
+                                </div>
+                                <div id="researchers-search-wrap" class="sync-search-wrap" style="display: none;">
+                                    <i class="fa-solid fa-magnifying-glass"></i>
+                                    <input type="text" id="researchers-search-input" class="sync-search-input" placeholder="Filtrar equipo...">
+                                </div>
+                                <div id="researchers-preview-container" class="preview-grid mini-grid sync-list-viewport"></div>
+                                <button type="button" id="researchers-toggle-btn" class="sync-toggle-btn" style="display: none;"></button>
+                                <div class="sync-col__footer">
+                                    <a href="/inv/profile.html?tab=tab-invitaciones" target="_blank" rel="noopener noreferrer" class="sync-action-btn">
+                                        <i class="fa-solid fa-user-plus"></i> Invitar colegas
+                                    </a>
+                                </div>
                             </div>
+
                             <div class="sync-col">
-                                <h5><i class="fa-solid fa-video"></i> Sesiones LiveRoom</h5>
-                                <div id="sessions-preview-container" class="preview-grid mini-grid"></div>
+                                <div class="sync-col__header">
+                                    <h5><i class="fa-solid fa-video"></i> Sesiones LiveRoom</h5>
+                                    <span id="sessions-count" class="sync-count-badge">0</span>
+                                </div>
+                                <div id="sessions-search-wrap" class="sync-search-wrap" style="display: none;">
+                                    <i class="fa-solid fa-magnifying-glass"></i>
+                                    <input type="text" id="sessions-search-input" class="sync-search-input" placeholder="Filtrar sesiones...">
+                                </div>
+                                <div id="sessions-preview-container" class="preview-grid mini-grid sync-list-viewport"></div>
+                                <button type="button" id="sessions-toggle-btn" class="sync-toggle-btn" style="display: none;"></button>
+                                <div class="sync-col__footer">
+                                    <button type="button" id="btn-create-session-from-microsite" class="sync-action-btn">
+                                        <i class="fa-solid fa-plus"></i> Crear sesión
+                                    </button>
+                                </div>
                             </div>
+
                             <div class="sync-col">
-                                <h5><i class="fa-solid fa-newspaper"></i> Artículos Publicados</h5>
-                                <div id="posts-preview-container" class="preview-grid mini-grid"></div>
+                                <div class="sync-col__header">
+                                    <h5><i class="fa-solid fa-newspaper"></i> Artículos Publicados</h5>
+                                    <span id="posts-count" class="sync-count-badge">0</span>
+                                </div>
+                                <div id="posts-search-wrap" class="sync-search-wrap" style="display: none;">
+                                    <i class="fa-solid fa-magnifying-glass"></i>
+                                    <input type="text" id="posts-search-input" class="sync-search-input" placeholder="Filtrar artículos...">
+                                </div>
+                                <div id="posts-preview-container" class="preview-grid mini-grid sync-list-viewport"></div>
+                                <button type="button" id="posts-toggle-btn" class="sync-toggle-btn" style="display: none;"></button>
+                                <div class="sync-col__footer">
+                                    <button type="button" id="btn-write-post-from-microsite" class="sync-action-btn">
+                                        <i class="fa-solid fa-pen-nib"></i> Escribir artículo
+                                    </button>
+                                </div>
                             </div>
                         </div>
                     </fieldset>

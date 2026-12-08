@@ -87,8 +87,20 @@ const ProfileApp = {
             }
         });
 
-        // Soporte para enlaces profundos desde el Dashboard (ej: /inv/profile.html?tab=tab-proyectos)
-        const initialTab = new URLSearchParams(window.location.search).get('tab');
+        // Soporte para enlaces profundos desde el Dashboard o Editores (ej: ?tab=tab-proyectos, ?tab=tab-invitaciones)
+        const rawTab = (new URLSearchParams(window.location.search).get('tab') || '').trim();
+        const tabAliases = {
+            'tab-invitaciones': 'tab-invitados',
+            'invitaciones': 'tab-invitados',
+            'invitados': 'tab-invitados',
+            'doi': 'tab-proyectos',
+            'orcid': 'tab-identidad',
+            'perfil': 'tab-perfil',
+            'actividad': 'tab-gestion',
+            'membresias': 'tab-membresias',
+            'servicios': 'tab-servicios',
+        };
+        const initialTab = tabAliases[rawTab] || rawTab;
         if (initialTab && document.getElementById(initialTab)) {
             navigateToTab(initialTab);
         }

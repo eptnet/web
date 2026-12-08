@@ -17,7 +17,13 @@ const CORS_HEADERS = {
 const MAX_TEXT_CONTENT_LENGTH = 12_000;
 const MAX_CUSTOM_PROMPT_LENGTH = 4_000;
 const REQUEST_TIMEOUT_MS = 25_000;
-const RETRYABLE_STATUSES = new Set([404, 408, 429, 500, 502, 503, 504]);
+const RETRYABLE_STATUSES = new Set([402, 403, 404, 408, 429, 500, 502, 503, 504]);
+
+function isBalanceOrQuotaError(status: number, bodyText: string): boolean {
+  if (status === 402 || status === 403) return true;
+  const lower = (bodyText || "").toLowerCase();
+  return lower.includes("paid balance") || lower.includes("balance") || lower.includes("insufficient") || lower.includes("quota");
+}
 
 interface TextProviderConfig {
   endpointUrl: string;
@@ -69,7 +75,8 @@ function resolveTextProviderConfig(_userId: string): TextProviderConfig {
     .map((m) => m.trim())
     .filter(Boolean);
 
-  const defaultChain = ["mistral", "openai", "openai-fast"];
+  // Catálogo verificado en capa gratuita (paid_only: false en gen.pollinations.ai/text/models)
+  const defaultChain = ["openai", "openai-fast", "deepseek", "llama"];
   const rawChain = [
     ...(primaryModel ? [primaryModel] : []),
     ...(envFallbacks.length > 0 ? envFallbacks : defaultChain),
@@ -101,6 +108,7 @@ async function callOpenAICompatibleWithFallback(
   userPrompt: string
 ): Promise<{ text: string; modelUsed: string }> {
   let lastError = "No se pudo obtener respuesta de ningún modelo de IA.";
+  let sawBalanceError = false;
 
   for (const model of provider.models) {
     try {
@@ -129,9 +137,12 @@ async function callOpenAICompatibleWithFallback(
 
       if (!response.ok) {
         const errBody = await response.text().catch(() => "");
+        const balanceIssue = isBalanceOrQuotaError(response.status, errBody);
+        if (balanceIssue) sawBalanceError = true;
+
         lastError = `Modelo "${model}" respondió HTTP ${response.status}: ${errBody.slice(0, 200)}`;
         console.warn(`[generate-text] ${lastError}`);
-        if (RETRYABLE_STATUSES.has(response.status)) {
+        if (RETRYABLE_STATUSES.has(response.status) || balanceIssue) {
           continue;
         }
         throw new Error(lastError);
@@ -147,12 +158,15 @@ async function callOpenAICompatibleWithFallback(
       console.warn(`[generate-text] ${lastError}`);
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
+      if (isBalanceOrQuotaError(0, msg)) sawBalanceError = true;
       lastError = `Fallo con modelo "${model}": ${msg}`;
       console.warn(`[generate-text] ${lastError}`);
     }
   }
 
-  throw new Error(lastError);
+  const finalErr = new Error(lastError) as Error & { isBalanceError?: boolean };
+  finalErr.isBalanceError = sawBalanceError;
+  throw finalErr;
 }
 
 Deno.serve(async (req: Request) => {
@@ -227,8 +241,12 @@ Deno.serve(async (req: Request) => {
 
     return jsonResponse({ result: aiText }, 200);
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Error desconocido en proveedor de IA.";
+    const typedErr = error as Error & { isBalanceError?: boolean };
+    const message = typedErr instanceof Error ? typedErr.message : "Error desconocido en proveedor de IA.";
     console.error("[generate-text] Todos los modelos fallaron:", message);
-    return jsonResponse({ error: "El servicio de IA no respondió a tiempo. Intenta nuevamente." }, 502);
+    const userMessage = typedErr?.isBalanceError
+      ? "La cuota gratuita del asistente de IA se agotó temporalmente o los modelos activos requieren saldo. Intenta nuevamente en unos minutos."
+      : "El servicio de IA no respondió a tiempo. Intenta nuevamente.";
+    return jsonResponse({ error: userMessage }, 502);
   }
 });

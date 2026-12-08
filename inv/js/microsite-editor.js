@@ -9,6 +9,11 @@ const MicrositeEditorApp = {
     currentProject: null,
     summaryEditor: null,
     toastTimer: null,
+    syncState: {
+        researchers: { items: [], expanded: false, query: '' },
+        sessions: { items: [], expanded: false, query: '' },
+        posts: { items: [], expanded: false, query: '' },
+    },
 
     async init() {
         const SUPABASE_URL = 'https://seyknzlheaxmwztkfxmk.supabase.co';
@@ -159,65 +164,154 @@ const MicrositeEditorApp = {
     },
 
     async fetchSessions() {
-        const { data } = await this.supabase.from('sessions').select('id, session_title').eq('project_title', this.currentProject.title);
+        const { data } = await this.supabase
+            .from('sessions')
+            .select('id, session_title, scheduled_at, status')
+            .eq('project_title', this.currentProject.title)
+            .order('scheduled_at', { ascending: false });
         return data || [];
     },
 
     async fetchPosts() {
         const { data, error } = await this.supabase.from('posts')
-            .select('title, status')
+            .select('id, title, status, updated_at')
             .eq('project_id', this.currentProject.id)
-            .eq('status', 'published');
+            .eq('status', 'published')
+            .order('updated_at', { ascending: false });
 
         if (error) console.error('Error al cargar artículos:', error);
         return data || [];
     },
 
-    renderResearchers(profiles) {
-        const container = document.getElementById('researchers-preview-container');
+    renderPaginatedSyncColumn(key, config) {
+        const state = this.syncState[key];
+        const container = document.getElementById(config.containerId);
+        const countBadge = document.getElementById(config.countId);
+        const searchWrap = document.getElementById(config.searchWrapId);
+        const toggleBtn = document.getElementById(config.toggleBtnId);
         if (!container) return;
-        const authorNames = this.currentProject.authors || [];
-        if (authorNames.length === 0) {
-            container.innerHTML = '<p class="form-hint" style="margin:0;">Sin autores registrados.</p>';
+
+        const allItems = state.items || [];
+        if (countBadge) countBadge.textContent = String(allItems.length);
+        if (searchWrap) searchWrap.style.display = allItems.length > 5 ? 'block' : 'none';
+
+        const q = (state.query || '').toLowerCase().trim();
+        const filtered = q
+            ? allItems.filter((item) => config.getSearchText(item).toLowerCase().includes(q))
+            : allItems;
+
+        if (filtered.length === 0) {
+            container.innerHTML = `<p class="form-hint" style="margin:0;">${q ? 'Sin coincidencias para tu filtro.' : config.emptyMessage}</p>`;
+            if (toggleBtn) toggleBtn.style.display = 'none';
             return;
         }
-        container.innerHTML = authorNames.map((name) => {
-            const profile = profiles.find((p) => p.display_name === name);
-            const avatarUrl = profile?.avatar_url || `https://api.dicebear.com/9.x/shapes/svg?seed=${encodeURIComponent(name || 'researcher')}`;
-            return `<div class="preview-card"><img src="${avatarUrl}" alt="Avatar"><h5>${name}</h5></div>`;
-        }).join('');
+
+        const visible = state.expanded ? filtered : filtered.slice(0, 5);
+        container.innerHTML = visible.map(config.renderItem).join('');
+
+        if (toggleBtn) {
+            if (filtered.length > 5) {
+                toggleBtn.style.display = 'block';
+                toggleBtn.textContent = state.expanded
+                    ? 'Mostrar menos'
+                    : `Ver todas (${filtered.length})`;
+            } else {
+                toggleBtn.style.display = 'none';
+            }
+        }
+    },
+
+    renderResearchers(profiles) {
+        const authorNames = Array.isArray(this.currentProject.authors)
+            ? this.currentProject.authors.filter(Boolean)
+            : [];
+        this.syncState.researchers.items = authorNames.map((name) => {
+            const profile = (profiles || []).find((p) => p.display_name === name);
+            return {
+                name,
+                avatarUrl: profile?.avatar_url || `https://api.dicebear.com/9.x/shapes/svg?seed=${encodeURIComponent(name || 'researcher')}`,
+            };
+        });
+        this.drawResearchersColumn();
+    },
+
+    drawResearchersColumn() {
+        this.renderPaginatedSyncColumn('researchers', {
+            containerId: 'researchers-preview-container',
+            countId: 'researchers-count',
+            searchWrapId: 'researchers-search-wrap',
+            toggleBtnId: 'researchers-toggle-btn',
+            emptyMessage: 'Sin autores vinculados aún.',
+            getSearchText: (item) => item.name || '',
+            renderItem: (item) => `
+                <div class="preview-card">
+                    <img src="${item.avatarUrl}" alt="Avatar">
+                    <div class="preview-card__copy">
+                        <h5 title="${item.name}">${item.name}</h5>
+                    </div>
+                </div>
+            `,
+        });
     },
 
     renderSessions(sessions) {
-        const container = document.getElementById('sessions-preview-container');
-        if (!container) return;
+        this.syncState.sessions.items = Array.isArray(sessions) ? sessions : [];
+        this.drawSessionsColumn();
+    },
 
-        if (!sessions || sessions.length === 0) {
-            container.innerHTML = '<p class="form-hint" style="margin:0;">No hay sesiones LiveRoom vinculadas.</p>';
-            return;
-        }
-        container.innerHTML = sessions.map((s) => `
-            <div class="preview-card">
-                <i class="fa-solid fa-video text-accent"></i>
-                <h5 title="${s.session_title || 'Sesión'}">${s.session_title || 'Sesión Live'}</h5>
-            </div>
-        `).join('');
+    drawSessionsColumn() {
+        this.renderPaginatedSyncColumn('sessions', {
+            containerId: 'sessions-preview-container',
+            countId: 'sessions-count',
+            searchWrapId: 'sessions-search-wrap',
+            toggleBtnId: 'sessions-toggle-btn',
+            emptyMessage: 'No hay sesiones LiveRoom vinculadas.',
+            getSearchText: (s) => `${s.session_title || ''} ${s.status || ''}`,
+            renderItem: (s) => {
+                const dateLabel = s.scheduled_at
+                    ? new Date(s.scheduled_at).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' })
+                    : 'Sin fecha';
+                return `
+                    <div class="preview-card">
+                        <i class="fa-solid fa-video text-accent"></i>
+                        <div class="preview-card__copy">
+                            <h5 title="${s.session_title || 'Sesión'}">${s.session_title || 'Sesión Live'}</h5>
+                            <small>${dateLabel}${s.status ? ` · ${s.status}` : ''}</small>
+                        </div>
+                    </div>
+                `;
+            },
+        });
     },
 
     renderPosts(posts) {
-        const container = document.getElementById('posts-preview-container');
-        if (!container) return;
+        this.syncState.posts.items = Array.isArray(posts) ? posts : [];
+        this.drawPostsColumn();
+    },
 
-        if (!posts || posts.length === 0) {
-            container.innerHTML = '<p class="form-hint" style="margin:0;">No hay artículos publicados todavía.</p>';
-            return;
-        }
-        container.innerHTML = posts.map((p) => `
-            <div class="preview-card">
-                <i class="fa-solid fa-file-lines text-accent"></i>
-                <h5 title="${p.title}">${p.title}</h5>
-            </div>
-        `).join('');
+    drawPostsColumn() {
+        this.renderPaginatedSyncColumn('posts', {
+            containerId: 'posts-preview-container',
+            countId: 'posts-count',
+            searchWrapId: 'posts-search-wrap',
+            toggleBtnId: 'posts-toggle-btn',
+            emptyMessage: 'No hay artículos publicados todavía.',
+            getSearchText: (p) => p.title || '',
+            renderItem: (p) => {
+                const dateLabel = p.updated_at
+                    ? new Date(p.updated_at).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' })
+                    : 'Publicado';
+                return `
+                    <div class="preview-card">
+                        <i class="fa-solid fa-file-lines text-accent"></i>
+                        <div class="preview-card__copy">
+                            <h5 title="${p.title}">${p.title}</h5>
+                            <small>${dateLabel}</small>
+                        </div>
+                    </div>
+                `;
+            },
+        });
     },
 
     async populateEventSelector() {
@@ -383,6 +477,44 @@ const MicrositeEditorApp = {
 
         document.querySelectorAll('.ai-button, .ai-button-text').forEach((btn) => {
             btn.addEventListener('click', (e) => this.handleAIGeneration(e));
+        });
+
+        // Controles de Paso 3 (Conexiones: filtros, expandir/colapsar y accesos directos con activeProject)
+        const syncBindings = [
+            { key: 'researchers', inputId: 'researchers-search-input', toggleId: 'researchers-toggle-btn', draw: () => this.drawResearchersColumn() },
+            { key: 'sessions', inputId: 'sessions-search-input', toggleId: 'sessions-toggle-btn', draw: () => this.drawSessionsColumn() },
+            { key: 'posts', inputId: 'posts-search-input', toggleId: 'posts-toggle-btn', draw: () => this.drawPostsColumn() },
+        ];
+
+        syncBindings.forEach(({ key, inputId, toggleId, draw }) => {
+            document.getElementById(inputId)?.addEventListener('input', (e) => {
+                this.syncState[key].query = e.target.value;
+                draw();
+            });
+            document.getElementById(toggleId)?.addEventListener('click', () => {
+                this.syncState[key].expanded = !this.syncState[key].expanded;
+                draw();
+            });
+        });
+
+        const persistActiveProject = () => {
+            if (!this.currentProject) return;
+            sessionStorage.setItem('activeProject', JSON.stringify({
+                ...this.currentProject,
+                id: this.currentProject.id,
+                title: this.currentProject.title,
+                doi: this.currentProject.doi || null,
+            }));
+        };
+
+        document.getElementById('btn-create-session-from-microsite')?.addEventListener('click', () => {
+            persistActiveProject();
+            window.location.href = '/inv/configurar-sesion.html';
+        });
+
+        document.getElementById('btn-write-post-from-microsite')?.addEventListener('click', () => {
+            persistActiveProject();
+            window.location.href = '/inv/editor.html';
         });
     },
 

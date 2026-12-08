@@ -129,7 +129,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const hasSummary = renderSummary(project.microsite_content);
         if (hasSummary) navItems.push({ href: '#summary-bento', label: 'Resumen' });
 
-        const hasTeam = renderResearchers(project.authors);
+        const cleanAuthors = Array.isArray(project.authors) ? project.authors.filter((a) => a && a.trim()) : [];
+        const hasTeam = renderResearchers(cleanAuthors);
         if (hasTeam) navItems.push({ href: '#team-bento', label: 'Equipo' });
 
         // Si no hay equipo, el resumen ocupa las 12 columnas limpiamente
@@ -147,8 +148,15 @@ document.addEventListener('DOMContentLoaded', () => {
             navItems.push({ href: '#sessions-bento', label: 'Sesiones' });
         }
 
-        const hasPosts = renderPosts(posts);
-        if (hasPosts) navItems.push({ href: '#posts-bento', label: 'Publicaciones' });
+        const publishedPostsCount = renderPosts(posts);
+        if (publishedPostsCount > 0) navItems.push({ href: '#posts-bento', label: 'Publicaciones' });
+
+        renderHeroMetrics({
+            authorsCount: cleanAuthors.length,
+            sessionsCount: activitiesMeta.sessionsCount,
+            postsCount: publishedPostsCount,
+            hasMainEvent: activitiesMeta.hasMainEvent,
+        });
 
         const customNavLinks = renderCustomModules(project.microsite_content?.custom_modules);
         customNavLinks.forEach((item) => navItems.push(item));
@@ -157,6 +165,32 @@ document.addEventListener('DOMContentLoaded', () => {
         setupScrollAnimations();
         setupEventListeners();
         setupStickyNav();
+    }
+
+    function renderHeroMetrics({ authorsCount, sessionsCount, postsCount, hasMainEvent }) {
+        const strip = document.getElementById('hero-metrics-strip');
+        if (!strip) return;
+
+        const chips = [];
+        if (authorsCount > 0) {
+            chips.push(`<a href="#team-bento" class="hero-metric-chip"><i class="fa-solid fa-users"></i><strong>${authorsCount}</strong> ${authorsCount === 1 ? 'Investigador' : 'Investigadores'}</a>`);
+        }
+        if (hasMainEvent) {
+            chips.push(`<a href="#main-event-bento" class="hero-metric-chip"><i class="fa-solid fa-calendar-star"></i><strong>1</strong> Evento principal</a>`);
+        }
+        if (sessionsCount > 0) {
+            chips.push(`<a href="#sessions-bento" class="hero-metric-chip"><i class="fa-solid fa-tower-broadcast"></i><strong>${sessionsCount}</strong> ${sessionsCount === 1 ? 'Sesión' : 'Sesiones'}</a>`);
+        }
+        if (postsCount > 0) {
+            chips.push(`<a href="#posts-bento" class="hero-metric-chip"><i class="fa-solid fa-newspaper"></i><strong>${postsCount}</strong> ${postsCount === 1 ? 'Artículo' : 'Artículos'}</a>`);
+        }
+
+        if (chips.length === 0) {
+            strip.style.display = 'none';
+            return;
+        }
+        strip.innerHTML = chips.join('');
+        strip.style.display = 'flex';
     }
 
     function renderDynamicNav(items) {
@@ -404,12 +438,33 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // EVENTOS Y SESIONES (NO EXCLUYENTES: renderiza Evento Principal + Sesiones LiveRoom si ambos existen)
+    function sortSessionsByPriority(sessions) {
+        const now = Date.now();
+        const classify = (s) => {
+            const st = String(s.status || '').toUpperCase();
+            const ts = s.scheduled_at ? new Date(s.scheduled_at).getTime() : 0;
+            if (st === 'EN VIVO' || st === 'EN_VIVO' || st === 'LIVE') return { rank: 0, ts };
+            if (st === 'PROGRAMADO' || st === 'PROGRAMADA' || (ts > now && st !== 'FINALIZADO' && st !== 'ARCHIVADO')) {
+                return { rank: 1, ts: ts || Number.MAX_SAFE_INTEGER };
+            }
+            return { rank: 2, ts };
+        };
+
+        return sessions.slice().sort((a, b) => {
+            const ca = classify(a);
+            const cb = classify(b);
+            if (ca.rank !== cb.rank) return ca.rank - cb.rank;
+            if (ca.rank === 1) return ca.ts - cb.ts; // Próximas: la más cercana primero
+            return cb.ts - ca.ts; // Grabadas / en vivo: más reciente primero
+        });
+    }
+
+    // EVENTOS Y SESIONES (NO EXCLUYENTES + carga progresiva de 6 en 6 sin scroll infinito)
     function renderActivitiesSection(event, sessions) {
         const container = document.getElementById('events-container');
         let htmlContent = '';
         const hasMainEvent = Boolean(event && event.id);
-        const validSessions = Array.isArray(sessions) ? sessions.filter(Boolean) : [];
+        const validSessions = Array.isArray(sessions) ? sortSessionsByPriority(sessions.filter(Boolean)) : [];
         const hasSessions = validSessions.length > 0;
 
         if (hasMainEvent) {
@@ -438,75 +493,180 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         if (hasSessions) {
+            const filterHtml = validSessions.length > 6
+                ? `<div class="section-filter-box">
+                       <i class="fa-solid fa-magnifying-glass"></i>
+                       <input type="text" id="site-sessions-filter" placeholder="Buscar sesión..." aria-label="Filtrar sesiones">
+                   </div>`
+                : '';
+
             htmlContent += `
                 <section id="sessions-bento" class="bento-box span-12 scroll-animate">
-                    <div class="bento-header">
-                        <i class="fa-solid fa-tower-broadcast text-accent"></i>
-                        <h2>Sesiones y Transmisiones</h2>
+                    <div class="bento-header bento-header--split">
+                        <div class="bento-header__left">
+                            <i class="fa-solid fa-tower-broadcast text-accent"></i>
+                            <h2>Sesiones y Transmisiones</h2>
+                            <span class="section-count-pill">${validSessions.length}</span>
+                        </div>
+                        ${filterHtml}
                     </div>
-                    <div class="sessions-grid">
-                        ${validSessions.map((s) => {
-                            const thumb = escapeHtml(s.thumbnail_url || `https://api.dicebear.com/9.x/shapes/svg?seed=${encodeURIComponent(s.id || s.session_title || 'session')}`);
-                            const dateStr = s.scheduled_at
-                                ? new Date(s.scheduled_at).toLocaleDateString('es-ES', { year: 'numeric', month: 'short', day: 'numeric' })
-                                : 'Sesión disponible';
-                            return `
-                                <a href="/live.html?sesion=${encodeURIComponent(s.id)}" target="_blank" rel="noopener noreferrer" class="session-mini-card">
-                                    <div class="session-mini-thumb">
-                                        <img src="${thumb}" alt="${escapeHtml(s.session_title || 'Sesión Live')}" loading="lazy">
-                                    </div>
-                                    <div class="session-mini-body">
-                                        <h4>${escapeHtml(s.session_title || 'Sesión de divulgación')}</h4>
-                                        <p class="session-mini-meta"><i class="fa-regular fa-clock"></i> ${escapeHtml(dateStr)}</p>
-                                    </div>
-                                </a>
-                            `;
-                        }).join('')}
+                    <div id="site-sessions-grid" class="sessions-grid"></div>
+                    <div id="sessions-load-more-wrap" class="load-more-wrap" style="display: none;">
+                        <button type="button" id="btn-load-more-sessions" class="btn-load-more"></button>
                     </div>
                 </section>
             `;
         }
 
         container.innerHTML = htmlContent;
-        return { hasMainEvent, hasSessions };
+
+        if (hasSessions) {
+            const PAGE_SIZE = 6;
+            let visibleLimit = PAGE_SIZE;
+            let searchQuery = '';
+            const gridEl = document.getElementById('site-sessions-grid');
+            const loadMoreWrap = document.getElementById('sessions-load-more-wrap');
+            const loadMoreBtn = document.getElementById('btn-load-more-sessions');
+            const filterInput = document.getElementById('site-sessions-filter');
+
+            const drawSessions = () => {
+                if (!gridEl) return;
+                const q = searchQuery.toLowerCase().trim();
+                const filtered = q
+                    ? validSessions.filter((s) => `${s.session_title || ''} ${s.status || ''}`.toLowerCase().includes(q))
+                    : validSessions;
+
+                if (filtered.length === 0) {
+                    gridEl.innerHTML = '<p style="grid-column: 1 / -1; color: var(--site-text-muted); margin: 0;">No se encontraron sesiones con ese criterio.</p>';
+                    if (loadMoreWrap) loadMoreWrap.style.display = 'none';
+                    return;
+                }
+
+                const now = Date.now();
+                const slice = filtered.slice(0, visibleLimit);
+                gridEl.innerHTML = slice.map((s) => {
+                    const thumb = escapeHtml(s.thumbnail_url || `https://api.dicebear.com/9.x/shapes/svg?seed=${encodeURIComponent(s.id || s.session_title || 'session')}`);
+                    const ts = s.scheduled_at ? new Date(s.scheduled_at).getTime() : 0;
+                    const dateStr = s.scheduled_at
+                        ? new Date(s.scheduled_at).toLocaleDateString('es-ES', { year: 'numeric', month: 'short', day: 'numeric' })
+                        : 'Sesión disponible';
+                    const st = String(s.status || '').toUpperCase();
+                    let statusTag = '';
+                    if (st === 'EN VIVO' || st === 'EN_VIVO' || st === 'LIVE') {
+                        statusTag = '<span class="session-status-tag session-status-tag--live">En Vivo</span>';
+                    } else if (st === 'PROGRAMADO' || st === 'PROGRAMADA' || (ts > now && st !== 'FINALIZADO' && st !== 'ARCHIVADO')) {
+                        statusTag = '<span class="session-status-tag session-status-tag--upcoming">Próxima</span>';
+                    }
+                    return `
+                        <a href="/live.html?sesion=${encodeURIComponent(s.id)}" target="_blank" rel="noopener noreferrer" class="session-mini-card">
+                            <div class="session-mini-thumb">
+                                ${statusTag}
+                                <img src="${thumb}" alt="${escapeHtml(s.session_title || 'Sesión Live')}" loading="lazy">
+                            </div>
+                            <div class="session-mini-body">
+                                <h4>${escapeHtml(s.session_title || 'Sesión de divulgación')}</h4>
+                                <p class="session-mini-meta"><i class="fa-regular fa-clock"></i> ${escapeHtml(dateStr)}</p>
+                            </div>
+                        </a>
+                    `;
+                }).join('');
+
+                const remaining = filtered.length - slice.length;
+                if (loadMoreWrap && loadMoreBtn) {
+                    if (remaining > 0) {
+                        loadMoreWrap.style.display = 'flex';
+                        loadMoreBtn.innerHTML = `<i class="fa-solid fa-plus"></i> Ver más sesiones (restan ${remaining})`;
+                    } else {
+                        loadMoreWrap.style.display = 'none';
+                    }
+                }
+            };
+
+            filterInput?.addEventListener('input', (e) => {
+                searchQuery = e.target.value;
+                visibleLimit = PAGE_SIZE;
+                drawSessions();
+            });
+
+            loadMoreBtn?.addEventListener('click', () => {
+                visibleLimit += PAGE_SIZE;
+                drawSessions();
+            });
+
+            drawSessions();
+        }
+
+        return { hasMainEvent, hasSessions, sessionsCount: validSessions.length };
     }
 
     function renderPosts(posts) {
         const bento = document.getElementById('posts-bento');
         const container = document.getElementById('posts-container');
-        if (!posts || !Array.isArray(posts)) return false;
+        const countBadge = document.getElementById('posts-total-badge');
+        const loadMoreWrap = document.getElementById('posts-load-more-wrap');
+        const loadMoreBtn = document.getElementById('btn-load-more-posts');
+        if (!posts || !Array.isArray(posts)) return 0;
 
-        // Filtra estrictamente publicaciones públicas (nunca borradores)
-        const publishedPosts = posts.filter((p) => p.status === 'published');
+        // Filtra estrictamente publicaciones públicas (nunca borradores) y ordena por fecha reciente
+        const publishedPosts = posts
+            .filter((p) => p.status === 'published')
+            .sort((a, b) => new Date(b.updated_at || 0) - new Date(a.updated_at || 0));
+
         if (publishedPosts.length === 0) {
             bento.style.display = 'none';
-            return false;
+            return 0;
         }
 
         bento.style.display = 'flex';
+        if (countBadge) countBadge.textContent = String(publishedPosts.length);
+
         const authorName = currentProjectData.authors?.[0] || 'Investigador Principal';
         const safeAuthor = escapeHtml(authorName);
+        const PAGE_SIZE = 6;
+        let visibleLimit = PAGE_SIZE;
 
-        container.innerHTML = publishedPosts.map((p, idx) => `
-            <article class="post-card" data-post-index="${idx}">
-                <span class="post-card-meta"><i class="fa-solid fa-book-open"></i> Artículo Publicado</span>
-                <h3>${escapeHtml(p.title)}</h3>
-                <div class="post-card-author">
-                    <img src="https://api.dicebear.com/9.x/shapes/svg?seed=${encodeURIComponent(authorName)}" alt="${safeAuthor}" data-author-avatar="${safeAuthor}" loading="lazy">
-                    <span>${safeAuthor}</span>
-                </div>
-            </article>
-        `).join('');
+        const drawPosts = () => {
+            const slice = publishedPosts.slice(0, visibleLimit);
+            container.innerHTML = slice.map((p, idx) => `
+                <article class="post-card" data-post-index="${idx}">
+                    <span class="post-card-meta"><i class="fa-solid fa-book-open"></i> Artículo Publicado</span>
+                    <h3>${escapeHtml(p.title)}</h3>
+                    <div class="post-card-author">
+                        <img src="https://api.dicebear.com/9.x/shapes/svg?seed=${encodeURIComponent(authorName)}" alt="${safeAuthor}" data-author-avatar="${safeAuthor}" loading="lazy">
+                        <span>${safeAuthor}</span>
+                    </div>
+                </article>
+            `).join('');
 
-        container.querySelectorAll('.post-card').forEach((card) => {
-            card.addEventListener('click', () => {
-                const post = publishedPosts[Number(card.dataset.postIndex)];
-                if (post) window.openArticleModal(encodeURIComponent(JSON.stringify(post)));
+            container.querySelectorAll('.post-card').forEach((card) => {
+                card.addEventListener('click', () => {
+                    const post = publishedPosts[Number(card.dataset.postIndex)];
+                    if (post) window.openArticleModal(encodeURIComponent(JSON.stringify(post)));
+                });
             });
-        });
 
-        loadResearcherAvatars([authorName]);
-        return true;
+            loadResearcherAvatars([authorName]);
+
+            const remaining = publishedPosts.length - slice.length;
+            if (loadMoreWrap && loadMoreBtn) {
+                if (remaining > 0) {
+                    loadMoreWrap.style.display = 'flex';
+                    loadMoreBtn.innerHTML = `<i class="fa-solid fa-plus"></i> Ver más artículos (restan ${remaining})`;
+                } else {
+                    loadMoreWrap.style.display = 'none';
+                }
+            }
+        };
+
+        if (loadMoreBtn) {
+            loadMoreBtn.onclick = () => {
+                visibleLimit += PAGE_SIZE;
+                drawPosts();
+            };
+        }
+
+        drawPosts();
+        return publishedPosts.length;
     }
 
     window.openArticleModal = function (postJsonString) {
