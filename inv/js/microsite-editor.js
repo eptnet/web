@@ -1,13 +1,14 @@
-// =================================================================
-// ARCHIVO ACTUALIZADO: /inv/js/microsite-editor.js (Constructor SaaS)
-// Funciones: Drag&Drop (Flechas), Subida R2, IA y Gestor de Slug.
-// =================================================================
+// =============================================================================
+// Editor de Microsites — Epistecnología (/inv/js/microsite-editor.js)
+// 4 pasos guiados, barra sticky de publicación, Quill v2, R2, IA y tarjetas visuales
+// =============================================================================
 
 const MicrositeEditorApp = {
     supabase: null,
     user: null,
     currentProject: null,
     summaryEditor: null,
+    toastTimer: null,
 
     async init() {
         const SUPABASE_URL = 'https://seyknzlheaxmwztkfxmk.supabase.co';
@@ -15,19 +16,131 @@ const MicrositeEditorApp = {
         this.supabase = window.supabaseClient || window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
         const { data: { session } } = await this.supabase.auth.getSession();
-        if (!session) { alert('Debes iniciar sesión.'); window.location.href='/'; return; }
+        if (!session) { alert('Debes iniciar sesión.'); window.location.href = '/'; return; }
         this.user = session.user;
 
         const activeProjectString = sessionStorage.getItem('activeProject');
-        if (!activeProjectString) { alert('Selecciona un proyecto primero.'); window.location.href='/inv/dashboard.html'; return; }
+        if (!activeProjectString) { alert('Selecciona un proyecto primero.'); window.location.href = '/inv/dashboard.html'; return; }
         this.currentProject = JSON.parse(activeProjectString);
 
+        this.renderProjectHeaderMeta();
+        this.setupStepNavigation();
+        this.setupVisualPickers();
         this.initializeEditor();
         await this.loadMicrositeData();
         await this.loadRelatedData();
         await this.populateEventSelector();
 
         this.setupEventListeners();
+    },
+
+    showNotice(message, durationMs = 3600) {
+        const toast = document.getElementById('global-toast');
+        if (!toast) {
+            if (window.showToast) window.showToast(message);
+            return;
+        }
+        if (this.toastTimer) clearTimeout(this.toastTimer);
+        toast.textContent = message;
+        toast.classList.remove('toast-hidden');
+        toast.onclick = () => toast.classList.add('toast-hidden');
+        this.toastTimer = setTimeout(() => {
+            toast.classList.add('toast-hidden');
+            this.toastTimer = null;
+        }, durationMs);
+    },
+
+    renderProjectHeaderMeta() {
+        const titleEl = document.getElementById('editor-project-title');
+        if (titleEl) {
+            titleEl.textContent = this.currentProject?.title || 'Microsite de Proyecto';
+            titleEl.title = this.currentProject?.title || '';
+        }
+        const doiBadge = document.getElementById('editor-project-doi');
+        if (doiBadge && this.currentProject?.doi) {
+            const span = doiBadge.querySelector('span');
+            if (span) span.textContent = this.currentProject.doi.replace(/^https?:\/\/doi\.org\//i, '');
+            doiBadge.style.display = 'inline-flex';
+        }
+    },
+
+    setupStepNavigation() {
+        const tabs = document.querySelectorAll('.stepper-tab');
+        const steps = document.querySelectorAll('.editor-step');
+
+        const activateStep = (stepId) => {
+            tabs.forEach((t) => {
+                const isActive = t.dataset.step === stepId;
+                t.classList.toggle('active', isActive);
+                t.setAttribute('aria-selected', isActive ? 'true' : 'false');
+            });
+            steps.forEach((s) => s.classList.toggle('active', s.id === stepId));
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        tabs.forEach((tab) => {
+            tab.addEventListener('click', () => activateStep(tab.dataset.step));
+        });
+
+        document.querySelectorAll('[data-goto]').forEach((btn) => {
+            btn.addEventListener('click', () => activateStep(btn.dataset.goto));
+        });
+    },
+
+    setupVisualPickers() {
+        const templateSelect = document.getElementById('template-style-select');
+        const paletteSelect = document.getElementById('color-palette-select');
+
+        document.querySelectorAll('.visual-choice-card[data-picker="template"]').forEach((card) => {
+            card.addEventListener('click', () => {
+                if (templateSelect) templateSelect.value = card.dataset.value;
+                this.syncVisualPickers();
+            });
+        });
+
+        document.querySelectorAll('.visual-choice-card[data-picker="palette"]').forEach((card) => {
+            card.addEventListener('click', () => {
+                if (paletteSelect) paletteSelect.value = card.dataset.value;
+                this.syncVisualPickers();
+            });
+        });
+    },
+
+    syncVisualPickers() {
+        const tplVal = document.getElementById('template-style-select')?.value || 'modern';
+        const palVal = document.getElementById('color-palette-select')?.value || 'dark';
+
+        document.querySelectorAll('.visual-choice-card[data-picker="template"]').forEach((card) => {
+            const active = card.dataset.value === tplVal;
+            card.classList.toggle('is-selected', active);
+            card.setAttribute('aria-checked', active ? 'true' : 'false');
+        });
+
+        document.querySelectorAll('.visual-choice-card[data-picker="palette"]').forEach((card) => {
+            const active = card.dataset.value === palVal;
+            card.classList.toggle('is-selected', active);
+            card.setAttribute('aria-checked', active ? 'true' : 'false');
+        });
+    },
+
+    updateImagePreview(url, imgId, emptyId) {
+        const img = document.getElementById(imgId);
+        const empty = document.getElementById(emptyId);
+        if (!img || !empty) return;
+        const cleanUrl = (url || '').trim();
+        if (cleanUrl) {
+            img.src = cleanUrl;
+            img.style.display = 'block';
+            empty.style.display = 'none';
+            img.onerror = () => {
+                img.style.display = 'none';
+                empty.style.display = 'flex';
+            };
+        } else {
+            img.src = '';
+            img.style.display = 'none';
+            empty.style.display = 'flex';
+        }
     },
 
     async loadRelatedData() {
@@ -55,17 +168,21 @@ const MicrositeEditorApp = {
             .select('title, status')
             .eq('project_id', this.currentProject.id)
             .eq('status', 'published');
-        
-        if (error) console.error("Error al cargar artículos:", error);
+
+        if (error) console.error('Error al cargar artículos:', error);
         return data || [];
     },
 
     renderResearchers(profiles) {
         const container = document.getElementById('researchers-preview-container');
+        if (!container) return;
         const authorNames = this.currentProject.authors || [];
-        if (authorNames.length === 0) { container.innerHTML = '<p>No hay autores.</p>'; return; }
-        container.innerHTML = authorNames.map(name => {
-            const profile = profiles.find(p => p.display_name === name);
+        if (authorNames.length === 0) {
+            container.innerHTML = '<p class="form-hint" style="margin:0;">Sin autores registrados.</p>';
+            return;
+        }
+        container.innerHTML = authorNames.map((name) => {
+            const profile = profiles.find((p) => p.display_name === name);
             const avatarUrl = profile?.avatar_url || `https://api.dicebear.com/9.x/shapes/svg?seed=${encodeURIComponent(name || 'researcher')}`;
             return `<div class="preview-card"><img src="${avatarUrl}" alt="Avatar"><h5>${name}</h5></div>`;
         }).join('');
@@ -73,70 +190,71 @@ const MicrositeEditorApp = {
 
     renderSessions(sessions) {
         const container = document.getElementById('sessions-preview-container');
-        if (!container) return; // <-- Este es el seguro de vida que evita el cuelgue
-        
-        if (!sessions || sessions.length === 0) { 
-            container.innerHTML = '<p class="form-hint" style="margin:0;">No hay sesiones grabadas.</p>'; 
-            return; 
+        if (!container) return;
+
+        if (!sessions || sessions.length === 0) {
+            container.innerHTML = '<p class="form-hint" style="margin:0;">No hay sesiones LiveRoom vinculadas.</p>';
+            return;
         }
-        container.innerHTML = `
+        container.innerHTML = sessions.map((s) => `
             <div class="preview-card">
-                <i class="fa-solid fa-video text-accent" style="font-size: 1.2rem;"></i> 
-                <h5 style="margin:0; font-size:0.85rem;">${sessions.length} sesión(es) detectada(s)</h5>
+                <i class="fa-solid fa-video text-accent"></i>
+                <h5 title="${s.session_title || 'Sesión'}">${s.session_title || 'Sesión Live'}</h5>
             </div>
-        `;
+        `).join('');
     },
 
     renderPosts(posts) {
         const container = document.getElementById('posts-preview-container');
         if (!container) return;
 
-        if (!posts || posts.length === 0) { 
-            container.innerHTML = '<p class="form-hint" style="margin:0;">No hay artículos publicados.</p>'; 
-            return; 
+        if (!posts || posts.length === 0) {
+            container.innerHTML = '<p class="form-hint" style="margin:0;">No hay artículos publicados todavía.</p>';
+            return;
         }
-        // Dibuja tarjetitas hermosas por cada artículo encontrado
-        container.innerHTML = posts.map(p => `
+        container.innerHTML = posts.map((p) => `
             <div class="preview-card">
-                <i class="fa-solid fa-file-lines text-accent" style="font-size: 1.2rem;"></i> 
-                <h5 style="margin:0; font-size:0.85rem;">${p.title}</h5>
+                <i class="fa-solid fa-file-lines text-accent"></i>
+                <h5 title="${p.title}">${p.title}</h5>
             </div>
         `).join('');
     },
 
-    // 1. SELECTOR DE EVENTOS (Blindaje de tipos de datos)
     async populateEventSelector() {
         const select = document.getElementById('associated-event-select');
         if (!select) return;
-        
-        select.innerHTML = '<option value="">-- Ningún evento asociado --</option>'; 
-        
+
+        select.innerHTML = '<option value="">-- Ningún evento asociado --</option>';
+
         const { data: events, error } = await this.supabase.from('events')
             .select('id, title')
             .eq('user_id', this.user.id);
-            
-        if (error) console.error("Error al cargar eventos:", error);
+
+        if (error) console.error('Error al cargar eventos:', error);
 
         if (events && events.length > 0) {
-            events.forEach(event => {
-                const option = document.createElement('option'); 
-                option.value = event.id.toString(); 
-                option.textContent = event.title; 
+            events.forEach((event) => {
+                const option = document.createElement('option');
+                option.value = event.id.toString();
+                option.textContent = event.title;
                 select.appendChild(option);
             });
         }
 
-        // Si el proyecto ya tenía un evento guardado, lo seleccionamos
         if (this.currentProject && this.currentProject.associated_event_id) {
             select.value = this.currentProject.associated_event_id.toString();
         }
     },
 
     async loadMicrositeData() {
-        // Traemos también el slug para editarlo
-        const { data, error } = await this.supabase.from('projects').select('microsite_content, microsite_is_public, associated_event_id, template_style, color_palette, slug').eq('id', this.currentProject.id).single();
-        if (error) return alert("Error cargando datos.");
-        
+        const { data, error } = await this.supabase
+            .from('projects')
+            .select('microsite_content, microsite_is_public, associated_event_id, template_style, color_palette, slug')
+            .eq('id', this.currentProject.id)
+            .single();
+
+        if (error) return alert('Error cargando datos del microsite.');
+
         this.currentProject.microsite_content = data.microsite_content;
         this.currentProject.microsite_is_public = data.microsite_is_public;
         this.currentProject.associated_event_id = data.associated_event_id;
@@ -146,30 +264,36 @@ const MicrositeEditorApp = {
         this.populateForm();
     },
 
-    // 2. POBLAR FORMULARIO (Evitamos inyecciones nulas y marcamos el select)
     populateForm() {
         const content = this.currentProject.microsite_content || {};
+        const coverUrl = content.cover?.imageUrl || '';
+        const seoUrl = content.seo?.imageUrl || '';
+
         document.getElementById('cover-headline').value = content.cover?.headline || '';
-        document.getElementById('cover-image-url').value = content.cover?.imageUrl || '';
-        document.getElementById('seo-image-url').value = content.seo?.imageUrl || '';
-        document.getElementById('microsite-is-public').checked = this.currentProject.microsite_is_public || false; 
+        document.getElementById('cover-image-url').value = coverUrl;
+        document.getElementById('seo-image-url').value = seoUrl;
+        document.getElementById('microsite-is-public').checked = this.currentProject.microsite_is_public || false;
         document.getElementById('template-style-select').value = this.currentProject.template_style || 'modern';
         document.getElementById('color-palette-select').value = this.currentProject.color_palette || 'dark';
         document.getElementById('project-slug').value = this.currentProject.slug || '';
-        
-        // Selección de Evento Segura
+
+        this.updateImagePreview(coverUrl, 'cover-preview-img', 'cover-preview-empty');
+        this.updateImagePreview(seoUrl, 'seo-preview-img', 'seo-preview-empty');
+        this.syncVisualPickers();
+
         if (this.currentProject.associated_event_id) {
-            document.getElementById('associated-event-select').value = this.currentProject.associated_event_id.toString();
+            const evSel = document.getElementById('associated-event-select');
+            if (evSel) evSel.value = this.currentProject.associated_event_id.toString();
         }
 
-        // Cargar módulos personalizados
         const modulesContainer = document.getElementById('custom-modules-container');
         modulesContainer.innerHTML = '';
-        if (content.custom_modules && Array.isArray(content.custom_modules)) {
-            content.custom_modules.forEach(moduleData => this.createModule(moduleData.type, moduleData));
+        if (content.custom_modules && Array.isArray(content.custom_modules) && content.custom_modules.length > 0) {
+            content.custom_modules.forEach((moduleData) => this.createModule(moduleData.type, moduleData));
+        } else {
+            this.refreshModulesEmptyState();
         }
 
-        // Poblar contenido enriquecido en Quill.js (compatible con HTML previo)
         if (!this.summaryEditor) this.initializeEditor();
         this.summaryEditor?.setHTML(content.summary?.content || '');
         this.updatePublicStatusText();
@@ -178,80 +302,108 @@ const MicrositeEditorApp = {
     updatePublicStatusText() {
         const checkbox = document.getElementById('microsite-is-public');
         const text = document.getElementById('public-status-text');
-        if (checkbox.checked) { text.textContent = "Público y Visible"; text.className = "status-text public"; } 
-        else { text.textContent = "Borrador Privado"; text.className = "status-text"; }
+        if (!checkbox || !text) return;
+        if (checkbox.checked) {
+            text.textContent = 'Público';
+            text.className = 'status-text public';
+        } else {
+            text.textContent = 'Privado';
+            text.className = 'status-text';
+        }
     },
 
-    // 3. INICIO DE QUILL.JS v2 (Tema Snow + Subida R2)
     initializeEditor() {
         if (this.summaryEditor) return;
         if (!window.QuillHelper) {
-            console.error("QuillHelper no cargó correctamente.");
+            console.error('QuillHelper no cargó correctamente.');
             return;
         }
         this.summaryEditor = window.QuillHelper.create('#summary-content', {
             placeholder: 'Desarrolla el contenido central de tu investigación...',
             folder: 'microsites',
             supabase: this.supabase,
-            minHeight: '260px',
+            minHeight: '240px',
         });
     },
 
-    setupEventListeners() {
-        // --- BOTÓN PUBLICAR / GUARDAR ---
-        const saveBtn = document.getElementById('save-btn-header');
-        if (saveBtn) {
-            saveBtn.addEventListener('click', (e) => this.handleFormSubmit(e));
-        }
+    getPublicUrl(slug) {
+        const clean = (slug || '').trim();
+        if (!clean) return '';
+        return `${window.location.origin}/site.html?slug=${encodeURIComponent(clean)}`;
+    },
 
-        // --- BOTÓN PREVISUALIZAR ---
+    setupEventListeners() {
+        const saveBtn = document.getElementById('save-btn-header');
+        const saveBtnFooter = document.getElementById('save-btn-footer');
+        saveBtn?.addEventListener('click', (e) => this.handleFormSubmit(e));
+        saveBtnFooter?.addEventListener('click', (e) => this.handleFormSubmit(e));
+
+        const copyBtn = document.getElementById('copy-microsite-url-btn');
+        copyBtn?.addEventListener('click', async () => {
+            const slug = document.getElementById('project-slug').value.trim();
+            if (!slug) {
+                this.showNotice('⚠️ Asigna primero un Slug en el Paso 1 y guarda el microsite.');
+                return;
+            }
+            const shareUrl = `https://epistecnologia.com/p/${encodeURIComponent(slug)}`;
+            try {
+                await navigator.clipboard.writeText(shareUrl);
+                this.showNotice('✅ URL copiada: ' + shareUrl);
+            } catch {
+                this.showNotice('URL del microsite: ' + shareUrl);
+            }
+        });
+
         const previewBtn = document.getElementById('preview-btn-header');
-        if (previewBtn) {
-            previewBtn.addEventListener('click', (e) => {
-                e.preventDefault();
-                const slug = document.getElementById('project-slug').value.trim();
-                if (!slug) {
-                    alert("⚠️ Por favor, asigna un enlace (Slug) y guarda el proyecto antes de previsualizar.");
-                    return;
-                }
-                // ¡AQUÍ ESTÁ EL CAMBIO! Ahora usa la ruta limpia
-                window.open(`/p/${encodeURIComponent(slug)}`, '_blank');
-            });
-        }
+        previewBtn?.addEventListener('click', (e) => {
+            e.preventDefault();
+            const slug = document.getElementById('project-slug').value.trim();
+            if (!slug) {
+                this.showNotice('⚠️ Asigna un Slug en el Paso 1 y guarda antes de ver la página pública.');
+                return;
+            }
+            window.open(`/site.html?slug=${encodeURIComponent(slug)}`, '_blank', 'noopener,noreferrer');
+        });
 
         document.getElementById('microsite-is-public')?.addEventListener('change', () => this.updatePublicStatusText());
 
-        // Botones Agregar Módulos
-        document.querySelectorAll('.btn-add-mod').forEach(btn => {
+        // Previsualización en vivo al pegar/editar URLs de portada y SEO
+        document.getElementById('cover-image-url')?.addEventListener('input', (e) => {
+            this.updateImagePreview(e.target.value, 'cover-preview-img', 'cover-preview-empty');
+        });
+        document.getElementById('seo-image-url')?.addEventListener('input', (e) => {
+            this.updateImagePreview(e.target.value, 'seo-preview-img', 'seo-preview-empty');
+        });
+
+        document.querySelectorAll('.btn-add-mod').forEach((btn) => {
             btn.addEventListener('click', (e) => this.createModule(e.target.closest('button').dataset.type));
         });
 
-        // Eventos para subida de imágenes (Cloudflare R2)
         this.setupImageUploads();
 
-        // Eventos de IA (Simulada para Texto/Títulos)
-        document.querySelectorAll('.ai-button, .ai-button-text').forEach(btn => {
+        document.querySelectorAll('.ai-button, .ai-button-text').forEach((btn) => {
             btn.addEventListener('click', (e) => this.handleAIGeneration(e));
         });
     },
 
-    // --- SUBIDA DE IMÁGENES A CLOUDFLARE R2 ---
     setupImageUploads() {
         const fileInputs = [
-            { id: 'file-cover-image', target: 'cover-image-url' },
-            { id: 'file-seo-image', target: 'seo-image-url' }
+            { id: 'file-cover-image', target: 'cover-image-url', imgId: 'cover-preview-img', emptyId: 'cover-preview-empty' },
+            { id: 'file-seo-image', target: 'seo-image-url', imgId: 'seo-preview-img', emptyId: 'seo-preview-empty' },
         ];
 
-        fileInputs.forEach(inputObj => {
-            const el = document.getElementById(inputObj.id);
-            const urlInput = document.getElementById(inputObj.target);
+        fileInputs.forEach(({ id, target, imgId, emptyId }) => {
+            const el = document.getElementById(id);
+            const urlInput = document.getElementById(target);
             if (el && window.R2Uploader) {
                 window.R2Uploader.bindInputUploader({
                     fileInput: el,
                     urlInput: urlInput,
                     folder: 'microsites',
                     supabase: this.supabase,
+                    onSuccess: (url) => this.updateImagePreview(url, imgId, emptyId),
                 });
+                urlInput?.addEventListener('change', () => this.updateImagePreview(urlInput.value, imgId, emptyId));
             }
         });
     },
@@ -270,6 +422,7 @@ const MicrositeEditorApp = {
                 supabase: this.supabase,
             });
             textInput.value = url;
+            this.showNotice('✅ Logo subido a Cloudflare R2.');
         } catch (err) {
             alert(err.message || 'Error al subir el logo.');
         } finally {
@@ -279,7 +432,6 @@ const MicrositeEditorApp = {
         }
     },
 
-    // --- MAGIA 2: ASISTENCIA IA ---
     async handleAIGeneration(e) {
         const btn = e.target.closest('button');
         const targetId = btn?.dataset?.target;
@@ -325,102 +477,130 @@ const MicrositeEditorApp = {
                 const targetEl = document.getElementById(targetId);
                 if (targetEl) targetEl.value = aiResult.replace(/^["'«]|["'»]$/g, '').trim();
             }
+            this.showNotice('✨ Contenido generado con IA.');
         } catch (error) {
-            console.error("AI Error:", error);
-            alert("El servicio de IA no está disponible en este momento.");
+            console.error('AI Error:', error);
+            this.showNotice('⚠️ El servicio de IA no está disponible en este momento.');
         } finally {
             btn.disabled = false;
             btn.innerHTML = originalHtml;
         }
     },
 
-    // --- MAGIA 3: DRAG & DROP Y CONSTRUCTOR DE MÓDULOS ---
+    refreshModulesEmptyState() {
+        const container = document.getElementById('custom-modules-container');
+        if (!container) return;
+        const hasCards = container.querySelectorAll('.module-card').length > 0;
+        const existingEmpty = container.querySelector('.modules-empty-hint');
+        if (!hasCards && !existingEmpty) {
+            container.innerHTML = '<div class="modules-empty-hint">Aún no has añadido módulos personalizados. Usa los botones inferiores para insertar Texto, Video, Suscripción, Patrocinadores o Timeline.</div>';
+        } else if (hasCards && existingEmpty) {
+            existingEmpty.remove();
+        }
+    },
+
     createModule(type, initialData = null) {
         const modulesContainer = document.getElementById('custom-modules-container');
+        const emptyHint = modulesContainer.querySelector('.modules-empty-hint');
+        if (emptyHint) emptyHint.remove();
+
         const moduleId = initialData ? initialData.id : `module-${Date.now()}`;
         const moduleCard = document.createElement('div');
         moduleCard.classList.add('module-card');
         moduleCard.setAttribute('data-module-id', moduleId);
         moduleCard.setAttribute('data-module-type', type);
-        
+
         let contentHtml = '';
         let headerTitle = 'Módulo';
         let iconHtml = '';
         const data = initialData || {};
 
         if (type === 'text') {
-            headerTitle = 'Módulo de Texto'; iconHtml = '<i class="fa-solid fa-align-left text-accent"></i>';
+            headerTitle = 'Bloque de Texto';
+            iconHtml = '<i class="fa-solid fa-align-left text-accent"></i>';
             contentHtml = `
-                <div class="form-group mb-2"><label>Título de la Sección:</label><input type="text" class="module-title" value="${data.title || ''}"></div>
-                <div class="form-group"><label>Contenido HTML:</label><textarea class="module-content">${data.content || ''}</textarea></div>
+                <div class="form-group mb-2"><label>Título de la sección</label><input type="text" class="module-title" value="${data.title || ''}" placeholder="Ej: Metodología o Hallazgos clave"></div>
+                <div class="form-group mb-0"><label>Contenido (texto o HTML limpio)</label><textarea class="module-content" placeholder="Desarrolla esta sección...">${data.content || ''}</textarea></div>
             `;
         } else if (type === 'embed') {
-            headerTitle = 'Módulo de Video / Enlace'; iconHtml = '<i class="fa-solid fa-play text-accent"></i>';
+            headerTitle = 'Video / Embed';
+            iconHtml = '<i class="fa-solid fa-play text-accent"></i>';
             contentHtml = `
-                <div class="form-group mb-2"><label>Título:</label><input type="text" class="module-title" value="${data.title || ''}"></div>
-                <div class="form-group"><label>URL (YouTube, Vimeo):</label><input type="text" class="module-content" value="${data.content || ''}"></div>
+                <div class="form-group mb-2"><label>Título</label><input type="text" class="module-title" value="${data.title || ''}" placeholder="Ej: Video-abstract del proyecto"></div>
+                <div class="form-group mb-0"><label>URL de YouTube o Vimeo</label><input type="text" class="module-content" value="${data.content || ''}" placeholder="https://www.youtube.com/watch?v=..."></div>
             `;
         } else if (type === 'subscription') {
-            headerTitle = 'Módulo de Suscripción'; iconHtml = '<i class="fa-solid fa-envelope text-accent"></i>';
+            headerTitle = 'Suscripción / Newsletter';
+            iconHtml = '<i class="fa-solid fa-envelope text-accent"></i>';
             contentHtml = `
-                <div class="form-group mb-2"><label>Título principal:</label><input type="text" class="module-title" value="${data.title || ''}"></div>
-                <div class="form-group mb-2"><label>Mensaje motivador:</label><input type="text" class="module-text" value="${data.text || ''}"></div>
-                <div class="form-group"><label>Enlace externo (Substack, Mailchimp):</label><input type="text" class="module-url" value="${data.url || ''}"></div>
+                <div class="form-group mb-2"><label>Título principal</label><input type="text" class="module-title" value="${data.title || ''}" placeholder="Ej: Sigue las novedades del proyecto"></div>
+                <div class="form-group mb-2"><label>Mensaje motivador</label><input type="text" class="module-text" value="${data.text || ''}" placeholder="Recibe avances, datasets y nuevas publicaciones..."></div>
+                <div class="form-group mb-0"><label>Enlace externo (Substack, Mailchimp o formulario)</label><input type="text" class="module-url" value="${data.url || ''}" placeholder="https://..."></div>
             `;
         } else if (type === 'sponsors') {
-            headerTitle = 'Módulo de Apoyos / Patrocinadores'; iconHtml = '<i class="fa-solid fa-handshake text-accent"></i>';
+            headerTitle = 'Patrocinadores / Apoyos';
+            iconHtml = '<i class="fa-solid fa-handshake text-accent"></i>';
             contentHtml = `
-                <div class="form-group mb-2"><label>Título de sección:</label><input type="text" class="module-title" value="${data.title || 'Con el apoyo de'}"></div>
+                <div class="form-group mb-2"><label>Título de sección</label><input type="text" class="module-title" value="${data.title || 'Con el apoyo de'}"></div>
                 <div class="sponsors-list-editor"></div>
                 <button type="button" class="btn-add-item"><i class="fa-solid fa-plus"></i> Añadir Patrocinador</button>
             `;
         } else if (type === 'timeline') {
-            headerTitle = 'Módulo de Línea de Tiempo (Hitos)'; iconHtml = '<i class="fa-solid fa-stream text-accent"></i>';
+            headerTitle = 'Timeline (Hitos)';
+            iconHtml = '<i class="fa-solid fa-stream text-accent"></i>';
             contentHtml = `
-                <div class="form-group mb-2"><label>Título de sección:</label><input type="text" class="module-title" value="${data.title || 'Hitos del Proyecto'}"></div>
+                <div class="form-group mb-2"><label>Título de sección</label><input type="text" class="module-title" value="${data.title || 'Hitos del Proyecto'}"></div>
                 <div class="timeline-list-editor"></div>
                 <button type="button" class="btn-add-item"><i class="fa-solid fa-plus"></i> Añadir Hito</button>
             `;
         }
 
-        // Estructura del card con botones de orden, ACORDEÓN y cuerpo separado
+        const customLabel = data.title ? `${headerTitle}: ${data.title}` : headerTitle;
+
         moduleCard.innerHTML = `
             <div class="module-header" onclick="MicrositeEditorApp.toggleModuleCollapse(this)">
-                <h4 style="pointer-events:none;"><i class="fa-solid fa-chevron-down toggle-collapse-icon"></i> ${iconHtml} ${headerTitle}</h4>
-                <div class="module-card-actions" onclick="event.stopPropagation();"> <button type="button" class="mod-btn" onclick="MicrositeEditorApp.moveModule(this, 'up')" title="Subir"><i class="fa-solid fa-arrow-up"></i></button>
+                <h4 style="pointer-events:none;"><i class="fa-solid fa-chevron-down toggle-collapse-icon"></i> ${iconHtml} <span class="module-header-label">${customLabel}</span></h4>
+                <div class="module-card-actions" onclick="event.stopPropagation();">
+                    <button type="button" class="mod-btn" onclick="MicrositeEditorApp.moveModule(this, 'up')" title="Subir"><i class="fa-solid fa-arrow-up"></i></button>
                     <button type="button" class="mod-btn" onclick="MicrositeEditorApp.moveModule(this, 'down')" title="Bajar"><i class="fa-solid fa-arrow-down"></i></button>
-                    <div style="width:1px; background:#e5e7eb; margin:0 5px;"></div>
-                    <button type="button" class="mod-btn delete" onclick="this.closest('.module-card').remove()" title="Eliminar"><i class="fa-solid fa-trash"></i></button>
+                    <button type="button" class="mod-btn delete" onclick="MicrositeEditorApp.removeModule(this)" title="Eliminar"><i class="fa-solid fa-trash"></i></button>
                 </div>
             </div>
             <div class="module-body">
                 ${contentHtml}
             </div>
         `;
-        
+
         modulesContainer.appendChild(moduleCard);
-        
-        // Inicializar sub-ítems si aplica
+
+        const titleInput = moduleCard.querySelector('.module-title');
+        const labelSpan = moduleCard.querySelector('.module-header-label');
+        titleInput?.addEventListener('input', () => {
+            const v = titleInput.value.trim();
+            if (labelSpan) labelSpan.textContent = v ? `${headerTitle}: ${v}` : headerTitle;
+        });
+
         if (type === 'sponsors') {
             const listContainer = moduleCard.querySelector('.sponsors-list-editor');
             moduleCard.querySelector('.btn-add-item').addEventListener('click', () => this.addSponsorFields(listContainer));
-            if (data.sponsors) data.sponsors.forEach(s => this.addSponsorFields(listContainer, s));
+            if (data.sponsors) data.sponsors.forEach((s) => this.addSponsorFields(listContainer, s));
         } else if (type === 'timeline') {
             const listContainer = moduleCard.querySelector('.timeline-list-editor');
             moduleCard.querySelector('.btn-add-item').addEventListener('click', () => this.addTimelineFields(listContainer));
-            if (data.milestones) data.milestones.forEach(m => this.addTimelineFields(listContainer, m));
+            if (data.milestones) data.milestones.forEach((m) => this.addTimelineFields(listContainer, m));
         }
     },
 
-    // --- NUEVA FUNCIÓN PARA COLAPSAR MÓDULOS ---
+    removeModule(btn) {
+        btn.closest('.module-card')?.remove();
+        this.refreshModulesEmptyState();
+    },
+
     toggleModuleCollapse(headerElement) {
         const card = headerElement.closest('.module-card');
-        if (card) {
-            card.classList.toggle('collapsed');
-        }
+        if (card) card.classList.toggle('collapsed');
     },
 
-    // Funciones de Reordenamiento Visual
     moveModule(btn, direction) {
         const card = btn.closest('.module-card');
         const container = card.parentNode;
@@ -432,58 +612,62 @@ const MicrositeEditorApp = {
     },
 
     addSponsorFields(container, data = {}) {
-        const id = `sp-${Date.now()}`;
-        const div = document.createElement('div'); div.className = 'item-fieldset';
+        const div = document.createElement('div');
+        div.className = 'item-fieldset';
         div.innerHTML = `
-            <button type="button" class="btn-remove-item" onclick="this.parentElement.remove()">&times;</button>
+            <button type="button" class="btn-remove-item" onclick="this.parentElement.remove()" aria-label="Eliminar patrocinador">&times;</button>
             <div class="form-group mb-2">
-                <label>Logo del Patrocinador:</label>
+                <label>Logo del Patrocinador</label>
                 <div class="input-with-upload">
                     <input type="text" class="sponsor-logo-url" placeholder="Sube un logo o pega una URL..." value="${data.logoUrl || ''}">
                     <input type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" style="display:none;" onchange="MicrositeEditorApp.handleSponsorLogoUpload(this)">
                     <button type="button" class="btn-upload" onclick="this.previousElementSibling.click()"><i class="fa-solid fa-cloud-arrow-up"></i> Subir</button>
                 </div>
             </div>
-            <div class="form-group"><label>Enlace Web:</label><input type="text" class="sponsor-site-url" value="${data.siteUrl || ''}"></div>
+            <div class="form-group mb-0"><label>Enlace Web</label><input type="text" class="sponsor-site-url" placeholder="https://..." value="${data.siteUrl || ''}"></div>
         `;
         container.appendChild(div);
     },
 
     addTimelineFields(container, data = {}) {
-        const id = `tm-${Date.now()}`;
-        const div = document.createElement('div'); div.className = 'item-fieldset';
+        const div = document.createElement('div');
+        div.className = 'item-fieldset';
         div.innerHTML = `
-            <button type="button" class="btn-remove-item" onclick="this.parentElement.remove()">&times;</button>
-            <div class="form-group mb-2"><label>Fecha (Ej: Mayo 2024):</label><input type="text" class="milestone-date" value="${data.date || ''}"></div>
-            <div class="form-group mb-2"><label>Título:</label><input type="text" class="milestone-title" value="${data.title || ''}"></div>
-            <div class="form-group"><label>Descripción:</label><textarea class="milestone-description" style="min-height:60px;">${data.description || ''}</textarea></div>
+            <button type="button" class="btn-remove-item" onclick="this.parentElement.remove()" aria-label="Eliminar hito">&times;</button>
+            <div class="form-group mb-2"><label>Fecha (Ej: Mayo 2025)</label><input type="text" class="milestone-date" value="${data.date || ''}"></div>
+            <div class="form-group mb-2"><label>Título del hito</label><input type="text" class="milestone-title" value="${data.title || ''}"></div>
+            <div class="form-group mb-0"><label>Descripción</label><textarea class="milestone-description" style="min-height:60px;">${data.description || ''}</textarea></div>
         `;
         container.appendChild(div);
     },
 
-    // --- GUARDADO FINAL ---
     async handleFormSubmit(event) {
-        event.preventDefault();
-        
+        if (event) event.preventDefault();
+
         const saveBtn = document.getElementById('save-btn-header');
-        const originalText = saveBtn.innerHTML;
-        saveBtn.disabled = true; saveBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Guardando...';
-        
-        // Validar Slug (Regex básico para URLs limpias)
+        const saveBtnFooter = document.getElementById('save-btn-footer');
+        const originalText = saveBtn ? saveBtn.innerHTML : '';
+        if (saveBtn) {
+            saveBtn.disabled = true;
+            saveBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Guardando...</span>';
+        }
+        if (saveBtnFooter) saveBtnFooter.disabled = true;
+
         let slugInput = document.getElementById('project-slug').value.trim();
-        slugInput = slugInput.toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/-+/g, '-');
+        slugInput = slugInput.toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
         document.getElementById('project-slug').value = slugInput;
 
         if (window.R2Uploader) {
             const urlsToCheck = [
-                { val: document.getElementById('cover-image-url').value, label: 'Imagen de Fondo' },
+                { val: document.getElementById('cover-image-url').value, label: 'Imagen de Portada' },
                 { val: document.getElementById('seo-image-url').value, label: 'Miniatura SEO' },
             ];
             for (const item of urlsToCheck) {
                 const check = window.R2Uploader.validateImageUrl(item.val, { allowEmpty: true });
                 if (!check.valid) {
                     alert(`${item.label}: ${check.error}`);
-                    saveBtn.disabled = false; saveBtn.innerHTML = originalText;
+                    if (saveBtn) { saveBtn.disabled = false; saveBtn.innerHTML = originalText; }
+                    if (saveBtnFooter) saveBtnFooter.disabled = false;
                     return;
                 }
             }
@@ -493,49 +677,60 @@ const MicrositeEditorApp = {
             cover: { headline: document.getElementById('cover-headline').value, imageUrl: document.getElementById('cover-image-url').value.trim() },
             seo: { imageUrl: document.getElementById('seo-image-url').value.trim() },
             summary: { content: this.summaryEditor ? this.summaryEditor.getHTML() : '' },
-            custom_modules: []
+            custom_modules: [],
         };
 
-        // Recorrer los módulos en el orden visual actual
-        document.querySelectorAll('#custom-modules-container .module-card').forEach(moduleEl => {
+        document.querySelectorAll('#custom-modules-container .module-card').forEach((moduleEl) => {
             const type = moduleEl.dataset.moduleType;
-            let moduleData = { id: moduleEl.dataset.moduleId, type: type, title: moduleEl.querySelector('.module-title').value };
+            const moduleData = { id: moduleEl.dataset.moduleId, type, title: moduleEl.querySelector('.module-title').value };
 
-            if (type === 'text' || type === 'embed') { moduleData.content = moduleEl.querySelector('.module-content').value; } 
-            else if (type === 'subscription') {
-                moduleData.text = moduleEl.querySelector('.module-text').value; moduleData.url = moduleEl.querySelector('.module-url').value;
-            } 
-            else if (type === 'sponsors') {
-                moduleData.sponsors = Array.from(moduleEl.querySelectorAll('.item-fieldset')).map(el => ({
-                    logoUrl: el.querySelector('.sponsor-logo-url').value, siteUrl: el.querySelector('.sponsor-site-url').value
+            if (type === 'text' || type === 'embed') {
+                moduleData.content = moduleEl.querySelector('.module-content').value;
+            } else if (type === 'subscription') {
+                moduleData.text = moduleEl.querySelector('.module-text').value;
+                moduleData.url = moduleEl.querySelector('.module-url').value;
+            } else if (type === 'sponsors') {
+                moduleData.sponsors = Array.from(moduleEl.querySelectorAll('.item-fieldset')).map((el) => ({
+                    logoUrl: el.querySelector('.sponsor-logo-url').value,
+                    siteUrl: el.querySelector('.sponsor-site-url').value,
                 }));
-            } 
-            else if (type === 'timeline') {
-                moduleData.milestones = Array.from(moduleEl.querySelectorAll('.item-fieldset')).map(el => ({
-                    date: el.querySelector('.milestone-date').value, title: el.querySelector('.milestone-title').value, description: el.querySelector('.milestone-description').value
+            } else if (type === 'timeline') {
+                moduleData.milestones = Array.from(moduleEl.querySelectorAll('.item-fieldset')).map((el) => ({
+                    date: el.querySelector('.milestone-date').value,
+                    title: el.querySelector('.milestone-title').value,
+                    description: el.querySelector('.milestone-description').value,
                 }));
             }
             micrositeData.custom_modules.push(moduleData);
         });
 
-        const updates = { 
-            microsite_content: micrositeData, 
-            microsite_is_public: document.getElementById('microsite-is-public').checked, 
-            template_style: document.getElementById('template-style-select').value, 
+        const updates = {
+            microsite_content: micrositeData,
+            microsite_is_public: document.getElementById('microsite-is-public').checked,
+            template_style: document.getElementById('template-style-select').value,
             color_palette: document.getElementById('color-palette-select').value,
             associated_event_id: document.getElementById('associated-event-select').value || null,
-            slug: slugInput
+            slug: slugInput,
         };
 
         const { error } = await this.supabase.from('projects').update(updates).eq('id', this.currentProject.id);
-        
-        saveBtn.disabled = false; saveBtn.innerHTML = originalText;
-        if (error) { console.error("Error al guardar:", error); alert("Hubo un error al guardar. Revisa la consola."); } 
-        else { 
-            this.currentProject.slug = slugInput; // Actualizamos memoria local
-            alert("¡Microsite publicado y guardado con éxito!"); 
+
+        if (saveBtn) { saveBtn.disabled = false; saveBtn.innerHTML = originalText; }
+        if (saveBtnFooter) saveBtnFooter.disabled = false;
+
+        if (error) {
+            console.error('Error al guardar:', error);
+            this.showNotice('❌ Error al guardar los cambios. Revisa la consola.');
+        } else {
+            this.currentProject.slug = slugInput;
+            this.currentProject.microsite_is_public = updates.microsite_is_public;
+            this.currentProject.template_style = updates.template_style;
+            this.currentProject.color_palette = updates.color_palette;
+            this.currentProject.associated_event_id = updates.associated_event_id;
+            sessionStorage.setItem('activeProject', JSON.stringify(this.currentProject));
+            this.showNotice('✅ Microsite guardado y actualizado.');
         }
-    }
+    },
 };
 
 document.addEventListener('DOMContentLoaded', () => MicrositeEditorApp.init());

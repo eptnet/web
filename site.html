@@ -3,87 +3,155 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Proyecto - Epistecnología</title>
+    <title>Proyecto — Epistecnología</title>
+    <meta name="theme-color" content="#b72a1e">
 
-    <link href="https://fonts.googleapis.com" rel="preconnect">
-    <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
     <link rel="icon" type="image/png" href="https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png">
-    <link rel="stylesheet" href="/css/site.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
-</head>
-<body class="palette-dark">
 
-    <nav class="site-nav" id="site-nav">
+    <link rel="stylesheet" href="/css/ept-design-system.css">
+    <link rel="stylesheet" href="/css/site.css">
+</head>
+<body class="microsite-public-page template-modern palette-dark">
+
+    <div id="global-toast" class="toast-hidden"></div>
+
+    <!-- NAVEGACIÓN STICKY TRANSLÚCIDA 100% RESPONSIVA -->
+    <nav class="site-nav" id="site-nav" aria-label="Navegación del proyecto">
         <div class="nav-content">
-            <span id="nav-project-title" class="nav-project-title"></span>
-            
-            <div style="display: flex; align-items: center; gap: 1rem;">
-                <ul id="nav-link-list">
-                    <li><a href="#summary-bento">Resumen</a></li>
-                    <li><a href="#team-bento">Equipo</a></li>
-                    <li><a href="#events-container">Eventos</a></li>
-                    <li><a href="#posts-bento">Artículos y más</a></li>
-                </ul>
-                <button id="theme-switcher-btn" class="btn-theme" title="Cambiar Tema"><i class="fa-solid fa-sun"></i></button>
-                <button id="mobile-menu-btn" class="mobile-menu-btn"><i class="fa-solid fa-bars"></i></button>
+            <div class="nav-brand-group">
+                <a href="/" class="nav-ept-mark" title="Volver a Epistecnología">
+                    <img src="https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png" alt="Epistecnología">
+                    <span class="nav-ept-label">Epistecnología</span>
+                </a>
+                <span class="nav-divider" aria-hidden="true">/</span>
+                <span id="nav-project-title" class="nav-project-title"></span>
+            </div>
+
+            <div class="nav-right-group">
+                <ul id="nav-link-list" class="nav-links-list"></ul>
+                <button type="button" id="theme-switcher-btn" class="btn-nav-icon" title="Cambiar tema claro / oscuro" aria-label="Cambiar tema">
+                    <i class="fa-solid fa-sun"></i>
+                </button>
+                <button type="button" id="mobile-menu-btn" class="btn-nav-icon mobile-menu-btn" aria-label="Abrir secciones" aria-expanded="false">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
             </div>
         </div>
     </nav>
 
-    <header id="cover-section" class="cover-cinematic">
-        <div class="cover-overlay"></div>
+    <!-- HERO / PORTADA EDITORIAL -->
+    <header id="cover-section" class="cover-cinematic no-cover-image">
+        <div class="cover-overlay" aria-hidden="true"></div>
         <div class="cover-content scroll-animate">
-            <div class="hero-badge"><span class="badge">✨ Proyecto de Investigación</span></div>
-            <h1 id="cover-headline">Cargando...</h1>
+            <div class="hero-top-meta">
+                <span class="hero-kicker"><i class="fa-solid fa-sparkles"></i> Proyecto de Investigación</span>
+                <div id="hero-doi-wrap" class="hero-doi-pill" style="display: none;">
+                    <a id="hero-doi-link" href="#" target="_blank" rel="noopener noreferrer" title="Abrir registro oficial DOI">
+                        <i class="fa-solid fa-fingerprint"></i>
+                        <span id="hero-doi-text"></span>
+                    </a>
+                    <button type="button" id="copy-doi-btn" class="hero-doi-copy" title="Copiar DOI" aria-label="Copiar DOI">
+                        <i class="fa-regular fa-copy"></i>
+                    </button>
+                </div>
+            </div>
+
+            <h1 id="cover-headline">Cargando proyecto...</h1>
             <p id="project-authors-list" class="lead-text"></p>
-            <div class="hero-buttons">
-                <a href="#bento-main-grid" class="btn btn-primary">Explorar Proyecto <i class="fa-solid fa-arrow-down"></i></a>
+
+            <div class="hero-actions-bar">
+                <a href="#bento-main-grid" class="btn btn-primary">
+                    Explorar Proyecto <i class="fa-solid fa-arrow-down"></i>
+                </a>
+
+                <div class="hero-share-bar" aria-label="Compartir este proyecto">
+                    <span class="hero-share-label">Compartir</span>
+                    <button type="button" id="share-copy-btn" class="share-icon-btn" title="Copiar enlace" aria-label="Copiar enlace">
+                        <i class="fa-solid fa-link"></i>
+                    </button>
+                    <a id="share-bsky-link" href="#" target="_blank" rel="noopener noreferrer" class="share-icon-btn" title="Compartir en Bluesky" aria-label="Compartir en Bluesky">
+                        <i class="fa-brands fa-bluesky"></i>
+                    </a>
+                    <a id="share-x-link" href="#" target="_blank" rel="noopener noreferrer" class="share-icon-btn" title="Compartir en X" aria-label="Compartir en X">
+                        <i class="fa-brands fa-x-twitter"></i>
+                    </a>
+                    <a id="share-linkedin-link" href="#" target="_blank" rel="noopener noreferrer" class="share-icon-btn" title="Compartir en LinkedIn" aria-label="Compartir en LinkedIn">
+                        <i class="fa-brands fa-linkedin-in"></i>
+                    </a>
+                    <a id="share-wa-link" href="#" target="_blank" rel="noopener noreferrer" class="share-icon-btn" title="Compartir en WhatsApp" aria-label="Compartir en WhatsApp">
+                        <i class="fa-brands fa-whatsapp"></i>
+                    </a>
+                </div>
             </div>
         </div>
     </header>
 
-    <main class="container">
+    <!-- CONTENIDO PRINCIPAL DEL MICROSITE -->
+    <main class="container site-main-container">
         <div id="bento-main-grid" class="bento-grid">
-            
-            <div id="summary-bento" class="bento-box span-8 scroll-animate">
+
+            <!-- Resumen -->
+            <section id="summary-bento" class="bento-box span-8 scroll-animate">
                 <div class="bento-header">
                     <i class="fa-solid fa-book-open text-accent"></i>
                     <h2>Acerca del Proyecto</h2>
                 </div>
                 <div id="summary-content" class="prose"></div>
-            </div>
+            </section>
 
-            <div id="team-bento" class="bento-box span-4 scroll-animate">
+            <!-- Equipo -->
+            <aside id="team-bento" class="bento-box span-4 scroll-animate">
                 <div class="bento-header">
                     <i class="fa-solid fa-users text-accent"></i>
-                    <h2>El Equipo</h2>
+                    <h2>Equipo de Investigación</h2>
                 </div>
                 <div id="researchers-container" class="team-list"></div>
-            </div>
+            </aside>
 
+            <!-- Eventos y Sesiones (NO excluyentes: muestra Evento Principal + Sesiones LiveRoom) -->
             <div id="events-container" style="display: contents;"></div>
 
-            <div id="posts-bento" class="bento-box span-12 scroll-animate" style="display: none;">
+            <!-- Publicaciones y Resultados -->
+            <section id="posts-bento" class="bento-box span-12 scroll-animate" style="display: none;">
                 <div class="bento-header">
                     <i class="fa-solid fa-newspaper text-accent"></i>
                     <h2>Publicaciones y Resultados</h2>
                 </div>
                 <div id="posts-container" class="posts-grid"></div>
-            </div>
+            </section>
 
+            <!-- Módulos Personalizados -->
             <div id="custom-modules-container" style="display: contents;"></div>
 
         </div>
     </main>
 
-    <footer class="footer">
-        <p>© Epistecnología. Todos los derechos reservados.</p>
+    <!-- FOOTER INSTITUCIONAL ELEGANTE -->
+    <footer class="site-institutional-footer">
+        <div class="site-footer-inner">
+            <a href="/" class="site-footer-brand">
+                <img src="https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png" alt="Epistecnología">
+                <div>
+                    <strong>Publicado en Epistecnología</strong>
+                    <span>Preservación abierta con DOI · ISSN 3119-7108</span>
+                </div>
+            </a>
+            <div class="site-footer-links">
+                <a href="/">Portada Principal</a>
+                <a href="/inv/directorio.html">Directorio</a>
+                <a href="https://publicaciones.epistecnologia.com/" target="_blank" rel="noopener noreferrer">Revista Oficial</a>
+            </div>
+        </div>
     </footer>
 
+    <!-- MODAL DE ARTÍCULO -->
     <div id="article-modal-overlay" class="modal-overlay">
         <div class="modal-content article-modal">
-            <button class="modal-close-btn" onclick="document.getElementById('article-modal-overlay').classList.remove('is-visible')">&times;</button>
+            <button type="button" class="modal-close-btn" aria-label="Cerrar artículo" onclick="document.getElementById('article-modal-overlay').classList.remove('is-visible')">&times;</button>
             <div class="article-modal-header">
                 <span class="article-badge">Artículo Publicado</span>
                 <h2 id="modal-article-title">Título</h2>
@@ -93,14 +161,17 @@
             </div>
             <div id="modal-article-content" class="prose article-body"></div>
             <div class="article-modal-footer">
-                <a id="modal-article-link" href="#" target="_blank" class="btn btn-primary w-100"><i class="fa-solid fa-book-open"></i> Leer en la Revista Oficial</a>
+                <a id="modal-article-link" href="https://publicaciones.epistecnologia.com/" target="_blank" rel="noopener noreferrer" class="btn btn-primary w-100">
+                    <i class="fa-solid fa-book-open"></i> Explorar Revista Epistecnología
+                </a>
             </div>
         </div>
     </div>
 
+    <!-- MODAL DE PERFIL DEL INVESTIGADOR -->
     <div id="researcher-modal-overlay" class="modal-overlay">
         <div class="modal-content profile-modal">
-            <button class="modal-close-btn" onclick="document.getElementById('researcher-modal-overlay').classList.remove('is-visible')">&times;</button>
+            <button type="button" class="modal-close-btn" aria-label="Cerrar perfil" onclick="document.getElementById('researcher-modal-overlay').classList.remove('is-visible')">&times;</button>
             <div id="modal-profile-content"></div>
         </div>
     </div>
