@@ -1,6 +1,9 @@
 # Plan Maestro UX/UI — Epistecnología (Unificación Público ↔ Workspace)
 
-> **Propósito de este documento:** Fijar las directrices editoriales, el sistema de diseño global y la hoja de ruta por fases (**E.2** a **E.5**) antes de escribir código, unificando el nivel visual validado en el Dashboard (**E.1**) en toda la plataforma y manteniendo **100 % intacto** el motor técnico ya estabilizado (Supabase, Cloudflare R2, Quill.js v2, Editor.js, ORCID Smart Sync, Zenodo DOI, Bluesky/ATProto, Streamplace y Edge Functions de IA).
+> **Estado:** ✅ **COMPLETADO y fusionado a producción (`main`)** (Etapas E.1 a E.6).  
+> Este documento se conserva como registro histórico de decisiones de diseño. Para operar y evolucionar la plataforma en producción, consultar [`ARQUITECTURA_EPT.md`](./ARQUITECTURA_EPT.md) y [`.antigravity/rules.md`](./.antigravity/rules.md).
+
+> **Propósito original:** Fijar las directrices editoriales, el sistema de diseño global y la hoja de ruta por fases (**E.2** a **E.5**) antes de escribir código, unificando el nivel visual validado en el Dashboard (**E.1**) en toda la plataforma y manteniendo **100 % intacto** el motor técnico ya estabilizado (Supabase, Cloudflare R2, Quill.js v2, Editor.js, ORCID Smart Sync, Zenodo DOI, Bluesky/ATProto, Streamplace y Edge Functions de IA).
 
 ---
 

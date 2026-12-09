@@ -1,0 +1,169 @@
+# Arquitectura Operativa — Epistecnología (`epistecnologia.com`)
+
+> **Mapa vivo de producción** basado en auditoría directa de la rama `main`.  
+> **Proyecto Supabase:** `seyknzlheaxmwztkfxmk` (`https://seyknzlheaxmwztkfxmk.supabase.co`)  
+> **CDN Multimedia (Cloudflare R2):** `https://cdn.img.epistecnologia.com` (bucket `img-ept-cdn`, Worker `epistecnologia-r2-uploader`)  
+> **Service Worker oficial:** `/sw.js` (`ept-cache-v3-modernizacion`)
+
+---
+
+## 1. Mapa de Módulos Frontend
+
+### 1.1 Mundo Público (Header Editorial + Footer Global + Radio EPT + Navegación Móvil PWA)
+
+| Archivo HTML | CSS Principal | JS Asociado | SW | Flujos críticos que protege |
+| :--- | :--- | :--- | :---: | :--- |
+| `index.html` | `/css/ept-design-system.css`, `/css/home-editorial.css` | `/js/main.js`, `/js/ept-radio-player.js`, `/js/app.js`, `/js/applive.js` | `/sw.js` | Portada editorial, buscador sobre `knowledge_base`, cruce con `profiles`/ORCID, Hero Live dinámico, próximo evento, videos On-Demand, mockup 3D de revista, Radio EPT persistente. |
+| `comunidad.html` | `/css/ept-design-system.css`, `/css/comunidad.css`, `/css/video-player.css` | `/js/main.js`, `/js/ept-radio-player.js`, `/js/video-player.js`, `/js/comunidad.js` | `/sw.js` | Feed multi-ágora (`#EPTcomunidad`, `#EPTsociales`, `#EPTtech`, `#EPTedu`), compositor inline y modal (`#post-form-template`), historias, OAuth Bluesky, GoLive WebRTC/Streamplace, Minuto Cultural (Shorts 9:16), auto-ocultado móvil (`<= 768px`). |
+| `live.html` | `/css/ept-design-system.css`, `/live/css/live.css` | `/js/main.js`, `/js/ept-radio-player.js`, `/live/js/live2.0.js` | `/sw.js` | Hero TV dinámico, ocultación automática de bloque "En Vivo" sin sesiones activas, agenda de eventos, catálogo On-Demand y salto a salas públicas (`/l/*`). |
+| `inv/directorio.html` | `/css/ept-design-system.css`, `/inv/css/directorio.css` | `/js/main.js`, `/js/ept-radio-player.js`, `/inv/js/directorio.js` | — | Directorio público de investigadores, filtros y búsqueda por perfil/ORCID, enlaces a `/@username`. *(Vista pública aunque resida en `/inv/`).* |
+| `edu/index.html` | `/css/ept-design-system.css` | `/js/main.js`, `/js/ept-radio-player.js`, `/edu/js/campus.js` | — | Catálogo público de nano-cursos NOOC, matrícula, expediente del estudiante y puente OAuth Bluesky. |
+| `servicios.html` | `/css/ept-design-system.css` | `/js/main.js`, `/js/ept-radio-player.js` | — | Oferta institucional de servicios editoriales, producción multimedia y contacto directo. |
+| `app.html` | `/css/ept-design-system.css` | `/js/main.js`, `/js/ept-radio-player.js` | `/sw.js` | Hub PWA adaptativo (Modo Investigador con 6 accesos rápidos, `/@username` + ORCID/Bluesky; Modo Visitante táctil 2×2 + artículos `knowledge_base`; selector de inicio `ept_pwa_start_view` con escape `?hub=1`). |
+
+### 1.2 Workspace del Investigador (Workspace Shell Unificado: `/inv/js/workspace-nav.js`)
+
+| Archivo HTML | Modo Shell | CSS Principal | JS Asociado | Flujos críticos que protege |
+| :--- | :--- | :--- | :--- | :--- |
+| `inv/dashboard.html` | `expanded` *(nativo)* | `/css/style.css`, `/inv/css/ept-workspace-tokens.css`, `/inv/css/dashboard.css` | `/js/main.js`, `/js/r2-uploader.js`, `/inv/js/workspace-nav.js`, `/inv/js/dashboard-main.js` *(y managers del dashboard)* | Panel central de proyectos, selección de proyecto activo, estado ORCID/Bluesky, secciones de Sesiones Live, Eventos, Cursos NOOC y herramientas Admin. |
+| `inv/profile.html` | `expanded` | `/inv/css/ept-workspace-tokens.css`, `/inv/css/profile.css` | `/js/main.js`, `/js/r2-uploader.js`, `/inv/js/workspace-nav.js`, `/inv/js/profile.js` | Edición de perfil público (`/@username`), avatar en R2, **Smart Sync ORCID**, publicación **EPT DOI / Zenodo** (`zenodo-uploads` + respaldo >50 MB), conexión **Bluesky OAuth** (`<template id="bsky-connect-template">`), invitaciones y gestión de proyectos. |
+| `inv/editor.html` | `drawer` | `/inv/css/ept-workspace-tokens.css`, `/inv/css/dashboard.css`, `/inv/css/editor.css` | `/js/r2-uploader.js`, `/inv/js/workspace-nav.js`, `/inv/js/editor.js` | Estudio de Creación de artículos y publicaciones sociales, bloqueador `isProgrammaticChange`, asistencia IA (`generate-text`/`generate-image`), envío editorial (solo revista) y bot/hilos Bluesky. |
+| `inv/microsite-editor.html` | `drawer` | `/inv/css/ept-workspace-tokens.css`, `/inv/css/style-editor.css` | `/js/r2-uploader.js`, `/inv/js/workspace-nav.js`, `/inv/js/quill-helper.js`, `/inv/js/microsite-editor.js` | Constructor guiado en 4 pasos de microsites (`projects.microsite_content`, `slug`, `template_style`, `color_palette`), Quill v2, imágenes en R2 y asistencia IA. |
+| `inv/event-editor.html` | `drawer` | `/inv/css/ept-workspace-tokens.css`, `/inv/css/event-editor.css` | `/js/r2-uploader.js`, `/inv/js/workspace-nav.js`, `/inv/js/quill-helper.js`, `/inv/js/event-editor.js` | Constructor guiado en 4 pasos de congresos/eventos (`events`, `event_editions`, `sessions`), 3 instancias Quill v2, ponentes y portadas en R2 (`folder: 'events'`). |
+| `inv/configurar-sesion.html` | `drawer` *(darkOnly)* | `/inv/css/ept-workspace-tokens.css`, `/inv/css/configurar-sesion.css` | `/js/r2-uploader.js`, `/inv/js/workspace-nav.js`, `/inv/js/configurar-sesion.js` | Programación de sesiones en vivo, enlace con YouTube Live (`create-youtube-live`), hilo automático en Bluesky (`create-session-and-bsky-thread`) y portadas IA/R2. |
+| `inv/gen-imagen.html` | `drawer` *(darkOnly)* | `/css/style.css`, `/inv/css/ept-workspace-tokens.css` | `/inv/js/workspace-nav.js` | Estudio Visual IA (`generate-image`) + editor integrado Photopea (`credentialless="true"`). |
+| `inv/podcast-studio.html` | `drawer` *(darkOnly)* | `/css/style.css`, `/inv/css/ept-workspace-tokens.css` | `/inv/js/workspace-nav.js` | Estudio de grabación VDO.ninja + herramientas AudioMass / FreeCut (`credentialless="true"`). |
+| `edu/nooc-editor.html` | `drawer` *(darkOnly)* | `/css/style.css`, `/inv/css/ept-workspace-tokens.css`, `/edu/css/nooc-editor.css` | `/js/r2-uploader.js`, `/inv/js/workspace-nav.js`, `/edu/js/nooc-editor.js` | Constructor de cursos NOOC (Editor.js, módulos, lecciones, embeds, IA y publicación bot). |
+
+### 1.3 Landings, Salas y Vistas Independientes
+
+| Archivo HTML | Ruta pública / Uso | CSS Principal | JS Asociado | Flujos críticos que protege |
+| :--- | :--- | :--- | :--- | :--- |
+| `site.html` | `/p/<slug>` | `/css/ept-design-system.css`, `/css/site.css` | `/js/site.js` | Microsite editorial público del proyecto (`renderRichContent`, embeds `credentialless="true"`, modal enriquecido de investigador con ORCID). |
+| `evento.html` | `/e/<slug>` | `/css/ept-design-system.css`, `/css/evento.css` | `/js/evento.js` | Landing pública de evento/congreso, programa por ediciones, ponentes, fechas seguras ante zona horaria, inscripción Tally/externa. |
+| `bio.html` y `404.html` | `/@<username>` | `/css/style.css` | `/js/main.js` | Tarjeta pública de perfil académico (insignias, ORCID, publicaciones, proyectos y sesiones). `404.html` actúa como router fallback de `/@username`. |
+| `sala-publica.html` | `/l/<sessionId>` | `/live/css/sala-publica.css` | `/live/js/sala-publica.js` | Sala pública Ágora en vivo / diferido, reproductor embebido `credentialless="true"`, contador de vistas, comentarios Bluesky y reporte de sesión. |
+| `edu/nooc.html` | Aula virtual NOOC | `/css/style.css`, `/edu/css/nooc.css` | `/edu/js/nooc.js` | Consumo de lecciones, progreso XP, embeds sanitizados `credentialless="true"`, comunidad del curso y certificación. |
+| `edu/course-analytics.html` | Analítica NOOC | `/css/style.css` | `/js/main.js`, `/edu/js/course-analytics.js` | Métricas de avance e interacción de estudiantes del curso. |
+| `inv/sala-de-control.html` | Cabina Live | `/inv/css/sala-de-control.css` | `/inv/js/sala-de-control.js` | Cabina de transmisión del investigador, monitoreo de video, chat/respuestas Bluesky y cierre de YouTube Live (`stop-youtube-live`). |
+| `escenario.html` | Escenario OBS/VDO | Inline | Inline | Mosaico de cámaras VDO.ninja (`credentialless="true"`) para realización en vivo. |
+
+---
+
+## 2. Inventario de las 35 Edge Functions en Supabase (`seyknzlheaxmwztkfxmk`)
+
+> **Nota sobre variables:** `SUPABASE_URL`, `SUPABASE_ANON_KEY` y `SUPABASE_SERVICE_ROLE_KEY` son inyectadas automáticamente por Supabase Cloud. Solo se listan **nombres de variables**, nunca valores.
+
+### 2.1 Comunidad y AT Protocol / Bluesky (11 funciones)
+
+| Función | Tablas que toca | Secretos adicionales | Invocación / Cron / JWT |
+| :--- | :--- | :--- | :--- |
+| `bsky-oauth-init` | — | — | Frontend (`comunidad`, `profile`, `dashboard`, `campus`). Inicia flujo OAuth Bluesky. |
+| `bsky-oauth-callback` | `bsky_credentials` | — | Frontend (`comunidad`, `profile`, `dashboard`, `campus`, `nooc`). Completa OAuth Bluesky (JWT). |
+| `bsky-auth` | `bsky_credentials`, `community_members`, `profiles` | — | Frontend (`comunidad`, `profile`, `sala-publica`, `sala-de-control`, `campus`). Autenticación/sesión Bluesky (JWT). |
+| `bsky-check-status` | `bsky_credentials` | — | Frontend (`dashboard-main.js`). Verifica estado de conexión Bluesky (JWT). |
+| `bsky-lexicon-api` | `bsky_credentials`, `community_feed_cache`, `profiles` | — | Frontend (`comunidad`, `editor`, `sala-publica`, `nooc`, `course-analytics`). Operaciones ATProto (JWT). |
+| `bsky-get-community-feed` | `community_feed_cache` | — | Frontend (`comunidad`, `profile`). Lectura pública del caché del feed comunitario (`--no-verify-jwt` si se consulta como invitado). |
+| `bsky-get-post-thread` | — | `BSKY_HANDLE`, `BSKY_APP_PASSWORD` | Frontend (`sala-de-control.js`). Recupera hilos de comentarios desde Bluesky. |
+| `bsky-create-post` | `bsky_credentials`, `community_feed_cache`, `profiles` | — | Publicación autenticada en Bluesky y sincronización en caché local (JWT). |
+| `bsky-create-reply` | `bsky_credentials`, `profiles`, `sessions` | — | Frontend (`sala-publica`, `sala-de-control`). Respuestas en hilos de sesiones Ágora (JWT). |
+| `bsky-like-post` | `bsky_credentials` | — | Frontend (`profile.js`). Acción de me gusta en ATProto (JWT). |
+| `update-community-feed` | `community_feed_cache`, `community_members` | `BSKY_HANDLE`, `BSKY_APP_PASSWORD` | **Cron Job periódico.** Indexa y actualiza el caché global del feed de Comunidad. |
+
+### 2.2 EPT Live, Streaming y Salas (9 funciones)
+
+| Función | Tablas que toca | Secretos adicionales | Invocación / Cron / JWT |
+| :--- | :--- | :--- | :--- |
+| `create-session-and-bsky-thread` | `sessions` | — | Frontend (`configurar-sesion.js`). Crea sesión y dispara ancla en Bluesky. |
+| `bsky-create-anchor-post` | `bsky_credentials`, `sessions` | — | **Interna / Trigger.** Genera el post ancla en Bluesky asociado a una sesión. |
+| `create-youtube-live` | — | `YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET`, `YOUTUBE_REFRESH_TOKEN` | Frontend (`configurar-sesion.js`). Crea transmisión programada en YouTube (JWT). |
+| `stop-youtube-live` | — | `YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET`, `YOUTUBE_REFRESH_TOKEN` | Frontend (`sala-de-control.js`). Finaliza transmisión en YouTube (JWT). |
+| `crear-enlace-twitch` | `sessions` | `TWITCH_STREAM_KEY` | Utilidad de enlace de emisión Twitch vinculada a `sessions`. |
+| `start-broadcast` | `active_broadcasts`, `bsky_credentials` | — | Flujo GoLive WebRTC / Streamplace (JWT). |
+| `render-public-room` | `sessions` | — | **Pública (`--no-verify-jwt`) / Worker `/l/*`.** Genera metadatos Open Graph dinámicos para salas públicas. |
+| `update-viewer-count` | `sessions` | — | Actualiza contador de audiencia en sala pública (`--no-verify-jwt` para espectadores anónimos). |
+| `report-session` | `profiles`, `sessions` | `RESEND_API_KEY` | Frontend (`sala-publica.js`). Envía reporte de moderación de sesión por correo. |
+
+### 2.3 Identidad Académica ORCID y Preservación DOI (3 funciones)
+
+| Función | Tablas / Buckets | Secretos adicionales | Invocación / Cron / JWT |
+| :--- | :--- | :--- | :--- |
+| `verificar-orcid-code` | — | `ORCID_CLIENT_ID`, `ORCID_CLIENT_SECRET` | Intercambio OAuth ORCID desde `inv/profile.html`. |
+| `get-orcid-works` | — | — | Frontend (`inv/js/profile.js`). Consulta obras públicas para Smart Sync ORCID. |
+| `create-zenodo-doi` | Tabla `projects`, Bucket privado `zenodo-uploads` | `ZENODO_API_TOKEN` | Frontend (`inv/js/profile.js`). Publicación y emisión de DOI oficial en Zenodo/CERN (JWT). |
+
+### 2.4 IA Generativa y Sincronización Editorial (4 funciones)
+
+| Función | Tablas que toca | Secretos adicionales | Invocación / Cron / JWT |
+| :--- | :--- | :--- | :--- |
+| `generate-text` | — | `POLLINATIONS_API_KEY` *(opcional: `POLLINATIONS_TEXT_MODEL`, `POLLINATIONS_TEXT_FALLBACKS`)* | Frontend (`editor`, `microsite-editor`, `event-editor`, `configurar-sesion`, `nooc-editor`). Asistencia IA con fallback HTTP `402/403/429/5xx` (JWT). |
+| `generate-image` | — | `POLLINATIONS_API_KEY` *(opcional: `POLLINATIONS_IMAGE_FALLBACKS`)* | Frontend (`gen-imagen`, `editor`, `configurar-sesion`, `nooc-editor`). Generación de portadas con fallback gratuito (JWT). |
+| `sync-substack` | `knowledge_base` | — | **Cron Job + consola admin (`window.syncContent`).** Parseo XML nativo de Revista, DiCiencia y EPT Talk con extracción de `audio_url` MP3 reales. |
+| `sync-youtube` | `ondemand_videos`, `shorts` | — | **Cron Job + consola admin (`window.syncContent`).** Parseo XML nativo de YouTube + clasificación de Shorts 9:16 (respaldo servidor `rss2json`). |
+
+### 2.5 Bots, Correos e Invitaciones (6 funciones)
+
+| Función | Tablas que toca | Secretos adicionales | Invocación / Cron / JWT |
+| :--- | :--- | :--- | :--- |
+| `bot-create-post` | — | `BSKY_HANDLE`, `BSKY_APP_PASSWORD`, `CURSOS_BSKY_HANDLE`, `CURSOS_BSKY_APP_PASSWORD` | Frontend (`inv/js/editor.js`, `edu/js/nooc-editor.js`). Publicación multi-bot e hilos en Bluesky (JWT). |
+| `bot-welcome` | `bsky_credentials` | `BSKY_HANDLE`, `BSKY_APP_PASSWORD` | **DB Webhook / Trigger.** Mensaje automático de bienvenida a nuevos miembros en Bluesky. |
+| `notify-editor-post` | `profiles`, `projects` | `RESEND_API_KEY` | **DB Webhook / Trigger.** Notifica por correo al editor exclusivamente cuando se envía un artículo para la revista. |
+| `notify-new-user` | — | `RESEND_API_KEY` | **DB Webhook / Trigger.** Avisa por correo del registro de un nuevo investigador. |
+| `send-invitation` | `invitations`, `profiles` | `RESEND_API_KEY` | Frontend (`inv/js/profile.js`). Envía invitaciones académicas por correo (JWT). |
+| `accept-invitation` | `invitations` | — | Frontend (`js/main.js`). Acepta invitación de colaboración al iniciar sesión (JWT). |
+
+### 2.6 Utilidades y Compartición (2 funciones)
+
+| Función | Tablas que toca | Secretos adicionales | Invocación / Cron / JWT |
+| :--- | :--- | :--- | :--- |
+| `share-post` | — | — | **Pública (`--no-verify-jwt`).** Vista de compartición social con etiquetas Open Graph y fallback R2. |
+| `google-api-proxy` | — | `GOOGLE_API_KEY` | Proxy auxiliar para consultas a Google APIs. |
+
+---
+
+## 3. Infraestructura Cloudflare Complementaria
+
+- **Cloudflare R2 Uploader (`workers/r2-uploader`):**
+  - Nombre Worker: `epistecnologia-r2-uploader`
+  - Binding nativo R2: `R2_BUCKET` → bucket `img-ept-cdn`
+  - Variables públicas: `PUBLIC_CDN_URL` (`https://cdn.img.epistecnologia.com`), `SUPABASE_URL`
+  - Secreto Wrangler: `SUPABASE_ANON_KEY` (validación JWT de usuario autenticado antes de subir)
+- **Redirecciones estáticas (`_redirects`):** `/yt`, `/revista`, `/suscribete`, `/in` (301 permanentes).
+- **Rutas limpias y cabeceras:** `/@*`, `/p/*`, `/e/*`, `/l/*` y políticas COOP/COEP gestionadas en Cloudflare Workers / Transform Rules (en sintonía con `credentialless="true"` en embeds).
+
+---
+
+## 4. Auditoría de Secretos Obsoletos en Supabase Secrets
+
+Verificación exhaustiva sobre todo el código del repositorio (`.ts`, `.js`, `.html`, `.json`, `.toml`):
+
+| Secreto | Referencias encontradas | Veredicto |
+| :--- | :---: | :--- |
+| `GEMINI_API_KEY` | **0** | **Obsoleto — seguro de eliminar** del panel de Supabase Secrets. |
+| `HUGGINGFACE_API_KEY` | **0** | **Obsoleto — seguro de eliminar** del panel de Supabase Secrets. |
+| `ZOOM_SDK_KEY` | **0** | **Obsoleto — seguro de eliminar** (`zoom-signature` ya fue retirada). |
+| `ZOOM_SDK_SECRET` | **0** | **Obsoleto — seguro de eliminar** (`zoom-signature` ya fue retirada). |
+
+---
+
+## 5. Hoja de Ruta Futura (Backlog por Módulos)
+
+> Ideas priorizadas para futuras ramas cortas (`feat/...`) desde `main`, sin cambios implementados aún:
+
+### A. Comunidad y AT Protocol (`comunidad.html`, `js/comunidad.js`)
+- Degradación elegante y reconexión guiada cuando expire una sesión OAuth de Bluesky.
+- Enlaces internos directos a publicaciones (`comunidad.html?post=<uri>`) con apertura automática del hilo y vista previa compartible.
+- Refinamiento visual de hilos/respuestas anidadas y filtros multi-ágora (`#EPTcomunidad`, `#EPTsociales`, `#EPTtech`, `#EPTedu`).
+
+### B. Eventos y Microsites (`evento.html`, `site.html`, `inv/event-editor.html`, `inv/microsite-editor.html`)
+- Archivo histórico navegable de ediciones pasadas en `evento.html` (`event_editions`).
+- Métricas ligeras de visualizaciones e impacto en el Dashboard del investigador (sin trackers invasivos).
+- Integración opcional de respuestas/registros Tally para seguimiento de inscritos desde el editor de eventos.
+
+### C. Estudio de Creación y Distribución (`inv/editor.html`, `inv/js/editor.js`)
+- Multiposting asistido hacia redes externas (LinkedIn / X) desde el flujo de divulgación del proyecto.
+- Plantillas editoriales reutilizables y vista previa en vivo antes del envío a la Revista.
+
+### D. EPT Live y Campus EDU (`live.html`, `sala-publica.html`, `edu/index.html`, `edu/nooc.html`)
+- Evolución del Ágora y transmisiones Streamplace multiusuario con roles de ponente/moderador.
+- Expansión del catálogo de nano-cursos NOOC, insignias de progreso y certificados verificables vinculados al perfil `/@username`.
