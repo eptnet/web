@@ -14,6 +14,27 @@ const SessionConfigApp = {
     slugCheckTimer: null,
     isSlugAvailable: true,
     suggestedSlug: '',
+    toastTimer: null,
+
+    showToast(message) {
+        const el = document.getElementById('global-toast');
+        if (!el) return;
+        el.textContent = message;
+        el.className = 'toast-visible';
+        clearTimeout(this.toastTimer);
+        this.toastTimer = setTimeout(() => {
+            el.className = 'toast-hidden';
+        }, 2800);
+    },
+
+    escapeHtml(val) {
+        return String(val ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    },
 
     async init() {
         const SUPABASE_URL = 'https://seyknzlheaxmwztkfxmk.supabase.co';
@@ -84,10 +105,20 @@ const SessionConfigApp = {
             btn.addEventListener('click', (e) => {
                 const targetId = e.currentTarget.dataset.target;
                 const input = document.getElementById(targetId);
-                input.select();
-                document.execCommand('copy');
+                if (!input) return;
+                const val = input.value;
+                if (navigator.clipboard?.writeText) {
+                    navigator.clipboard.writeText(val).catch(() => {
+                        input.select();
+                        document.execCommand('copy');
+                    });
+                } else {
+                    input.select();
+                    document.execCommand('copy');
+                }
                 const originalIcon = e.currentTarget.innerHTML;
-                e.currentTarget.innerHTML = '<i class="fa-solid fa-check" style="color:#10b981;"></i>';
+                e.currentTarget.innerHTML = '<i class="fa-solid fa-check" style="color:var(--ept-success);"></i>';
+                this.showToast('✅ Enlace copiado al portapapeles');
                 setTimeout(() => e.currentTarget.innerHTML = originalIcon, 2000);
             });
         });
@@ -171,10 +202,21 @@ const SessionConfigApp = {
 
     updateSlugPreview(slug) {
         const previewEl = document.getElementById('session-slug-preview');
-        if (!previewEl) return;
-        previewEl.textContent = slug
-            ? `Vista previa: https://epistecnologia.com/l/${slug}`
-            : 'Vista previa: https://epistecnologia.com/l/...';
+        if (previewEl) {
+            previewEl.textContent = slug
+                ? `Vista previa: https://epistecnologia.com/l/${slug}`
+                : 'Vista previa: https://epistecnologia.com/l/...';
+        }
+        const pill = document.getElementById('header-slug-pill');
+        const pillText = document.getElementById('header-slug-text');
+        if (pill && pillText) {
+            if (slug) {
+                pillText.textContent = `/l/${slug}`;
+                pill.classList.remove('hidden');
+            } else {
+                pill.classList.add('hidden');
+            }
+        }
     },
 
     setSlugStatus(message, state = '', suggestion = '') {
@@ -302,7 +344,7 @@ const SessionConfigApp = {
             const input = document.getElementById(inputId);
             if(!input) return;
             input.addEventListener('input', (e) => {
-                const val = e.target.value || (isImage ? 'https://placehold.co/1280x720/1e293b/38bdf8?text=Vista+Previa' : '...');
+                const val = e.target.value || (isImage ? 'https://cdn.img.epistecnologia.com/assets/covers/eptlive-rrss.jpg' : '...');
                 if (isImage) document.getElementById(targetId).src = val;
                 else document.getElementById(targetId).textContent = prefix + val;
             });
@@ -338,7 +380,7 @@ const SessionConfigApp = {
             if (eptHint) eptHint.classList.remove('hidden');
             if (nameGroup) nameGroup.classList.add('hidden');
             if (urlGroup) urlGroup.classList.add('hidden');
-            if (badge) { badge.innerHTML = '<i class="fa-solid fa-tower-broadcast"></i> EPT Live'; badge.style.background = 'var(--accent)'; }
+            if (badge) { badge.innerHTML = '<i class="fa-solid fa-tower-broadcast"></i> EPT Live'; badge.style.background = 'var(--ept-accent)'; }
         } else {
             if (externalOptions) externalOptions.classList.remove('hidden');
             if (eptHint) eptHint.classList.add('hidden');
@@ -602,7 +644,9 @@ const SessionConfigApp = {
     },
 
     async loadSessionForEdit() {
-        document.getElementById('btn-save-session').innerHTML = '<i class="fa-solid fa-save"></i> Actualizar Sesión';
+        document.getElementById('btn-save-session').innerHTML = '<i class="fa-solid fa-save"></i> <span>Actualizar Sesión</span>';
+        const modeBadge = document.getElementById('session-mode-badge');
+        if (modeBadge) modeBadge.textContent = 'Editando Sesión Live';
         
         const { data: session, error } = await this.supabase.from('sessions').select('*').eq('id', this.editSessionId).single();
         if (error || !session) return alert('No se pudo cargar la sesión.');
@@ -660,18 +704,26 @@ const SessionConfigApp = {
         setVal('session-description', session.description);
         setVal('session-thumbnail', session.thumbnail_url);
         setVal('session-more-info', session.more_info_url);
-        setVal('session-category', session.session_type || 'Divulgación General');
+        setVal('session-recording-url', session.recording_url);
+        setVal('session-category', session.session_type || 'Otros');
 
         document.getElementById('session-title')?.dispatchEvent(new Event('input'));
         document.getElementById('session-description')?.dispatchEvent(new Event('input'));
         document.getElementById('session-thumbnail')?.dispatchEvent(new Event('input'));
         document.getElementById('session-start')?.dispatchEvent(new Event('change'));
 
-        const { data: participants } = await this.supabase.from('event_participants').select('profiles(id, display_name)').eq('session_id', this.editSessionId);
+        const { data: participants } = await this.supabase.from('event_participants').select('profiles(id, display_name, username, avatar_url)').eq('session_id', this.editSessionId);
         if (participants) {
             this.addedParticipants = []; 
             participants.forEach(p => {
-                if (p.profiles) this.addedParticipants.push({ id: p.profiles.id, name: p.profiles.display_name });
+                if (p.profiles) {
+                    this.addedParticipants.push({
+                        id: p.profiles.id,
+                        name: p.profiles.display_name,
+                        username: p.profiles.username || '',
+                        avatar: p.profiles.avatar_url || ''
+                    });
+                }
             });
             this.renderParticipants();
         }
@@ -680,7 +732,15 @@ const SessionConfigApp = {
     },
 
     showLinksPanel(session) {
-        document.getElementById('btn-enter-studio').classList.remove('hidden');
+        document.getElementById('btn-enter-studio')?.classList.remove('hidden');
+        const publicKey = encodeURIComponent(session.slug || session.id);
+        const previewBtn = document.getElementById('btn-preview-agora');
+        if (previewBtn) {
+            previewBtn.href = `/l/${publicKey}`;
+            previewBtn.classList.remove('hidden');
+        }
+        this.updateSlugPreview(session.slug || String(session.id));
+
         const panel = document.getElementById('session-links-panel');
         if (!panel) return;
         
@@ -870,7 +930,8 @@ const SessionConfigApp = {
             end_at: document.getElementById('session-end')?.value ? new Date(document.getElementById('session-end').value).toISOString() : null,
             description: document.getElementById('session-description')?.value || '',
             thumbnail_url: document.getElementById('session-thumbnail')?.value || '',
-            more_info_url: document.getElementById('session-more-info')?.value || null,
+            more_info_url: document.getElementById('session-more-info')?.value.trim() || null,
+            recording_url: document.getElementById('session-recording-url')?.value.trim() || null,
             platform: platform,
             platform_id: platformIdToSave,
             platform_name: document.getElementById('session-platform-name') ? document.getElementById('session-platform-name').value.trim() : null,
@@ -940,8 +1001,11 @@ const SessionConfigApp = {
             }
 
             btn.disabled = false; 
-            btn.innerHTML = '<i class="fa-solid fa-check"></i> ¡Guardado!';
-            setTimeout(() => btn.innerHTML = '<i class="fa-solid fa-save"></i> Actualizar Sesión', 2000);
+            btn.innerHTML = '<i class="fa-solid fa-check"></i> <span>¡Guardado!</span>';
+            this.showToast('✅ Sesión guardada correctamente');
+            const modeBadge = document.getElementById('session-mode-badge');
+            if (modeBadge) modeBadge.textContent = 'Editando Sesión Live';
+            setTimeout(() => btn.innerHTML = '<i class="fa-solid fa-save"></i> <span>Actualizar Sesión</span>', 2000);
             
             this.showLinksPanel(savedSession);
 
@@ -976,7 +1040,8 @@ const SessionConfigApp = {
             });
             const urlInput = document.getElementById('session-thumbnail');
             urlInput.value = url;
-            urlInput.dispatchEvent(new Event('input')); 
+            urlInput.dispatchEvent(new Event('input'));
+            this.showToast('✅ Portada subida a Cloudflare R2');
         } catch (error) {
             alert(error.message || "Error al subir la imagen.");
         } finally {
@@ -1001,17 +1066,30 @@ const SessionConfigApp = {
             return; 
         }
 
-        resultsContainer.innerHTML = data.map(user => `
-            <div class="result-item" onclick="SessionConfigApp.addParticipant('${user.id}', '${user.display_name}')">
-                <img src="${user.avatar_url || `https://api.dicebear.com/9.x/shapes/svg?seed=${encodeURIComponent(user.username || user.id || 'user')}`}" style="width:30px; height:30px; border-radius:50%; object-fit:cover;">
-                <span>${user.display_name} (@${user.username})</span>
-            </div>
-        `).join('');
+        resultsContainer.innerHTML = data.map(user => {
+            const avatar = user.avatar_url || `https://api.dicebear.com/9.x/shapes/svg?seed=${encodeURIComponent(user.username || user.id || 'user')}`;
+            return `
+            <div class="result-item" data-user-id="${this.escapeHtml(user.id)}" data-user-name="${this.escapeHtml(user.display_name || '')}" data-user-username="${this.escapeHtml(user.username || '')}" data-user-avatar="${this.escapeHtml(avatar)}">
+                <img src="${this.escapeHtml(avatar)}" alt="${this.escapeHtml(user.display_name || 'Investigador')}">
+                <span>${this.escapeHtml(user.display_name || 'Investigador')} ${user.username ? `(@${this.escapeHtml(user.username)})` : ''}</span>
+            </div>`;
+        }).join('');
+
+        resultsContainer.querySelectorAll('.result-item[data-user-id]').forEach(item => {
+            item.addEventListener('click', () => {
+                this.addParticipant(
+                    item.dataset.userId,
+                    item.dataset.userName,
+                    item.dataset.userUsername,
+                    item.dataset.userAvatar
+                );
+            });
+        });
     },
 
-    addParticipant(id, name) {
+    addParticipant(id, name, username = '', avatar = '') {
         if (this.addedParticipants.some(p => p.id === id)) return;
-        this.addedParticipants.push({ id, name });
+        this.addedParticipants.push({ id, name, username, avatar });
         this.renderParticipants();
         document.getElementById('participant-search-results').innerHTML = '';
         document.getElementById('participant-search').value = '';
@@ -1024,12 +1102,26 @@ const SessionConfigApp = {
 
     renderParticipants() {
         const ul = document.getElementById('added-participants-ul');
-        ul.innerHTML = this.addedParticipants.map(p => `
+        if (!ul) return;
+        if (!this.addedParticipants.length) {
+            ul.innerHTML = '<li class="form-hint" style="margin:0;">Aún no has añadido investigadores invitados.</li>';
+            return;
+        }
+        ul.innerHTML = this.addedParticipants.map(p => {
+            const avatar = p.avatar || `https://api.dicebear.com/9.x/shapes/svg?seed=${encodeURIComponent(p.username || p.id || p.name || 'speaker')}`;
+            return `
             <li class="participant-li">
-                <span><i class="fa-solid fa-user-astronaut text-muted"></i> ${p.name}</span>
-                <button type="button" class="remove-participant" onclick="SessionConfigApp.removeParticipant('${p.id}')"><i class="fa-solid fa-times"></i></button>
-            </li>
-        `).join('');
+                <span class="participant-li__info">
+                    <img src="${this.escapeHtml(avatar)}" alt="${this.escapeHtml(p.name)}" class="participant-avatar">
+                    <span>${this.escapeHtml(p.name)}${p.username ? ` <small style="color:var(--ept-text-muted);">@${this.escapeHtml(p.username)}</small>` : ''}</span>
+                </span>
+                <button type="button" class="remove-participant" data-remove-id="${this.escapeHtml(p.id)}" aria-label="Quitar participante"><i class="fa-solid fa-times"></i></button>
+            </li>`;
+        }).join('');
+
+        ul.querySelectorAll('.remove-participant[data-remove-id]').forEach(btn => {
+            btn.addEventListener('click', () => this.removeParticipant(btn.dataset.removeId));
+        });
     }
 };
 

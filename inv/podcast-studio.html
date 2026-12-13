@@ -3,301 +3,550 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Estudio de Producción | EPT Studio</title>
+    <title>Estudio de Podcast — Epistecnología</title>
     <link rel="icon" type="image/png" href="https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png">
-    
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
-    <link rel="stylesheet" href="/css/style.css">
     <link rel="stylesheet" href="/inv/css/ept-workspace-tokens.css">
-    
+
     <style>
         :root {
-            --bg-studio: #05070e;
-            --header-height: 70px;
-            --sidebar-width: 320px;
-            --accent-red: #ff3e3e;
-            --accent-purple: #8b5cf6;
-            --border-subtle: rgba(255, 255, 255, 0.1);
+            --podcast-toolbar-h: 54px;
+            --podcast-sidebar-w: 330px;
         }
 
-        body, html {
-            margin: 0; padding: 0; height: 100%;
-            background-color: var(--bg-studio); color: white;
-            font-family: 'Inter', sans-serif; overflow: hidden;
+        *, *::before, *::after {
+            box-sizing: border-box;
         }
 
-        /* HEADER */
-        .studio-header {
-            height: var(--header-height);
-            display: flex; justify-content: space-between; align-items: center;
-            padding: 0 30px; background: #0a0f1c; border-bottom: 1px solid var(--border-subtle);
-            z-index: 100; position: relative;
+        html,
+        body.podcast-studio-page {
+            margin: 0;
+            padding: 0;
+            max-width: 100%;
+            height: 100%;
+            overflow-x: clip;
+            background-color: var(--ept-bg, #faf8f5);
+            color: var(--ept-text, #141413);
+            font-family: var(--ept-font-sans, 'Inter', -apple-system, BlinkMacSystemFont, sans-serif);
+            -webkit-font-smoothing: antialiased;
         }
-        .brand-zone { display: flex; align-items: center; gap: 15px; }
-        .brand-logo { height: 40px; }
-        .brand-text { font-weight: 900; font-size: 1.1rem; letter-spacing: 1px; text-transform: uppercase; }
-        .brand-text span { color: var(--accent-red); }
 
-        .header-actions { display: flex; gap: 15px; align-items: center; }
+        body.podcast-studio-page {
+            display: flex;
+            flex-direction: column;
+            height: 100dvh;
+            overflow: hidden;
+        }
+
+        /* Sub-barra editorial del estudio (debajo de la Topbar del Workspace Shell) */
+        .studio-toolbar {
+            height: var(--podcast-toolbar-h);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0 clamp(0.9rem, 2vw, 1.5rem);
+            background: var(--ept-surface, #ffffff);
+            border-bottom: 1px solid var(--ept-border, #e5e0d8);
+            flex-shrink: 0;
+            z-index: 90;
+        }
+
+        .studio-toolbar__brand {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            min-width: 0;
+        }
+
+        .studio-toolbar__brand h1 {
+            margin: 0;
+            font-family: var(--ept-font-serif, Georgia, serif);
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--ept-text, #141413);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .studio-toolbar__brand h1 span {
+            color: var(--ept-accent, #b72a1e);
+        }
+
+        .studio-toolbar__actions {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            flex-shrink: 0;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.28rem 0.7rem;
+            border-radius: var(--ept-radius-pill, 9999px);
+            background: var(--ept-success-soft, rgba(5, 150, 105, 0.1));
+            border: 1px solid rgba(5, 150, 105, 0.28);
+            color: var(--ept-success, #059669);
+            font-size: 0.75rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
 
         .btn-tools {
-            background: rgba(139, 92, 246, 0.1); color: var(--accent-purple); border: 1px solid rgba(139, 92, 246, 0.3);
-            padding: 10px 20px; border-radius: 10px; font-size: 0.9rem; font-weight: 700; cursor: pointer;
-            display: flex; align-items: center; gap: 10px; transition: 0.3s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            padding: 0.48rem 0.95rem;
+            border-radius: var(--ept-radius-sm, 8px);
+            background: var(--ept-accent-soft, rgba(183, 42, 30, 0.08));
+            color: var(--ept-accent, #b72a1e);
+            border: 1px solid var(--ept-accent-border, rgba(183, 42, 30, 0.28));
+            font-family: inherit;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.16s ease, color 0.16s ease;
         }
-        .btn-tools:hover { background: var(--accent-purple); color: white; }
 
-        .btn-back {
-            background: rgba(255, 255, 255, 0.05); color: white; border: 1px solid var(--border-subtle);
-            padding: 10px 20px; border-radius: 10px; text-decoration: none; font-size: 0.9rem;
-            font-weight: 600; display: flex; align-items: center; gap: 10px; transition: 0.3s;
+        .btn-tools:hover {
+            background: var(--ept-accent, #b72a1e);
+            color: #ffffff;
         }
-        .btn-back:hover { background: rgba(255, 255, 255, 0.1); transform: translateX(-5px); }
 
-        /* MAIN LAYOUT */
+        /* Escenario principal equilibrado: Grabador VDO.Ninja + Panel lateral de herramientas */
         .main-container {
             display: flex;
-            height: calc(100vh - var(--header-height));
+            flex: 1;
+            min-height: 0;
             width: 100%;
+            position: relative;
+            overflow: hidden;
+            background: var(--ept-bg, #faf8f5);
+        }
+
+        .recorder-zone {
+            flex: 1;
+            min-width: 0;
+            height: 100%;
+            background: #0b0c10;
             position: relative;
         }
 
-        .recorder-zone { width: 100%; height: 100%; background: black; }
-        iframe#recorder-iframe { width: 100%; height: 100%; border: none; display: block; }
-
-        /* SIDEBAR DE HERRAMIENTAS (PANEL DESLIZANTE) */
-        .tools-sidebar {
-            position: absolute;
-            right: calc(var(--sidebar-width) * -1); /* Oculto por defecto */
-            top: 0;
+        iframe#recorder-iframe {
+            width: 100%;
             height: 100%;
-            width: var(--sidebar-width);
-            background: rgba(10, 15, 28, 0.95);
-            backdrop-filter: blur(10px);
-            border-left: 1px solid var(--border-subtle);
-            padding: 20px;
+            border: none;
+            display: block;
+        }
+
+        /* Panel lateral de herramientas editorial */
+        .tools-sidebar {
+            width: var(--podcast-sidebar-w);
+            flex-shrink: 0;
+            height: 100%;
+            background: var(--ept-surface, #ffffff);
+            border-left: 1px solid var(--ept-border, #e5e0d8);
+            padding: 1.15rem 1.2rem 1.5rem;
             display: flex;
             flex-direction: column;
-            gap: 20px;
+            gap: 1.25rem;
             overflow-y: auto;
-            z-index: 90;
-            transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            box-shadow: -10px 0 30px rgba(0,0,0,0.5);
+            z-index: 95;
+            transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), margin-right 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
         }
 
-        .tools-sidebar.open {
-            right: 0; /* Aparece */
+        .tools-sidebar.is-collapsed {
+            margin-right: calc(var(--podcast-sidebar-w) * -1);
+            transform: translateX(100%);
         }
 
-        .tools-sidebar h3 {
-            font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1.5px;
-            color: #94a3b8; margin-bottom: 10px; display: flex; align-items: center; gap: 10px;
+        .tools-sidebar__head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 0.85rem;
+            border-bottom: 1px solid var(--ept-border, #e5e0d8);
+        }
+
+        .tools-sidebar__head h2 {
+            margin: 0;
+            font-family: var(--ept-font-serif, Georgia, serif);
+            font-size: 1.05rem;
+            color: var(--ept-text, #141413);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .tools-sidebar__head h2 i {
+            color: var(--ept-accent, #b72a1e);
+        }
+
+        .tools-close-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 1px solid var(--ept-border, #e5e0d8);
+            background: var(--ept-surface-subtle, #f3f0ea);
+            color: var(--ept-text-secondary, #4a4845);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.95rem;
+        }
+
+        .tools-close-btn:hover {
+            color: var(--ept-accent, #b72a1e);
+            border-color: var(--ept-accent-border, rgba(183, 42, 30, 0.3));
+        }
+
+        .tools-group h3 {
+            margin: 0 0 0.65rem 0;
+            font-size: 0.74rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--ept-text-muted, #6e6b65);
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+        }
+
+        .tools-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 0.7rem;
+        }
+
+        .tool-link {
+            text-decoration: none;
+            display: block;
+            color: inherit;
         }
 
         .tool-card {
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid var(--border-subtle);
-            border-radius: 12px;
-            padding: 15px;
+            background: var(--ept-bg, #faf8f5);
+            border: 1px solid var(--ept-border, #e5e0d8);
+            border-radius: var(--ept-radius-md, 12px);
+            padding: 0.95rem 1rem;
             cursor: pointer;
-            transition: 0.3s;
+            transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.14s ease, box-shadow 0.16s ease;
         }
+
         .tool-card:hover {
-            background: rgba(255, 255, 255, 0.07);
-            border-color: var(--accent-purple);
-            transform: translateY(-3px);
-        }
-        .tool-card i { font-size: 1.5rem; margin-bottom: 10px; color: var(--accent-purple); }
-        .tool-card h4 { margin: 0 0 5px 0; font-size: 0.95rem; color: white; }
-        .tool-card p { margin: 0; font-size: 0.75rem; color: #94a3b8; line-height: 1.3; }
-
-        /* MODAL AUDIOMASS (CAPA FANTASMA) */
-        #audiomass-overlay {
-            display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
-            background: #111; z-index: 99999;
-        }
-        #btn-close-editor {
-            position: absolute; top: 15px; right: 25px; z-index: 100000;
-            background: var(--accent-red); color: white; border: none; padding: 10px 20px;
-            border-radius: 30px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 15px rgba(0,0,0,0.5);
-            transition: 0.2s;
-        }
-        #btn-close-editor:hover { transform: scale(1.05); }
-
-        .status-badge {
-            background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3);
-            color: #10b981; padding: 5px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: bold;
-            display: inline-flex; align-items: center; gap: 6px; margin-top: auto; justify-content: center;
+            background: var(--ept-surface-subtle, #f3f0ea);
+            border-color: var(--ept-accent, #b72a1e);
+            transform: translateY(-2px);
+            box-shadow: var(--ept-shadow-xs, 0 2px 8px rgba(0, 0, 0, 0.06));
         }
 
-        /* =========================================
-           RESPONSIVIDAD MÓVIL (NUEVO)
-           ========================================= */
-        @media (max-width: 768px) {
-            .studio-header {
-                padding: 0 15px; /* Menos márgenes laterales */
+        .tool-card__top {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            margin-bottom: 0.45rem;
+        }
+
+        .tool-card__icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            flex-shrink: 0;
+            background: var(--ept-accent-soft, rgba(183, 42, 30, 0.1));
+            color: var(--ept-accent, #b72a1e);
+        }
+
+        .tool-card__icon--purple { background: rgba(124, 58, 237, 0.12); color: #7c3aed; }
+        .tool-card__icon--green  { background: var(--ept-success-soft, rgba(5, 150, 105, 0.12)); color: var(--ept-success, #059669); }
+        .tool-card__icon--blue   { background: var(--ept-info-soft, rgba(2, 132, 199, 0.12)); color: var(--ept-info, #0284c7); }
+
+        body.dark-theme .tool-card__icon--purple { color: #a78bfa; background: rgba(167, 139, 250, 0.16); }
+
+        .tool-card h4 {
+            margin: 0;
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: var(--ept-text, #141413);
+        }
+
+        .tool-card p {
+            margin: 0;
+            font-size: 0.79rem;
+            color: var(--ept-text-secondary, #4a4845);
+            line-height: 1.45;
+        }
+
+        .tools-sidebar__foot {
+            margin-top: auto;
+            padding-top: 0.85rem;
+            border-top: 1px solid var(--ept-border, #e5e0d8);
+            display: flex;
+            justify-content: center;
+        }
+
+        /* Capas Modales de Editores Integrados (por encima del Workspace Shell) */
+        .editor-overlay-layer {
+            display: none;
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100dvh;
+            background: #0f1012;
+            z-index: 99999;
+        }
+
+        .editor-overlay-layer iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: block;
+        }
+
+        #btn-close-editor,
+        .btn-close-overlay-editor {
+            position: absolute;
+            top: 14px;
+            right: 20px;
+            z-index: 100000;
+            background: var(--ept-accent, #b72a1e);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            padding: 0.55rem 1.05rem;
+            border-radius: var(--ept-radius-pill, 9999px);
+            font-family: inherit;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+            transition: transform 0.15s ease, background-color 0.15s ease;
+        }
+
+        #btn-close-editor:hover,
+        .btn-close-overlay-editor:hover {
+            background: var(--ept-accent-hover, #962218);
+            transform: scale(1.03);
+        }
+
+        /* Responsividad Tablet y Móvil (360px / 390px sin desbordamiento) */
+        @media (max-width: 1024px) {
+            .tools-sidebar {
+                position: absolute;
+                top: 0;
+                right: 0;
+                width: min(340px, 100%);
+                margin-right: 0 !important;
+                transform: translateX(100%);
+                box-shadow: -12px 0 36px rgba(0, 0, 0, 0.28);
             }
-            .brand-text {
-                display: none; /* Oculta el texto "Podcast Studio" para dar espacio */
+
+            .tools-sidebar.open {
+                transform: translateX(0);
             }
-            .btn-tools span, .btn-back span {
-                display: none; /* Oculta el texto de los botones */
+        }
+
+        @media (max-width: 640px) {
+            .studio-toolbar__brand h1 {
+                font-size: 0.98rem;
             }
-            .btn-tools, .btn-back {
-                padding: 10px 15px; /* Botones más cuadrados y táctiles */
+            .status-badge span {
+                display: none;
+            }
+            .btn-tools span {
+                display: none;
+            }
+            .btn-tools {
+                padding: 0.48rem 0.72rem;
             }
             .tools-sidebar {
-                width: 100%; /* El panel ocupa toda la pantalla en móvil al abrirse */
-                right: -100%;
-            }
-            .header-actions {
-                gap: 8px; /* Menos espacio entre botones */
+                width: 100%;
             }
         }
     </style>
 </head>
-<body>
+<body class="podcast-studio-page" data-workspace-mode="drawer">
 
-    <div id="audiomass-overlay">
-        <button id="btn-close-editor" onclick="StudioManager.closeAudioEditor()"><i class="fa-solid fa-xmark"></i> Salir del Editor</button>
-        <iframe id="audiomass-iframe" credentialless="true" allow="camera; microphone; fullscreen; display-capture; autoplay" style="width: 100%; height: 100%; border: none;"></iframe>
-    </div>
-
-    <!-- MODAL FREECUT (CAPA FANTASMA) -->
-    <div id="freecut-overlay" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: #111; z-index: 99999;">
-        <button onclick="StudioManager.closeVideoEditor()" style="position: absolute; top: 15px; right: 25px; z-index: 100000; background: var(--accent-red); color: white; border: none; padding: 10px 20px; border-radius: 30px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 15px rgba(0,0,0,0.5); transition: 0.2s;">
-            <i class="fa-solid fa-xmark"></i> Salir del Editor
+    <!-- MODAL AUDIOMASS (CAPA FANTASMA SOBRE WORKSPACE SHELL) -->
+    <div id="audiomass-overlay" class="editor-overlay-layer">
+        <button type="button" id="btn-close-editor" onclick="StudioManager.closeAudioEditor()">
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i> Salir del Editor
         </button>
-        <iframe id="freecut-iframe" credentialless="true" allow="camera; microphone; fullscreen; display-capture; autoplay; cross-origin-isolated" style="width: 100%; height: 100%; border: none;"></iframe>
+        <iframe id="audiomass-iframe" credentialless="true" allow="camera; microphone; fullscreen; display-capture; autoplay" title="AudioMass Editor"></iframe>
     </div>
 
-    <header class="studio-header">
-        <div class="brand-zone">
-            <img src="https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png" alt="EPT Logo" class="brand-logo">
-            <div class="brand-text">Podcast <span>Studio</span></div>
+    <!-- MODAL FREECUT (CAPA FANTASMA SOBRE WORKSPACE SHELL) -->
+    <div id="freecut-overlay" class="editor-overlay-layer">
+        <button type="button" class="btn-close-overlay-editor" onclick="StudioManager.closeVideoEditor()">
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i> Salir del Editor
+        </button>
+        <iframe id="freecut-iframe" credentialless="true" allow="camera; microphone; fullscreen; display-capture; autoplay; cross-origin-isolated" title="FreeCut Editor"></iframe>
+    </div>
+
+    <!-- Barra contextual del Estudio -->
+    <div class="studio-toolbar">
+        <div class="studio-toolbar__brand">
+            <h1>Podcast <span>Studio</span></h1>
+            <span class="status-badge">
+                <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
+                <span>Conexión Segura</span>
+            </span>
         </div>
 
-        <div class="header-actions">
-            <button class="btn-tools" onclick="StudioManager.toggleSidebar()">
-                <i class="fa-solid fa-wand-magic-sparkles"></i> <span>Herramientas</span>
+        <div class="studio-toolbar__actions">
+            <button type="button" class="btn-tools" id="btn-toggle-tools" onclick="StudioManager.toggleSidebar()" aria-expanded="true" aria-controls="tools-sidebar">
+                <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>
+                <span>Herramientas</span>
             </button>
-            <a href="/inv/dashboard.html" class="btn-back">
-                <i class="fa-solid fa-arrow-left"></i> <span>Panel Principal</span>
-            </a>
         </div>
-    </header>
+    </div>
 
+    <!-- Escenario Principal + Panel Lateral de Herramientas -->
     <div class="main-container">
         <main class="recorder-zone">
-            <iframe 
+            <iframe
                 id="recorder-iframe"
                 credentialless="true"
-                allow="camera; microphone; fullscreen; display-capture; autoplay" 
+                allow="camera; microphone; fullscreen; display-capture; autoplay"
                 src="https://vdo.ninja/?podcast&autostart&label=Investigador_EPT"
                 title="Grabación EPT">
             </iframe>
         </main>
 
-        <aside class="tools-sidebar" id="tools-sidebar">
-            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-subtle); padding-bottom: 15px; margin-bottom: 5px;">
-                <h3 style="margin: 0; color: white;"><i class="fa-solid fa-toolbox"></i> Taller Creativo</h3>
-                <button onclick="StudioManager.toggleSidebar()" style="background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 1.2rem;"><i class="fa-solid fa-xmark"></i></button>
+        <aside class="tools-sidebar" id="tools-sidebar" aria-label="Taller Creativo">
+            <div class="tools-sidebar__head">
+                <h2><i class="fa-solid fa-toolbox" aria-hidden="true"></i> Taller Creativo</h2>
+                <button type="button" class="tools-close-btn" onclick="StudioManager.toggleSidebar()" aria-label="Ocultar panel de herramientas">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                </button>
             </div>
 
-            <section>
-                <h3><i class="fa-solid fa-headphones"></i> Audio</h3>
-                <div class="tool-card" onclick="StudioManager.openAudioEditor()">
-                    <i class="fa-solid fa-wave-square"></i>
-                    <h4>AudioMass (Pro)</h4>
-                    <p>Corta, limpia, añade efectos y graba pistas extra directamente aquí.</p>
+            <section class="tools-group">
+                <h3><i class="fa-solid fa-headphones" aria-hidden="true"></i> Audio</h3>
+                <div class="tools-stack">
+                    <div class="tool-card" role="button" tabindex="0" onclick="StudioManager.openAudioEditor()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();StudioManager.openAudioEditor();}">
+                        <div class="tool-card__top">
+                            <span class="tool-card__icon tool-card__icon--purple"><i class="fa-solid fa-wave-square" aria-hidden="true"></i></span>
+                            <h4>AudioMass (Pro)</h4>
+                        </div>
+                        <p>Corta, limpia, añade efectos y graba pistas extra directamente aquí.</p>
+                    </div>
                 </div>
             </section>
 
-            <section>
-                <h3><i class="fa-solid fa-clapperboard"></i> Video y Arte</h3>
+            <section class="tools-group">
+                <h3><i class="fa-solid fa-clapperboard" aria-hidden="true"></i> Video y Arte</h3>
+                <div class="tools-stack">
+                    <a href="https://www.freecut.net/projects" target="_blank" rel="noopener noreferrer" class="tool-link">
+                        <div class="tool-card">
+                            <div class="tool-card__top">
+                                <span class="tool-card__icon tool-card__icon--green"><i class="fa-solid fa-scissors" aria-hidden="true"></i></span>
+                                <h4>FreeCut (Pro)</h4>
+                            </div>
+                            <p>Editor de video local. Corta clips en una pestaña dedicada sin consumir la RAM del estudio.</p>
+                        </div>
+                    </a>
 
-                <a href="https://www.freecut.net/projects" target="_blank" style="text-decoration: none; margin-bottom: 15px; display: block;">
-                    <div class="tool-card">
-                        <i class="fa-solid fa-scissors" style="color: #10b981;"></i>
-                        <h4>FreeCut (Pro)</h4>
-                        <p>Editor de video local. Corta clips en una pestaña dedicada sin consumir la RAM del estudio.</p>
-                    </div>
-                </a>
-                
-                <a href="https://canva.me/pp-video-editor-2" target="_blank" style="text-decoration: none;">
-                    <div class="tool-card">
-                        <i class="fa-solid fa-film"></i>
-                        <h4>Canva Video</h4>
-                        <p>Edición rápida y plantillas dinámicas para Shorts y Reels.</p>
-                    </div>
-                </a>
+                    <a href="https://canva.me/pp-video-editor-2" target="_blank" rel="noopener noreferrer" class="tool-link">
+                        <div class="tool-card">
+                            <div class="tool-card__top">
+                                <span class="tool-card__icon tool-card__icon--blue"><i class="fa-solid fa-film" aria-hidden="true"></i></span>
+                                <h4>Canva Video</h4>
+                            </div>
+                            <p>Edición rápida y plantillas dinámicas para Shorts y Reels.</p>
+                        </div>
+                    </a>
 
-                <a href="/inv/gen-imagen.html" target="_blank" style="text-decoration: none; margin-top: 15px; display: block;">
-                    <div class="tool-card">
-                        <i class="fa-solid fa-palette" style="color: var(--accent-red);"></i>
-                        <h4>Estudio Visual EPT</h4>
-                        <p>Genera portadas con Inteligencia Artificial para tus episodios.</p>
-                    </div>
-                </a>
+                    <a href="/inv/gen-imagen.html" target="_blank" rel="noopener noreferrer" class="tool-link">
+                        <div class="tool-card">
+                            <div class="tool-card__top">
+                                <span class="tool-card__icon"><i class="fa-solid fa-palette" aria-hidden="true"></i></span>
+                                <h4>Estudio Visual EPT</h4>
+                            </div>
+                            <p>Genera portadas con Inteligencia Artificial para tus episodios.</p>
+                        </div>
+                    </a>
+                </div>
             </section>
 
-            <div class="status-badge">
-                <i class="fa-solid fa-shield-halved"></i> Conexión Segura
+            <div class="tools-sidebar__foot">
+                <span class="status-badge">
+                    <i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Grabación local cifrada
+                </span>
             </div>
         </aside>
     </div>
 
     <script>
         const StudioManager = {
+            isMobileViewport() {
+                return window.matchMedia('(max-width: 1024px)').matches;
+            },
+
             toggleSidebar() {
-                document.getElementById('tools-sidebar').classList.toggle('open');
+                const sidebar = document.getElementById('tools-sidebar');
+                const btn = document.getElementById('btn-toggle-tools');
+                if (!sidebar) return;
+
+                if (this.isMobileViewport()) {
+                    const isOpen = sidebar.classList.toggle('open');
+                    if (btn) btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+                } else {
+                    const isCollapsed = sidebar.classList.toggle('is-collapsed');
+                    if (btn) btn.setAttribute('aria-expanded', isCollapsed ? 'false' : 'true');
+                }
+            },
+
+            closeSidebarOnMobile() {
+                const sidebar = document.getElementById('tools-sidebar');
+                if (sidebar) sidebar.classList.remove('open');
             },
 
             openAudioEditor() {
                 const overlay = document.getElementById('audiomass-overlay');
                 const iframe = document.getElementById('audiomass-iframe');
-                
-                // Cargamos AudioMass
-                iframe.src = "https://audiomass.co/";
+                iframe.src = 'https://audiomass.co/';
                 overlay.style.display = 'block';
-                
-                // Ocultamos la barra lateral si estaba abierta
-                document.getElementById('tools-sidebar').classList.remove('open');
+                this.closeSidebarOnMobile();
             },
 
             closeAudioEditor() {
                 const overlay = document.getElementById('audiomass-overlay');
                 const iframe = document.getElementById('audiomass-iframe');
-                
-                if(confirm("¿Has guardado tus cambios? Al cerrar el editor se perderá el progreso no descargado.")) {
+                if (confirm('¿Has guardado tus cambios? Al cerrar el editor se perderá el progreso no descargado.')) {
                     overlay.style.display = 'none';
-                    iframe.src = ""; // Liberar memoria
+                    iframe.src = '';
                 }
             },
 
-            // --- NUEVAS FUNCIONES PARA FREECUT ---
             openVideoEditor() {
                 const overlay = document.getElementById('freecut-overlay');
                 const iframe = document.getElementById('freecut-iframe');
-                
-                // Cargamos FreeCut
-                iframe.src = "https://www.freecut.net/";
+                iframe.src = 'https://www.freecut.net/';
                 overlay.style.display = 'block';
-                
-                // Ocultamos la barra lateral
-                document.getElementById('tools-sidebar').classList.remove('open');
+                this.closeSidebarOnMobile();
             },
 
             closeVideoEditor() {
                 const overlay = document.getElementById('freecut-overlay');
                 const iframe = document.getElementById('freecut-iframe');
-                
-                if(confirm("¿Has exportado tu video? Al cerrar se perderá el progreso que no esté guardado.")) {
+                if (confirm('¿Has exportado tu video? Al cerrar se perderá el progreso que no esté guardado.')) {
                     overlay.style.display = 'none';
-                    iframe.src = ""; // Liberar memoria pesada de video
+                    iframe.src = '';
                 }
             }
         };

@@ -3,52 +3,88 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Configurar Sesión - Epistecnología</title>
+    <title>Configurar Sesión Live — Epistecnología</title>
     <link rel="icon" type="image/png" href="https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
     <link rel="stylesheet" href="/inv/css/ept-workspace-tokens.css">
     <link rel="stylesheet" href="/inv/css/configurar-sesion.css">
 </head>
-<body class="dark-theme"> 
+<body class="session-config-page" data-workspace-mode="drawer">
 
-    <header class="studio-header">
-        <div class="header-left">
-            <a href="/inv/dashboard.html" class="btn-back"><i class="fa-solid fa-arrow-left"></i> Volver al Dashboard</a>
-            <div class="divider"></div>
-            <span class="project-badge" id="active-project-name"><i class="fa-solid fa-spinner fa-spin"></i> Cargando...</span>
+    <div id="global-toast" class="toast-hidden" role="status" aria-live="polite"></div>
+
+    <!-- Barra Sticky Editorial de Acciones (alineada con Microsites y Eventos) -->
+    <header class="session-publish-bar">
+        <div class="publish-bar__project">
+            <span class="publish-bar__eyebrow" id="session-mode-badge">Nueva Sesión Live</span>
+            <div class="publish-bar__title-row">
+                <h1 id="session-bar-heading">Configurar Transmisión</h1>
+                <span class="project-badge" id="active-project-name">
+                    <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Cargando proyecto...
+                </span>
+                <span class="slug-bar-pill hidden" id="header-slug-pill">
+                    <i class="fa-solid fa-link" aria-hidden="true"></i>
+                    <span id="header-slug-text">/l/...</span>
+                </span>
+            </div>
         </div>
-        <div class="header-right" style="display: flex; gap: 10px;">
-            <button id="btn-save-session" class="btn-primary"><i class="fa-solid fa-save"></i> Guardar Sesión</button>
-            <button id="btn-enter-studio" class="btn-secondary hidden" style="background: #10b981; color: white; border: none;"><i class="fa-solid fa-headset"></i> Ir a Sala de Control</button>
+        <div class="publish-bar__actions">
+            <a href="#" id="btn-preview-agora" target="_blank" rel="noopener noreferrer" class="btn-secondary hidden">
+                <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                <span>Ver Ágora</span>
+            </a>
+            <button type="button" id="btn-enter-studio" class="btn-success hidden">
+                <i class="fa-solid fa-headset" aria-hidden="true"></i>
+                <span>Sala de Control</span>
+            </button>
+            <button type="button" id="btn-save-session" class="btn-primary">
+                <i class="fa-solid fa-save" aria-hidden="true"></i>
+                <span>Guardar Sesión</span>
+            </button>
         </div>
     </header>
 
     <main class="studio-container">
         <section class="config-panel">
-            <div class="panel-header">
-                <h1>Configurar Transmisión</h1>
-                <p>Diseña un evento atractivo con la ayuda del asistente de IA.</p>
-            </div>
 
+            <!-- Paso 1: Asistente Editorial IA -->
             <div class="form-section ai-magic-box">
-                <h3 style="color: #38bdf8; border-bottom: none; margin-bottom: 5px;"><i class="fa-solid fa-wand-magic-sparkles"></i> 1. Tu Idea</h3>
-                <p class="form-hint" style="margin-bottom: 15px;">Cuéntale a la IA sobre qué quieres hablar. Usaremos el resumen de tu proyecto para darle contexto divulgativo.</p>
+                <div class="section-head">
+                    <span class="section-step-badge">1</span>
+                    <div>
+                        <h3><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> Tu Idea con IA</h3>
+                        <p class="form-hint">Describe de qué trata tu transmisión. Usaremos el contexto de tu proyecto para redactar título y descripción divulgativa.</p>
+                    </div>
+                </div>
                 <textarea id="ai-prompt-input" rows="2" placeholder="Ej: Quiero debatir sobre cómo la inteligencia artificial afecta los sesgos cognitivos en la investigación médica..."></textarea>
-                <button type="button" id="btn-generate-ai" class="btn-primary mt-3" style="width: 100%; justify-content: center; background: linear-gradient(135deg, #0284c7, #3b82f6); border: none;">
-                    <i class="fa-solid fa-brain"></i> Generar Título y Descripción
+                <button type="button" id="btn-generate-ai" class="btn-ai mt-3">
+                    <i class="fa-solid fa-brain" aria-hidden="true"></i> Generar Título y Descripción
                 </button>
             </div>
 
-            <form id="session-form">
+            <form id="session-form" novalidate>
+
+                <!-- Paso 2: Identidad, Slug y Agenda -->
                 <div class="form-section">
-                    <h3>2. Detalles del Evento</h3>
-                    <div class="form-group">
-                        <label for="session-title">Título de la Sesión</label>
-                        <input type="text" id="session-title" required placeholder="El título generado aparecerá aquí...">
+                    <div class="section-head">
+                        <span class="section-step-badge">2</span>
+                        <div>
+                            <h3>Detalles y Enlace del Ágora</h3>
+                            <p class="form-hint">Define el título, la dirección personalizada en <code>/l/</code>, el horario y los enlaces complementarios.</p>
+                        </div>
                     </div>
 
                     <div class="form-group">
-                        <label for="session-slug"><i class="fa-solid fa-link"></i> Enlace personalizado (Slug del Ágora)</label>
+                        <label for="session-title">Título de la Sesión</label>
+                        <input type="text" id="session-title" required placeholder="El título de tu sesión aparecerá aquí...">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="session-slug"><i class="fa-solid fa-link" aria-hidden="true"></i> Enlace personalizado (Slug del Ágora)</label>
                         <div class="slug-input-group">
                             <span class="slug-prefix">epistecnologia.com/l/</span>
                             <input type="text" id="session-slug" placeholder="mi-sesion-en-vivo" maxlength="80" autocomplete="off" spellcheck="false">
@@ -57,9 +93,9 @@
                             <span id="session-slug-status" class="slug-status">Se genera automáticamente a partir del título.</span>
                             <button type="button" id="btn-use-slug-suggestion" class="slug-suggestion-btn hidden"></button>
                         </div>
-                        <p class="form-hint" id="session-slug-preview" style="margin-top: 4px; color: #38bdf8;">Vista previa: https://epistecnologia.com/l/...</p>
+                        <p class="form-hint slug-preview-line" id="session-slug-preview">Vista previa: https://epistecnologia.com/l/...</p>
                     </div>
-                    
+
                     <div class="form-row">
                         <div class="form-group">
                             <label for="session-start">Fecha y Hora de Inicio</label>
@@ -73,220 +109,267 @@
 
                     <div class="form-group">
                         <label for="session-description">Descripción Corta</label>
-                        <textarea id="session-description" rows="4" placeholder="La descripción optimizada aparecerá aquí..."></textarea>
+                        <textarea id="session-description" rows="4" placeholder="Resumen divulgativo que verán los asistentes en el Ágora y en redes sociales..."></textarea>
                     </div>
 
-                    <div class="form-group">
-                        <label for="session-category">Categoría Temática</label>
-                        <select id="session-category" required style="width: 100%; padding: 10px; background: var(--bg-input); border: 1px solid var(--border-color); color: white; border-radius: 6px;">
-                            <option value="Ciencias naturales e ingenierías">Ciencias Naturales e Ingenierías</option>
-                            <option value="Humanidades, Arquitectura y Educación">Humanidades, Arquitectura y Educación</option>
-                            <option value="Ciencias Económicas, Políticas y Sociales">Ciencias Económicas, Políticas y Sociales</option>
-                            <option value="Ciencias de la Salud y el Bienestar">Ciencias de la Salud y el Bienestar</option>
-                            <option value="Otros" selected>Otros / General</option>
-                        </select>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="session-category">Categoría Temática</label>
+                            <select id="session-category" required>
+                                <option value="Ciencias naturales e ingenierías">Ciencias Naturales e Ingenierías</option>
+                                <option value="Humanidades, Arquitectura y Educación">Humanidades, Arquitectura y Educación</option>
+                                <option value="Ciencias Económicas, Políticas y Sociales">Ciencias Económicas, Políticas y Sociales</option>
+                                <option value="Ciencias de la Salud y el Bienestar">Ciencias de la Salud y el Bienestar</option>
+                                <option value="Otros" selected>Otros / General</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="session-more-info"><i class="fa-solid fa-up-right-from-square" aria-hidden="true"></i> URL para «Saber Más» (Opcional)</label>
+                            <input type="url" id="session-more-info" placeholder="https://...">
+                        </div>
+                    </div>
+
+                    <div class="form-group mb-0">
+                        <label for="session-recording-url"><i class="fa-solid fa-film" aria-hidden="true"></i> URL de Grabación Posterior (Opcional)</label>
+                        <input type="url" id="session-recording-url" placeholder="https://www.youtube.com/watch?v=... (cuando la sesión ya finalizó)">
+                        <p class="form-hint">Si pegas el enlace de YouTube tras finalizar, la sala pública reproducirá automáticamente la grabación.</p>
                     </div>
                 </div>
 
-                <div class="form-group" style="margin-top: 15px;">
-                    <label for="session-more-info"><i class="fa-solid fa-link"></i> URL para "Saber Más" (Opcional)</label>
-                    <input type="url" id="session-more-info" placeholder="https://...">
-                    <p class="form-hint">Añade un enlace a materiales descargables, presentaciones o recursos de apoyo para la sesión.</p>
-                </div>
-
+                <!-- Paso 3: Portada Visual (100 % Cloudflare R2 + IA) -->
                 <div class="form-section">
-                    <h3>3. Portada Visual</h3>
+                    <div class="section-head">
+                        <span class="section-step-badge">3</span>
+                        <div>
+                            <h3>Portada Visual (16:9)</h3>
+                            <p class="form-hint">Sube tu portada directo a Cloudflare R2 o genera una propuesta visual con IA.</p>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="ai-image-style">Estilo de la IA</label>
+                            <select id="ai-image-style">
+                                <option value="editorial">🎨 Pintura Óleo (Estilo Epistecnología)</option>
+                                <option value="realistic">📸 Realista / Fotográfico</option>
+                                <option value="comic">🦸‍♂️ Animación 2D / Cómic</option>
+                                <option value="cinematic">🎬 Cinemático / Película</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="ai-image-engine">Motor de IA</label>
+                            <select id="ai-image-engine">
+                                <option value="flux">FLUX.1 (Editorial)</option>
+                                <option value="z-image">Z-Image Turbo (Rápido)</option>
+                            </select>
+                        </div>
+                    </div>
+
                     <div class="form-group">
-                        <label>Estilo de la IA</label>
-                        <select id="ai-image-style" style="width: 100%; margin-bottom: 15px; padding: 10px; background: var(--bg-input); border: 1px solid var(--border-color); color: white; border-radius: 6px;">
-                            <option value="editorial">🎨 Pintura Óleo (Estilo Epistecnología)</option>
-                            <option value="realistic">📸 Realista / Fotográfico</option>
-                            <option value="comic">🦸‍♂️ Animación 2D / Cómic (Estilo Western)</option>
-                            <option value="cinematic">🎬 Cinemático / Película</option>
-                        </select>
+                        <label for="thumbnail-text">Texto superpuesto en la Miniatura (Opcional)</label>
+                        <input type="text" id="thumbnail-text" placeholder="Ej: EL SECRETO de la mente">
+                        <p class="form-hint"><i class="fa-solid fa-lightbulb" style="color: var(--ept-warning);" aria-hidden="true"></i> Si lo dejas en blanco, la imagen se genera limpia sin letras. Usa 2 o 3 palabras máximo.</p>
+                    </div>
 
-                        <label>Motor de IA</label>
-                        <select id="ai-image-engine" style="width: 100%; margin-bottom: 15px; padding: 10px; background: var(--bg-input); border: 1px solid var(--border-color); color: white; border-radius: 6px;">
-                            <option value="flux">FLUX.1 (Premium)</option>
-                            <option value="z-image">Z-Image Turbo (Ultrarrápido)</option>
-                        </select>
-
-                        <label>Texto en la Miniatura (Opcional)</label>
-                        <input type="text" id="thumbnail-text" placeholder='Ej: EL SECRETO de la mente'>
-                        <p class="form-hint" style="margin-top: 5px; margin-bottom: 15px;">
-                            <i class="fa-solid fa-lightbulb" style="color:#f59e0b;"></i> Si dejas esto en blanco, se generará la imagen limpia sin letras. Usa 2 o 3 palabras máximo para impacto visual.
-                        </p>
-
-                        <label>Subir o Generar Miniatura</label>
+                    <div class="form-group mb-0">
+                        <label for="session-thumbnail">URL de Portada o Subida Directa (R2)</label>
                         <div class="upload-group">
-                            <input type="text" id="session-thumbnail" placeholder="URL de la imagen..." style="flex-grow: 1;">
-                            <button type="button" id="btn-generate-img-ai" class="btn-secondary" style="color: #a855f7; border-color: #a855f7;">
-                                <i class="fa-solid fa-image"></i> Generar IA
+                            <input type="text" id="session-thumbnail" placeholder="https://cdn.img.epistecnologia.com/...">
+                            <button type="button" id="btn-generate-img-ai" class="btn-secondary btn-ai-outline">
+                                <i class="fa-solid fa-image" aria-hidden="true"></i> Generar IA
                             </button>
                             <input type="file" id="file-thumbnail" accept="image/*" style="display:none;">
                             <button type="button" class="btn-upload" onclick="document.getElementById('file-thumbnail').click()">
-                                <i class="fa-solid fa-cloud-arrow-up"></i> Subir
+                                <i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i> Subir R2
                             </button>
                         </div>
-                        
+
                         <div id="ai-gallery" class="ai-gallery-container hidden">
                             <p class="form-hint">Vista previa generada:</p>
-                            <img id="ai-gallery-img" src="" class="ai-gallery-preview">
-                            <div style="display: flex; gap: 10px; justify-content: center;">
-                                <button type="button" id="btn-discard-img" class="btn-secondary"><i class="fa-solid fa-trash"></i> Descartar</button>
-                                <button type="button" id="btn-use-img" class="btn-primary" style="background: #10b981; border:none;"><i class="fa-solid fa-check"></i> Usar esta imagen</button>
+                            <img id="ai-gallery-img" src="" alt="Vista previa generada con IA" class="ai-gallery-preview">
+                            <div class="ai-gallery-actions">
+                                <button type="button" id="btn-discard-img" class="btn-secondary">
+                                    <i class="fa-solid fa-trash" aria-hidden="true"></i> Descartar
+                                </button>
+                                <button type="button" id="btn-use-img" class="btn-success">
+                                    <i class="fa-solid fa-check" aria-hidden="true"></i> Subir y usar portada
+                                </button>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <div class="form-group" style="display: flex; align-items: center; gap: 15px; margin-top: 15px; padding: 10px; background: rgba(255,255,255,0.03); border-radius: 8px;">
-                    <label class="switch">
+                <!-- Notificación a la Comunidad -->
+                <div class="notify-banner">
+                    <label class="switch" aria-label="Notificar a la comunidad al guardar">
                         <input type="checkbox" id="notify-community-toggle" checked>
                         <span class="slider round"></span>
                     </label>
-                    <div>
-                        <strong style="display: block; font-size: 0.9rem; color: var(--text-main);">Notificar a la Comunidad</strong>
-                        <span style="font-size: 0.8rem; color: var(--text-muted);">Publicar un anuncio automático al guardar la sesión.</span>
+                    <div class="notify-banner__copy">
+                        <strong>Notificar a la Comunidad (Bluesky / Ágora)</strong>
+                        <span>Publicar un anuncio automático con tarjeta enriquecida al crear la sesión.</span>
                     </div>
                 </div>
 
+                <!-- Paso 4: Destino de Transmisión -->
                 <div class="form-section">
-                    <h3>4. Destino de Transmisión</h3>
+                    <div class="section-head">
+                        <span class="section-step-badge">4</span>
+                        <div>
+                            <h3>Destino de Transmisión</h3>
+                            <p class="form-hint">Elige cómo se conectará tu señal de video o enlace de acceso externo.</p>
+                        </div>
+                    </div>
+
                     <div class="platform-grid">
                         <label class="platform-card selected">
                             <input type="radio" name="platform" value="vdo_ninja" checked>
-                            <i class="fa-solid fa-tower-broadcast"></i>
+                            <i class="fa-solid fa-tower-broadcast" aria-hidden="true"></i>
                             <span>EPT Live</span>
-                            <small>Para < 50 viewers</small>
+                            <small>Hasta 50 viewers</small>
                         </label>
                         <label class="platform-card">
                             <input type="radio" name="platform" value="youtube">
-                            <i class="fa-brands fa-youtube"></i>
+                            <i class="fa-brands fa-youtube" aria-hidden="true"></i>
                             <span>YouTube</span>
                             <small>Masivo</small>
                         </label>
                         <label class="platform-card">
                             <input type="radio" name="platform" value="twitch">
-                            <i class="fa-brands fa-twitch"></i>
+                            <i class="fa-brands fa-twitch" aria-hidden="true"></i>
                             <span>Twitch</span>
                             <small>Masivo</small>
                         </label>
                         <label class="platform-card">
                             <input type="radio" name="platform" value="external">
-                            <i class="fa-solid fa-link"></i>
+                            <i class="fa-solid fa-link" aria-hidden="true"></i>
                             <span>Enlace Externo</span>
-                            <small>Zoom, Meet, Revista</small>
+                            <small>Zoom, Meet, etc.</small>
                         </label>
                     </div>
 
-                    <div id="external-broadcast-options" class="hidden mt-3" style="background: rgba(255,255,255,0.05); padding: 15px; border-radius: 8px;">
-                        
-                        <div id="broadcast-mode-group">
-                            <label style="margin-bottom: 10px; color: #38bdf8;">¿Dónde deseas transmitir?</label>
-                            <select id="broadcast-mode" style="width: 100%; margin-bottom: 15px; padding: 10px; background: var(--bg-input); border: 1px solid var(--border-color); color: white; border-radius: 6px;">
+                    <div id="external-broadcast-options" class="platform-subpanel hidden mt-3">
+                        <div id="broadcast-mode-group" class="form-group">
+                            <label for="broadcast-mode">¿Dónde deseas transmitir?</label>
+                            <select id="broadcast-mode">
                                 <option value="official">En el Canal Oficial de Epistecnología (Recomendado)</option>
                                 <option value="own">En mi propio canal</option>
                             </select>
                         </div>
 
                         <div id="platform-id-container" class="form-group hidden">
-                            <label for="platform-id" style="color: #f59e0b;">ID de tu Transmisión / Video:</label>
+                            <label for="platform-id">ID de tu Transmisión / Video:</label>
                             <input type="text" id="platform-id" placeholder="Ej: dQw4w9WgXcQ (YouTube) o tu-canal (Twitch)">
-                            <p class="form-hint">Crea el evento en tu canal y pega el ID aquí para conectar nuestra sala.</p>
+                            <p class="form-hint">Crea el evento en tu canal y pega el ID aquí para conectarlo con nuestra sala.</p>
                         </div>
 
-                        <div id="official-channel-hint" class="form-group">
-                            <p class="form-hint" style="color: #10b981; margin: 0;">
-                                <i class="fa-solid fa-key"></i> Al guardar la sesión, el sistema te asignará una <strong>Clave de Transmisión (Stream Key)</strong> única para que tu OBS envíe la señal directo a nuestra red oficial.
+                        <div id="official-channel-hint" class="form-group mb-0">
+                            <p class="hint-callout hint-callout--success">
+                                <i class="fa-solid fa-key" aria-hidden="true"></i>
+                                <span>Al guardar la sesión, el sistema te asignará una <strong>Clave de Transmisión (Stream Key)</strong> única para que OBS envíe la señal directo a nuestra red oficial.</span>
                             </p>
                         </div>
 
-                        <div class="form-group hidden" id="platform-name-group" style="margin-top: 15px;">
-                            <label><i class="fa-solid fa-tag"></i> Nombre de la Plataforma (Ej: Zoom, Meet, Editorial)</label>
+                        <div class="form-group hidden" id="platform-name-group">
+                            <label for="session-platform-name"><i class="fa-solid fa-tag" aria-hidden="true"></i> Nombre de la Plataforma (Ej: Zoom, Google Meet, Editorial)</label>
                             <input type="text" id="session-platform-name" placeholder="¿Dónde será el evento?">
                         </div>
 
-                        <div class="form-group hidden" id="platform-url-group" style="margin-top: 15px;">
-                            <label><i class="fa-solid fa-link"></i> Enlace Directo de la Sala (URL completa)</label>
+                        <div class="form-group hidden mb-0" id="platform-url-group">
+                            <label for="session-platform-url"><i class="fa-solid fa-link" aria-hidden="true"></i> Enlace Directo de la Sala (URL completa)</label>
                             <input type="url" id="session-platform-url" placeholder="https://zoom.us/j/12345...">
                         </div>
                     </div>
-                    
-                    <div id="ept-live-hint" class="form-group mt-3">
-                        <p class="form-hint" style="color: #94a3b8; background: rgba(0,0,0,0.2); padding: 10px; border-radius: 8px;">
-                            <i class="fa-solid fa-circle-info"></i> <strong>EPT Live Nativo:</strong> Genera una sala privada dentro de nuestra plataforma ideal para debates, mesas de trabajo o eventos con aforo controlado.
+
+                    <div id="ept-live-hint" class="mt-3">
+                        <p class="hint-callout">
+                            <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+                            <span><strong>EPT Live Nativo:</strong> genera una sala privada integrada dentro de Epistecnología, ideal para debates, mesas de trabajo y seminarios abiertos.</span>
                         </p>
                     </div>
                 </div>
 
+                <!-- Paso 5: Investigadores Invitados -->
                 <div class="form-section">
-                    <h3>5. Investigadores Invitados</h3>
+                    <div class="section-head">
+                        <span class="section-step-badge">5</span>
+                        <div>
+                            <h3>Investigadores Invitados</h3>
+                            <p class="form-hint">Busca por nombre o <code>@usuario</code> para acreditarlos como ponentes en el Ágora.</p>
+                        </div>
+                    </div>
+
                     <div class="search-participant-group">
-                        <input type="text" id="participant-search" placeholder="Buscar usuario por nombre o username...">
-                        <button type="button" id="search-participant-btn" class="btn-secondary"><i class="fa-solid fa-search"></i></button>
+                        <input type="text" id="participant-search" placeholder="Buscar investigador por nombre o @usuario...">
+                        <button type="button" id="search-participant-btn" class="btn-secondary" aria-label="Buscar investigador">
+                            <i class="fa-solid fa-search" aria-hidden="true"></i>
+                        </button>
                     </div>
                     <div id="participant-search-results" class="search-results"></div>
-                    
+
                     <div class="participants-list-box">
                         <ul id="added-participants-ul" class="participants-ul"></ul>
                     </div>
                 </div>
 
-                <div id="session-links-panel" class="form-section hidden" style="border-color: #10b981; background: rgba(16, 185, 129, 0.05); padding: 2rem;">
-                    <h3 style="color: #10b981; border-bottom: none; margin-bottom: 5px;"><i class="fa-solid fa-circle-check"></i> ¡Todo Listo! Enlaces de la Sala</h3>
-                    <p class="form-hint" style="margin-bottom: 20px;">Tu sesión está configurada. Copia y comparte estos enlaces según el rol de tus invitados.</p>
-                    
+                <!-- Panel de Enlaces Generados y Guía OBS (visible tras guardar / editar) -->
+                <div id="session-links-panel" class="form-section links-ready-panel hidden">
+                    <div class="section-head">
+                        <span class="section-step-badge section-step-badge--success"><i class="fa-solid fa-check" aria-hidden="true"></i></span>
+                        <div>
+                            <h3>¡Todo listo! Enlaces de la Sala</h3>
+                            <p class="form-hint">Copia y comparte cada enlace según el rol de tu audiencia o equipo técnico.</p>
+                        </div>
+                    </div>
+
                     <div class="form-group">
-                        <label style="color: #38bdf8;">Página Pública (Para la audiencia)</label>
+                        <label for="link-public">Página Pública del Ágora (Para la audiencia)</label>
                         <div class="copy-group">
                             <input type="text" id="link-public" readonly>
-                            <button type="button" class="btn-copy" data-target="link-public" title="Copiar"><i class="fa-solid fa-copy"></i></button>
+                            <button type="button" class="btn-copy" data-target="link-public" title="Copiar"><i class="fa-solid fa-copy" aria-hidden="true"></i></button>
                         </div>
                     </div>
                     <div class="form-group">
-                        <label style="color: #10b981;">Enlace para Invitados (Compartir por interno)</label>
+                        <label for="link-guest">Enlace para Invitados (Compartir por interno)</label>
                         <div class="copy-group">
                             <input type="text" id="link-guest" readonly>
-                            <button type="button" class="btn-copy" data-target="link-guest" title="Copiar"><i class="fa-solid fa-copy"></i></button>
+                            <button type="button" class="btn-copy" data-target="link-guest" title="Copiar"><i class="fa-solid fa-copy" aria-hidden="true"></i></button>
                         </div>
                     </div>
                     <div class="form-group">
-                        <label style="color: #f59e0b;">Enlace de Espectador (Vista limpia para OBS)</label>
+                        <label for="link-viewer">Enlace de Espectador (Vista limpia para OBS)</label>
                         <div class="copy-group">
                             <input type="text" id="link-viewer" readonly>
-                            <button type="button" class="btn-copy" data-target="link-viewer" title="Copiar"><i class="fa-solid fa-copy"></i></button>
+                            <button type="button" class="btn-copy" data-target="link-viewer" title="Copiar"><i class="fa-solid fa-copy" aria-hidden="true"></i></button>
                         </div>
                     </div>
                     <div class="form-group">
-                        <label style="color: #ef4444;">Enlace de Sala de Control (Mixer / Director)</label>
-                        <p class="form-hint" style="margin-top:0;">Compártelo si quieres que un tercero gestione las cámaras por ti.</p>
+                        <label for="link-director">Enlace de Sala de Control (Mixer / Director)</label>
+                        <p class="form-hint">Compártelo si un realizador gestionará las cámaras por ti.</p>
                         <div class="copy-group">
                             <input type="text" id="link-director" readonly>
-                            <button type="button" class="btn-copy" data-target="link-director" title="Copiar"><i class="fa-solid fa-copy"></i></button>
+                            <button type="button" class="btn-copy" data-target="link-director" title="Copiar"><i class="fa-solid fa-copy" aria-hidden="true"></i></button>
                         </div>
                     </div>
 
-                    <div id="obs-instructions-box" style="margin-top: 30px; background: var(--bg-dark); border: 1px solid #ea580c; border-radius: 12px; padding: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.2);">
-                        <h4 style="color: #ea580c; margin-top: 0; display: flex; align-items: center; gap: 10px; font-size: 1.15rem;">
-                            <i class="fa-solid fa-video"></i> Guía de Transmisión (OBS Studio)
-                        </h4>
-                        <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 15px;">
-                            Para emitir tu evento con diseño profesional, requieres descargar gratis el software seguro <a href="https://obsproject.com/es/download" target="_blank" style="color: #38bdf8; text-decoration: underline; font-weight: bold;">OBS Studio aquí</a>.
+                    <div id="obs-instructions-box" class="obs-box">
+                        <h4><i class="fa-solid fa-video" aria-hidden="true"></i> Guía de Transmisión (OBS Studio)</h4>
+                        <p class="form-hint">
+                            Para emitir con diseño profesional, descarga gratis <a href="https://obsproject.com/es/download" target="_blank" rel="noopener noreferrer">OBS Studio aquí</a>.
                         </p>
-                        
-                        <button type="button" id="btn-download-obs" class="btn-primary" style="width: 100%; margin-bottom: 20px; justify-content: center; background: #ea580c; border: none; font-size: 1rem; padding: 12px;">
-                            <i class="fa-solid fa-download"></i> Descargar Setup para OBS
+
+                        <button type="button" id="btn-download-obs" class="btn-obs">
+                            <i class="fa-solid fa-download" aria-hidden="true"></i> Descargar Setup para OBS
                         </button>
 
-                        <div style="background: var(--bg-panel); border-radius: 8px; padding: 15px 20px; font-size: 0.9rem; color: var(--text-main); border: 1px solid var(--border-color);">
-                            <strong style="color: #ea580c;">Pasos a seguir:</strong>
-                            <ol style="margin: 10px 0 0; padding-left: 20px; line-height: 1.6; color: var(--text-muted);">
-                                <li>Abre OBS Studio y ve a <strong>Colección de Escenas > Importar</strong> para cargar el archivo que descargaste.</li>
-                                <li>Ve al menú <strong>Ajustes > Emisión</strong>.</li>
-                                <li id="obs-step-3" style="color: white; font-weight: 500; margin: 8px 0;">Cargando credenciales de transmisión...</li>
+                        <div class="obs-steps-card">
+                            <strong>Pasos a seguir:</strong>
+                            <ol>
+                                <li>Abre OBS Studio y ve a <strong>Colección de Escenas → Importar</strong> para cargar el archivo descargado.</li>
+                                <li>Ve a <strong>Ajustes → Emisión</strong>.</li>
+                                <li id="obs-step-3">Cargando credenciales de transmisión...</li>
                                 <li>Haz clic en <strong>Aplicar</strong> y luego en <strong>Aceptar</strong>.</li>
-                                <li>¡Dale clic a <strong>Iniciar Transmisión</strong> y opcionalmente a <strong>Iniciar Grabación</strong>!</li>
+                                <li>Pulsa <strong>Iniciar Transmisión</strong> (y opcionalmente <strong>Iniciar Grabación</strong>).</li>
                             </ol>
                         </div>
                     </div>
@@ -294,27 +377,30 @@
             </form>
         </section>
 
-        <section class="preview-panel">
+        <!-- Columna Derecha: Vista Previa Editorial en Vivo -->
+        <aside class="preview-panel" aria-label="Vista previa de la sesión">
             <div class="sticky-preview">
-                <h3>Vista Previa</h3>
+                <span class="preview-kicker">Vista Previa en Vivo</span>
                 <div class="event-preview-card">
                     <div class="preview-image-wrapper">
-                        <img id="preview-image" src="https://placehold.co/1280x720/1e293b/38bdf8?text=Vista+Previa" alt="Miniatura">
-                        <div class="preview-platform-badge" id="preview-badge"><i class="fa-solid fa-tower-broadcast"></i> EPT Live</div>
+                        <img id="preview-image" src="https://cdn.img.epistecnologia.com/assets/covers/eptlive-rrss.jpg" alt="Vista previa de la portada 16:9">
+                        <div class="preview-platform-badge" id="preview-badge">
+                            <i class="fa-solid fa-tower-broadcast" aria-hidden="true"></i> EPT Live
+                        </div>
                     </div>
                     <div class="preview-content">
+                        <p id="preview-date"><i class="fa-regular fa-calendar" aria-hidden="true"></i> Fecha por definir</p>
                         <h2 id="preview-title">Título de la Sesión</h2>
-                        <p id="preview-date"><i class="fa-regular fa-calendar"></i> Fecha por definir</p>
-                        <p id="preview-desc" class="preview-desc">La descripción de tu evento aparecerá aquí...</p>
+                        <p id="preview-desc" class="preview-desc">La descripción divulgativa de tu evento aparecerá aquí...</p>
                     </div>
                 </div>
             </div>
-        </section>
+        </aside>
     </main>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="/js/r2-uploader.js"></script>
     <script src="/inv/js/workspace-nav.js"></script>
-    <script src="/inv/js/configurar-sesion.js?v=2"></script>
+    <script src="/inv/js/configurar-sesion.js?v=3"></script>
 </body>
 </html>
