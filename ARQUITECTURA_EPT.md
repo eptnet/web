@@ -45,7 +45,7 @@
 | `sala-publica.html` | `/l/<slug\|id>` | `/css/ept-design-system.css`, `/live/css/sala-publica.css` | `/live/js/sala-publica.js` | Sala pública Ágora editorial claro/oscuro, resolución híbrida `sessions.slug` / `id`, reproductor embebido `credentialless="true"`, chat Realtime + encuestas sincronizadas con `sala-de-control.js`, comentarios Bluesky y reporte de sesión. |
 | `edu/nooc.html` | Aula virtual NOOC | `/css/style.css`, `/edu/css/nooc.css` | `/edu/js/nooc.js` | Consumo de lecciones, progreso XP, embeds sanitizados `credentialless="true"`, comunidad del curso y certificación. |
 | `edu/course-analytics.html` | Analítica NOOC | `/css/style.css` | `/js/main.js`, `/edu/js/course-analytics.js` | Métricas de avance e interacción de estudiantes del curso. |
-| `inv/sala-de-control.html` | Cabina Live | `/inv/css/sala-de-control.css` | `/inv/js/sala-de-control.js` | Cabina de transmisión del investigador, monitoreo de video, chat/respuestas Bluesky y cierre de YouTube Live (`stop-youtube-live`). |
+| `inv/sala-de-control.html` | Cabina Live (`drawer`, oscuro por defecto + claro vía `ept_control_room_theme`) | `/inv/css/ept-workspace-tokens.css`, `/inv/css/sala-de-control.css` | `/inv/js/workspace-nav.js`, `/inv/js/sala-de-control.js` | Cabina editorial de transmisión del investigador, VDO.ninja IRL/Mixer, enlace canónico `/l/<slug\|id>`, chat Realtime/moderación, encuestas, comentarios Bluesky y cierre de YouTube Live (`stop-youtube-live`). |
 | `escenario.html` | Escenario OBS/VDO | Inline | Inline | Mosaico de cámaras VDO.ninja (`credentialless="true"`) para realización en vivo. |
 
 ---

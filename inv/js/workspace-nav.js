@@ -26,6 +26,7 @@
         '/inv/configurar-sesion.html': { key: 'configurar-sesion', title: 'Configurar Sesión Live', mode: 'drawer',  darkOnly: false, ctaHref: '/inv/dashboard.html?section=studio-section', ctaLabel: 'Volver a Sesiones', ctaIcon: 'fa-solid fa-arrow-left' },
         '/inv/gen-imagen.html':        { key: 'gen-imagen',        title: 'Estudio Visual IA',     mode: 'drawer',   darkOnly: true,  ctaHref: '/inv/dashboard.html', ctaLabel: 'Volver al Dashboard', ctaIcon: 'fa-solid fa-arrow-left' },
         '/inv/podcast-studio.html':    { key: 'podcast-studio',    title: 'Estudio de Podcast',    mode: 'drawer',   darkOnly: false, ctaHref: '/inv/dashboard.html', ctaLabel: 'Volver al Dashboard', ctaIcon: 'fa-solid fa-arrow-left' },
+        '/inv/sala-de-control.html':   { key: 'sala-de-control',   title: 'Sala de Control Live',  mode: 'drawer',   darkOnly: false, defaultTheme: 'dark', themeStorageKey: 'ept_control_room_theme', ctaHref: '/inv/dashboard.html?section=studio-section', ctaLabel: 'Volver a Sesiones', ctaIcon: 'fa-solid fa-arrow-left' },
         '/edu/nooc-editor.html':       { key: 'nooc-editor',       title: 'Constructor de NOOC',   mode: 'drawer',   darkOnly: false, ctaHref: '/inv/dashboard.html?section=courses-section', ctaLabel: 'Volver a Cursos', ctaIcon: 'fa-solid fa-arrow-left' },
     };
 
@@ -85,9 +86,11 @@
         };
     }
 
-    function getThemePreference() {
-        const saved = localStorage.getItem('theme');
+    function getThemePreference(cfg) {
+        const storageKey = cfg && cfg.themeStorageKey ? cfg.themeStorageKey : 'theme';
+        const saved = localStorage.getItem(storageKey);
         if (saved === 'dark' || saved === 'light') return saved;
+        if (cfg && (cfg.defaultTheme === 'dark' || cfg.defaultTheme === 'light')) return cfg.defaultTheme;
         return global.matchMedia && global.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
     }
 
@@ -112,16 +115,20 @@
         if (forceDarkOnly) {
             document.body.classList.add('dark-theme');
             syncThemeIcons(true);
+            document.dispatchEvent(new CustomEvent('ept-theme-changed', { detail: { theme: 'dark' } }));
             return;
         }
         const isDark = theme === 'dark';
         document.body.classList.toggle('dark-theme', isDark);
         syncThemeIcons(isDark);
+        document.dispatchEvent(new CustomEvent('ept-theme-changed', { detail: { theme: isDark ? 'dark' : 'light' } }));
     }
 
-    function toggleWorkspaceTheme() {
+    function toggleWorkspaceTheme(cfg) {
+        const activeCfg = cfg || resolvePageConfig(global.location.pathname || '');
+        const storageKey = activeCfg && activeCfg.themeStorageKey ? activeCfg.themeStorageKey : 'theme';
         const next = document.body.classList.contains('dark-theme') ? 'light' : 'dark';
-        localStorage.setItem('theme', next);
+        localStorage.setItem(storageKey, next);
         applyWorkspaceTheme(next, false);
     }
 
@@ -369,7 +376,7 @@
 
         // Tema claro / oscuro
         const themeBtn = topbar.querySelector('#ept-ws-theme-btn');
-        themeBtn?.addEventListener('click', toggleWorkspaceTheme);
+        themeBtn?.addEventListener('click', () => toggleWorkspaceTheme(cfg));
 
         // Cerrar sesión
         const logoutBtn = sidebar.querySelector('#ept-ws-logout-btn');
@@ -393,7 +400,7 @@
         if (!isDashboard && cfg.darkOnly) {
             applyWorkspaceTheme('dark', true);
         } else {
-            applyWorkspaceTheme(getThemePreference(), false);
+            applyWorkspaceTheme(getThemePreference(cfg), false);
         }
 
         // 2. El Dashboard ya integra su propia Sidebar/Topbar oficial; en el resto inyectamos el Shell

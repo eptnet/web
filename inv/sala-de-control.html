@@ -3,103 +3,140 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Centro de Comando - Epistecnología</title>
+    <title>Sala de Control Live | Epistecnología</title>
     <link rel="icon" type="image/png" href="https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet">
+
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+    <link rel="stylesheet" href="/inv/css/ept-workspace-tokens.css">
     <link rel="stylesheet" href="/inv/css/sala-de-control.css">
 </head>
-<body>
+<body class="control-room-body dark-theme" data-workspace-mode="drawer">
+    <script>
+        if (localStorage.getItem('ept_control_room_theme') === 'light') {
+            document.body.classList.remove('dark-theme');
+        }
+    </script>
+
+    <!-- Barra sticky de comando de emisión -->
     <header class="control-room-header">
         <div class="header-left">
-            <a href="/inv/dashboard.html" class="back-link"><i class="fa-solid fa-arrow-left"></i> Dashboard</a>
-            <div class="divider"></div>
-            <h2 id="control-session-title">Cargando Sesión...</h2>
+            <span class="control-eyebrow">Cabina de Dirección · EPT Live</span>
+            <div class="control-title-row">
+                <h2 id="control-session-title">Cargando Sesión...</h2>
+                <span id="control-agora-slug-pill" class="slug-bar-pill" hidden>/l/...</span>
+            </div>
         </div>
-        
+
         <div class="session-controls">
             <div id="live-status-badge" class="status-badge status-waiting">
                 <i class="fa-solid fa-clock"></i> En Espera
             </div>
-            <button id="btn-stream-action" class="btn-start-stream" disabled>
+
+            <button id="btn-stream-action" type="button" class="btn-start-stream" disabled>
                 <i class="fa-solid fa-spinner fa-spin"></i> Cargando...
             </button>
-            <a href="#" id="btn-edit-session" class="btn-edit-settings" target="_blank" title="Ajustes de la sesión">
+
+            <a href="#" id="btn-open-agora" class="btn-cabin-ghost" hidden target="_blank" rel="noopener noreferrer" title="Abrir sala pública Ágora en nueva pestaña">
+                <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                <span class="btn-label">Ágora</span>
+            </a>
+
+            <button type="button" id="btn-copy-agora-top" class="btn-cabin-icon" hidden title="Copiar enlace público del Ágora">
+                <i class="fa-solid fa-link"></i>
+            </button>
+
+            <a href="#" id="btn-edit-session" class="btn-edit-settings" target="_blank" rel="noopener noreferrer" title="Ajustes de la sesión">
                 <i class="fa-solid fa-gear"></i>
             </a>
         </div>
     </header>
 
-    <main class="dashboard-workspace" style="display: flex; gap: 20px; padding: 20px; flex-grow: 1; overflow: hidden;">
-        
-        <div class="workspace-left" style="flex: 2; display: flex; flex-direction: column; gap: 20px; overflow-y: auto; padding-right: 5px;">
-            
-            <div class="card panel-camera" style="border: 2px solid #10b981; background: #0f172a; flex-shrink: 0;">
-                <div style="display: flex; justify-content: space-between; align-items: center; background: rgba(16, 185, 129, 0.1); padding: 15px; border-bottom: 1px solid #10b981;">
-                    <h3 style="margin: 0; color: #10b981; background: transparent; padding: 0; border: none;">
-                        <i class="fa-solid fa-camera"></i> Mi Cámara (IRL) / Mixer
-                    </h3>
-                    <button id="btn-activate-camera" class="btn-action btn-green" style="width: auto; padding: 8px 20px; margin: 0;">
+    <main class="dashboard-workspace">
+
+        <!-- COLUMNA PRINCIPAL: ESCENARIO + PRODUCCIÓN + ENCUESTAS + ÁGORA -->
+        <div class="workspace-left">
+
+            <!-- Escenario de Cámara / Mixer -->
+            <section class="card panel-camera">
+                <div class="panel-camera__header">
+                    <div class="panel-camera__title">
+                        <h3><i class="fa-solid fa-camera"></i> Mi Cámara (IRL) / Mixer</h3>
+                        <p>Transmite o modera directamente desde este dispositivo. El espacio se adaptará automáticamente a la cantidad de invitados.</p>
+                    </div>
+                    <button id="btn-activate-camera" type="button" class="btn-action btn-green btn-camera-toggle">
                         <i class="fa-solid fa-video"></i> Entrar a la transmisión
                     </button>
                 </div>
-                
-                <div style="padding: 15px;">
-                    <p style="font-size: 0.85rem; color: #94a3b8; margin-top: 0; margin-bottom: 15px;">Transmite o modera directamente desde este dispositivo. El espacio se adaptará automáticamente a la cantidad de invitados.</p>
-                    
-                    <div id="self-camera-wrapper" class="hidden" style="width: 100%; aspect-ratio: 16/9; min-height: 400px; background: #000; border-radius: 12px; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.5); transition: 0.3s;">
-                        <iframe id="self-camera-iframe" src="" credentialless="true" allow="camera; microphone; display-capture; autoplay" style="width: 100%; height: 100%; border: none; display: block;"></iframe>
+
+                <div class="panel-camera__body">
+                    <div id="self-camera-wrapper" class="camera-stage hidden">
+                        <iframe id="self-camera-iframe" src="" credentialless="true" allow="camera; microphone; display-capture; autoplay"></iframe>
                     </div>
                 </div>
-            </div>
+            </section>
 
-            <div class="workspace-tools-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start;">
-                
+            <!-- Grilla de herramientas de cabina -->
+            <div class="workspace-tools-grid">
+
+                <!-- Subcolumna: Producción, Enlaces, OBS y Monitor -->
                 <section class="dashboard-column">
                     <div class="card panel-produccion">
-                        <div class="poll-header" id="produccion-toggle-btn" style="background: rgba(0,0,0,0.2); border-bottom: 1px solid var(--border); cursor: pointer; padding: 15px; display: flex; align-items: center; justify-content: space-between;">
-                            <div class="poll-title-wrap" style="display: flex; align-items: center; gap: 10px;">
-                                <i class="fa-solid fa-chevron-down" id="produccion-chevron" style="transition: 0.3s; transform: rotate(-90deg);"></i>
-                                <h3 style="padding:0; border:none; background:transparent; margin:0;"><i class="fa-solid fa-layer-group"></i> Producción y OBS</h3>
+                        <div class="poll-header" id="produccion-toggle-btn" role="button" tabindex="0" aria-expanded="false">
+                            <div class="poll-title-wrap">
+                                <i class="fa-solid fa-chevron-down produccion-chevron" id="produccion-chevron"></i>
+                                <h3><i class="fa-solid fa-layer-group"></i> Producción, Enlaces y OBS</h3>
                             </div>
+                            <span id="produccion-badge" class="badge-mini status-info">Oculto</span>
                         </div>
 
                         <div id="produccion-collapsible-content" class="poll-content hidden">
-                            <div style="background: rgba(56, 189, 248, 0.1); border-left: 3px solid #38bdf8; padding: 10px 15px; margin: 15px 15px 5px 15px; font-size: 0.8rem; color: #bae6fd; border-radius: 0 6px 6px 0;">
-                                💡 <strong>Pro-Tip:</strong> Arrastra la pestaña del Mixer hacia un lado de tu monitor y mantén esta Sala al otro lado para moderar como un profesional.
+                            <div class="cabin-tip">
+                                <i class="fa-solid fa-lightbulb"></i>
+                                <span><strong>Pro-Tip:</strong> Arrastra la pestaña del Mixer hacia un lado de tu monitor y mantén esta Sala al otro lado para moderar con agilidad.</span>
                             </div>
 
-                            <button id="btn-open-mixer" class="btn-giant btn-primary" disabled style="margin: 10px 15px 5px 15px;">
+                            <button id="btn-open-mixer" type="button" class="btn-giant btn-primary" disabled>
                                 <i class="fa-solid fa-arrow-up-right-from-square"></i> Abrir Mixer Avanzado
                             </button>
-                            
-                            <div class="quick-links" style="padding: 10px 15px 15px 15px;">
+
+                            <div class="quick-links">
+                                <div class="link-item link-item--highlight">
+                                    <span><i class="fa-solid fa-globe"></i> Enlace Público (Ágora)</span>
+                                    <button type="button" class="btn-copy" id="btn-copy-agora" title="Copiar enlace del Ágora"><i class="fa-solid fa-copy"></i></button>
+                                </div>
                                 <div class="link-item">
                                     <span><i class="fa-solid fa-wand-magic-sparkles"></i> Enlace Director</span>
-                                    <button class="btn-copy" id="btn-copy-director" title="Copiar"><i class="fa-solid fa-copy"></i></button>
+                                    <button type="button" class="btn-copy" id="btn-copy-director" title="Copiar enlace de director"><i class="fa-solid fa-copy"></i></button>
                                 </div>
                                 <div class="link-item">
                                     <span><i class="fa-solid fa-user-plus"></i> Enlace Invitados</span>
-                                    <button class="btn-copy" id="btn-copy-guest" title="Copiar"><i class="fa-solid fa-copy"></i></button>
+                                    <button type="button" class="btn-copy" id="btn-copy-guest" title="Copiar enlace de invitados"><i class="fa-solid fa-copy"></i></button>
                                 </div>
                                 <div class="link-item">
-                                    <span><i class="fa-solid fa-video"></i> Enlace OBS</span>
-                                    <button class="btn-copy" id="btn-copy-obs" title="Copiar"><i class="fa-solid fa-copy"></i></button>
+                                    <span><i class="fa-solid fa-video"></i> Enlace OBS (Escena)</span>
+                                    <button type="button" class="btn-copy" id="btn-copy-obs" title="Copiar enlace de escena OBS"><i class="fa-solid fa-copy"></i></button>
+                                </div>
+                                <div class="link-item hidden" id="recording-link-item">
+                                    <span><i class="fa-solid fa-record-vinyl"></i> Fuente de Grabación</span>
+                                    <button type="button" class="btn-copy" id="btn-copy-recording" title="Copiar fuente de grabación"><i class="fa-solid fa-copy"></i></button>
                                 </div>
                             </div>
 
-                            <div id="obs-instructions-box" style="margin: 0 15px 15px 15px; background: #0f172a; border: 1px solid #ea580c; border-radius: 8px; padding: 15px;">
-                                <h4 style="color: #ea580c; margin-top: 0; margin-bottom: 15px; display: flex; align-items: center; gap: 8px; font-size: 0.95rem;">
-                                    <i class="fa-solid fa-video"></i> Conexión con OBS Studio
-                                </h4>
-                                <button type="button" id="btn-download-obs" class="btn-primary" style="width: 100%; margin-bottom: 15px; justify-content: center; background: #ea580c; border: none; font-size: 0.9rem; padding: 10px; cursor: pointer; color: white; border-radius: 6px;">
+                            <div id="obs-instructions-box" class="obs-box">
+                                <h4><i class="fa-solid fa-video"></i> Conexión con OBS Studio</h4>
+                                <button type="button" id="btn-download-obs" class="btn-obs-download">
                                     <i class="fa-solid fa-download"></i> Descargar Escena (JSON)
                                 </button>
-                                <div style="background: rgba(0,0,0,0.3); border-radius: 6px; padding: 10px; font-size: 0.8rem; color: #f8fafc; border: 1px solid #334155;">
-                                    <strong style="color: #ea580c;">Tus Credenciales:</strong>
-                                    <ol style="margin: 8px 0 0; padding-left: 15px; line-height: 1.6; color: #94a3b8;">
+                                <div class="obs-credentials">
+                                    <strong>Tus Credenciales:</strong>
+                                    <ol>
                                         <li>Importa el JSON en <strong>Colección de Escenas</strong>.</li>
-                                        <li>Ve a <strong>Ajustes > Emisión</strong>.</li>
-                                        <li id="obs-step-3" style="color: white; margin: 8px 0;">Cargando credenciales...</li>
+                                        <li>Ve a <strong>Ajustes &gt; Emisión</strong>.</li>
+                                        <li id="obs-step-3">Cargando credenciales...</li>
                                         <li>Aplica e <strong>Inicia Transmisión</strong>.</li>
                                     </ol>
                                 </div>
@@ -108,78 +145,98 @@
                     </div>
 
                     <div class="card panel-monitor" id="monitor-wrapper" style="display:none;">
-                        <h3><i class="fa-solid fa-tv"></i> Señal Pública <span class="delay-warning"><i class="fa-solid fa-triangle-exclamation"></i> 20s retraso</span></h3>
+                        <div class="card-header-bar">
+                            <h3><i class="fa-solid fa-tv"></i> Señal Pública</h3>
+                            <span class="delay-warning"><i class="fa-solid fa-triangle-exclamation"></i> ~20s retraso</span>
+                        </div>
                         <div id="monitor-container" class="monitor-container">
                             <iframe id="monitor-iframe" src="" credentialless="true" allow="autoplay; encrypted-media" allowfullscreen></iframe>
                         </div>
                     </div>
                 </section>
 
+                <!-- Subcolumna: Encuestas y Comentarios del Ágora (Bluesky) -->
                 <section class="dashboard-column">
                     <div class="card panel-poll">
-                        <div class="poll-header" id="poll-toggle-btn">
+                        <div class="poll-header" id="poll-toggle-btn" role="button" tabindex="0" aria-expanded="false">
                             <div class="poll-title-wrap">
                                 <i class="fa-solid fa-chevron-down" id="poll-chevron"></i>
-                                <h3><i class="fa-solid fa-chart-simple"></i> Encuesta</h3>
+                                <h3><i class="fa-solid fa-chart-simple"></i> Encuesta en Vivo</h3>
                             </div>
                             <span id="poll-status-indicator" class="badge-mini status-waiting">Cerrada</span>
                         </div>
-                        
+
                         <div id="poll-collapsible-content" class="poll-content hidden">
                             <div id="poll-setup-area">
                                 <input type="text" id="poll-question-input" placeholder="Pregunta (Ej: ¿De dónde nos ven?)">
-                                <input type="text" id="poll-emojis-input" placeholder="Ej: 👍, 🤯, 🔥">
-                                <button id="btn-launch-poll" class="btn-action btn-green"><i class="fa-solid fa-bolt"></i> Iniciar Encuesta</button>
+                                <input type="text" id="poll-emojis-input" placeholder="Emojis separados por coma (Ej: 👍, 🤯, 🔥)">
+                                <button id="btn-launch-poll" type="button" class="btn-action btn-green">
+                                    <i class="fa-solid fa-bolt"></i> Iniciar Encuesta
+                                </button>
                             </div>
                             <div id="poll-results-area" class="hidden">
                                 <div id="poll-counters" class="poll-counters"></div>
-                                <button id="btn-close-poll" class="btn-action btn-red"><i class="fa-solid fa-stop"></i> Cerrar Encuesta</button>
+                                <button id="btn-close-poll" type="button" class="btn-action btn-red">
+                                    <i class="fa-solid fa-stop"></i> Cerrar Encuesta
+                                </button>
                             </div>
                         </div>
                     </div>
 
-                    <div class="card panel-agora" style="flex-grow: 1;">
+                    <div class="card panel-agora">
                         <div class="agora-header">
                             <h3><i class="fa-brands fa-bluesky"></i> Comentarios del Ágora</h3>
-                            <button id="btn-refresh-bsky" title="Actualizar"><i class="fa-solid fa-rotate-right"></i></button>
+                            <button id="btn-refresh-bsky" type="button" title="Actualizar comentarios"><i class="fa-solid fa-rotate-right"></i></button>
                         </div>
                         <div id="bsky-monitor-feed" class="agora-feed">
-                            <p class="text-muted text-center" style="font-size:0.85rem; margin-top:20px;">Cargando conversación...</p>
+                            <p class="feed-placeholder">Cargando conversación...</p>
                         </div>
                     </div>
                 </section>
             </div>
         </div>
 
-        <div class="workspace-right" style="flex: 1; display: flex; flex-direction: column; min-width: 320px;">
-            <div class="card panel-chat" style="height: 100%; display: flex; flex-direction: column;">
+        <!-- COLUMNA DERECHA: CHAT EN VIVO Y MODERACIÓN -->
+        <aside class="workspace-right">
+            <div class="card panel-chat">
                 <div class="chat-header">
                     <h3><i class="fa-solid fa-comments"></i> Chat en Vivo</h3>
                     <div class="chat-actions">
-                        <span id="control-viewer-count" class="viewer-count"><i class="fa-solid fa-eye"></i> 0</span>
-                        <button id="btn-toggle-chat" title="Apagar/Encender Chat"><i class="fa-solid fa-toggle-on"></i></button>
+                        <span id="control-viewer-count" class="viewer-count" title="Espectadores conectados">
+                            <i class="fa-solid fa-eye"></i> 0
+                        </span>
+                        <button id="btn-toggle-chat" type="button" title="Apagar o encender el chat público">
+                            <i class="fa-solid fa-toggle-on"></i>
+                        </button>
                     </div>
                 </div>
-                
-                <div id="control-chat-feed" class="chat-feed" style="flex-grow: 1;">
+
+                <div id="control-chat-feed" class="chat-feed">
                     <p class="chat-system-msg"><i class="fa-solid fa-circle-notch fa-spin"></i> Conectando al auditorio...</p>
                 </div>
-                
-                <div class="chat-input-area" style="position: relative;">
-                    <div id="emoji-picker-container-control" class="hidden emoji-picker-wrapper" style="display: none; position: absolute; bottom: 65px; left: 15px; z-index: 9999;">
+
+                <div class="chat-input-area">
+                    <div id="emoji-picker-container-control" class="hidden emoji-picker-wrapper">
                         <emoji-picker class="dark"></emoji-picker>
                     </div>
-                    <button id="btn-emoji-control" title="Añadir emoji"><i class="fa-regular fa-face-smile"></i></button>
-                    <input type="text" id="control-chat-input" placeholder="Mensaje como Director...">
-                    <button id="btn-send-control-chat" title="Enviar"><i class="fa-solid fa-paper-plane"></i></button>
+                    <button id="btn-emoji-control" type="button" title="Añadir emoji">
+                        <i class="fa-regular fa-face-smile"></i>
+                    </button>
+                    <input type="text" id="control-chat-input" placeholder="Mensaje como Director..." autocomplete="off">
+                    <button id="btn-send-control-chat" type="button" title="Enviar mensaje">
+                        <i class="fa-solid fa-paper-plane"></i>
+                    </button>
                 </div>
             </div>
-        </div>
+        </aside>
 
     </main>
 
+    <div id="global-toast" class="global-toast" role="status" aria-live="polite"></div>
+
     <script type="module" src="https://cdn.jsdelivr.net/npm/emoji-picker-element@1/index.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="/inv/js/workspace-nav.js"></script>
     <script src="/inv/js/sala-de-control.js"></script>
 </body>
 </html>
