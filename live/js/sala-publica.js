@@ -1,6 +1,9 @@
-// =================================================================
-// ARCHIVO ACTUALIZADO: /live/js/sala-publica.js (Green Room Activo)
-// =================================================================
+// =============================================================================
+// ÁGORA / SALA PÚBLICA — EPISTECNOLOGÍA (/live/js/sala-publica.js)
+// - Resolución híbrida (/l/<slug> | /l/<id> | ?slug= | ?id=) con ID numérico
+//   para contrato Realtime intacto con /inv/js/sala-de-control.js
+// - Claro/oscuro sincronizado (localStorage.theme) + blindaje XSS + transiciones limpias
+// =============================================================================
 
 const PublicRoomApp = {
     supabase: null,
@@ -11,8 +14,93 @@ const PublicRoomApp = {
     countdownTimer: null,
     realtimeChannel: null,
     currentUserProfile: null,
+    pollCounts: {},
+    chatMessagesById: new Map(),
+    commentsListenerBound: false,
+    toastTimer: null,
+
+    escapeHtml(val) {
+        return String(val ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    },
+
+    escapeAttr(val) {
+        return this.escapeHtml(val);
+    },
+
+    safeUrl(raw, fallback = '#') {
+        const str = String(raw || '').trim();
+        if (!str) return fallback;
+        if (str.startsWith('/')) return str;
+        try {
+            const parsed = new URL(str);
+            if (parsed.protocol === 'https:' || parsed.protocol === 'http:') return parsed.href;
+        } catch (_e) {}
+        return fallback;
+    },
+
+    normalizeOrcid(raw) {
+        if (!raw || raw === '0000') return '';
+        const clean = String(raw).replace(/^https?:\/\/orcid\.org\//i, '').trim();
+        return /^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$/i.test(clean) ? clean : '';
+    },
+
+    isLiveStatus(status) {
+        return status === 'EN VIVO' || status === 'EN_VIVO';
+    },
+
+    showToast(msg) {
+        const el = document.getElementById('global-toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.className = 'toast-visible';
+        clearTimeout(this.toastTimer);
+        this.toastTimer = setTimeout(() => {
+            el.className = 'toast-hidden';
+        }, 2800);
+    },
+
+    initTheme() {
+        const saved = localStorage.getItem('theme');
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const isDark = saved ? saved === 'dark' : prefersDark;
+        this.applyTheme(isDark, false);
+
+        const toggleBtn = document.getElementById('btn-theme-toggle');
+        if (toggleBtn) {
+            toggleBtn.addEventListener('click', () => {
+                const nextDark = !document.body.classList.contains('dark-theme');
+                this.applyTheme(nextDark, true);
+            });
+        }
+    },
+
+    applyTheme(isDark, persist) {
+        document.body.classList.toggle('dark-theme', isDark);
+        if (persist) {
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+        }
+        const toggleBtn = document.getElementById('btn-theme-toggle');
+        if (toggleBtn) {
+            toggleBtn.innerHTML = isDark
+                ? '<i class="fa-solid fa-sun" aria-hidden="true"></i>'
+                : '<i class="fa-solid fa-moon" aria-hidden="true"></i>';
+            toggleBtn.title = isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro';
+        }
+        const picker = document.querySelector('emoji-picker');
+        if (picker) {
+            picker.classList.toggle('dark', isDark);
+            picker.classList.toggle('light', !isDark);
+        }
+    },
 
     async init() {
+        this.initTheme();
+
         const SUPABASE_URL = 'https://seyknzlheaxmwztkfxmk.supabase.co';
         const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNleWtuemxoZWF4bXd6dGtmeG1rIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDkyNjc5MTQsImV4cCI6MjA2NDg0MzkxNH0.waUUTIWH_p6wqlYVmh40s4ztG84KBPM_Ut4OFF6WC4E';
         this.supabase = window.supabaseClient || window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -29,7 +117,8 @@ const PublicRoomApp = {
         this.enteredViaNumericPath = Boolean(rawPathParam && /^\d+$/.test(rawPathParam));
 
         if (!this.sessionLookupParam) {
-            document.body.innerHTML = '<h1 style="color:white; text-align:center; margin-top:20vh;">Sala no encontrada. Regresa al Dashboard.</h1>';
+            document.getElementById('session-title').textContent = 'Sala no encontrada.';
+            document.getElementById('session-desc').textContent = 'El enlace no contiene un identificador válido. Regresa a EPT Live para explorar las sesiones disponibles.';
             return;
         }
 
@@ -51,32 +140,37 @@ const PublicRoomApp = {
     },
 
     setupEventListeners() {
-        document.querySelectorAll('.chat-tab').forEach(tab => {
+        document.querySelectorAll('.chat-tab').forEach((tab) => {
             tab.addEventListener('click', (e) => {
                 const targetTab = e.target.closest('.chat-tab');
                 if (!targetTab) return;
-                document.querySelectorAll('.chat-tab').forEach(t => t.classList.remove('active'));
-                document.querySelectorAll('.chat-panel').forEach(p => p.classList.remove('active'));
+                document.querySelectorAll('.chat-tab').forEach((t) => t.classList.remove('active'));
+                document.querySelectorAll('.chat-panel').forEach((p) => p.classList.remove('active'));
                 targetTab.classList.add('active');
                 const targetPanel = document.getElementById(targetTab.dataset.target);
                 if (targetPanel) targetPanel.classList.add('active');
             });
         });
 
-        document.getElementById('btn-share').addEventListener('click', () => {
+        document.getElementById('btn-share')?.addEventListener('click', () => {
             const canonicalUrl = this.sessionData
                 ? `${window.location.origin}/l/${encodeURIComponent(this.sessionData.slug || this.sessionData.id)}`
                 : window.location.href;
-            navigator.clipboard.writeText(canonicalUrl);
-            alert("¡Enlace de la sala copiado al portapapeles!");
+            navigator.clipboard.writeText(canonicalUrl)
+                .then(() => this.showToast('✅ Enlace de la sala copiado al portapapeles'))
+                .catch(() => alert('¡Enlace de la sala copiado al portapapeles!'));
         });
 
         const chatInput = document.getElementById('bsky-chat-input');
         const sendBtn = document.getElementById('btn-send-bsky');
-        
         if (chatInput && sendBtn) {
             sendBtn.addEventListener('click', () => this.sendChatMessage());
-            chatInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') this.sendChatMessage(); });
+            chatInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    this.sendChatMessage();
+                }
+            });
         }
 
         const btnEmoji = document.getElementById('btn-emoji');
@@ -85,13 +179,13 @@ const PublicRoomApp = {
 
         if (btnEmoji && pickerContainer && picker && chatInput) {
             btnEmoji.addEventListener('click', (e) => {
-                e.stopPropagation(); 
+                e.stopPropagation();
                 pickerContainer.classList.toggle('hidden');
             });
 
-            picker.addEventListener('emoji-click', event => {
+            picker.addEventListener('emoji-click', (event) => {
                 chatInput.value += event.detail.unicode;
-                chatInput.focus(); 
+                chatInput.focus();
             });
 
             document.addEventListener('click', (e) => {
@@ -104,25 +198,54 @@ const PublicRoomApp = {
         const btnOpenChat = document.getElementById('btn-open-mobile-chat');
         const btnCloseChat = document.getElementById('btn-close-mobile-chat');
         const chatColumn = document.querySelector('.chat-column');
-        const roomLayout = document.getElementById('room-layout');
 
         if (btnOpenChat && btnCloseChat && chatColumn) {
             btnOpenChat.addEventListener('click', () => {
                 chatColumn.classList.add('mobile-open');
-                if (roomLayout) roomLayout.style.overflow = 'hidden'; 
             });
             btnCloseChat.addEventListener('click', () => {
                 chatColumn.classList.remove('mobile-open');
-                if (roomLayout) roomLayout.style.overflow = 'auto';
             });
         }
 
+        // Delegación centralizada (sin handlers inline onclick)
         document.body.addEventListener('click', (e) => {
             const avatar = e.target.closest('.avatar-modal-trigger');
-            if (avatar) this.openInvestigatorModal(avatar.dataset.userId);
+            if (avatar) {
+                this.openInvestigatorModal(avatar.dataset.userId);
+                return;
+            }
 
             const reportBtn = e.target.closest('#btn-report-session');
-            if (reportBtn) this.handleReportSession(this.sessionId);
+            if (reportBtn) {
+                this.handleReportSession(this.sessionId);
+                return;
+            }
+
+            const modBtn = e.target.closest('.chat-mod-btn[data-action]');
+            if (modBtn) {
+                const action = modBtn.dataset.action;
+                const msgId = modBtn.dataset.msgId;
+                if (action === 'delete-msg' && msgId) {
+                    this.deleteChatMessage(msgId);
+                } else if (action === 'promote-bsky' && msgId) {
+                    const stored = this.chatMessagesById.get(String(msgId));
+                    if (stored) {
+                        this.promoteToBluesky(
+                            stored.id,
+                            stored.user_name || 'Participante',
+                            stored.message || '',
+                            stored.video_timestamp || 'En Vivo'
+                        );
+                    }
+                }
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                this.closeInvestigatorModal();
+            }
         });
     },
 
@@ -143,148 +266,167 @@ const PublicRoomApp = {
             // SIEMPRE usar el ID numérico resuelto para Realtime, chat, encuestas y reportes
             this.sessionId = data.id;
 
-            // Si se ingresó por /l/<id numérico> y ya existe slug, actualizar silenciosamente la URL visible
             if (this.enteredViaNumericPath && data.slug) {
                 window.history.replaceState(null, '', `/l/${encodeURIComponent(data.slug)}`);
             }
 
             this.updateMetaTags();
-
-            // Inicializar la sección de comentarios en la parte inferior
             this.setupCommentsSection(this.sessionData);
 
-            // Inicializar contadores de la encuesta en vivo
             this.pollCounts = {};
             await this.loadInitialPollData();
-            
+
             this.renderUI();
             this.handlePlayerAndCountdown();
             this.setupChats();
-            
-            if (this.sessionData.status === 'EN VIVO' || this.sessionData.status === 'PROGRAMADO') {
+
+            if (this.isLiveStatus(this.sessionData.status) || this.sessionData.status === 'PROGRAMADO') {
                 this.setupRealtimeChannel();
             }
         } catch (error) {
-            console.error("Error al cargar la sala:", error);
-            document.getElementById('session-title').textContent = "Error al cargar los datos del evento.";
+            console.error('Error al cargar la sala:', error);
+            const titleEl = document.getElementById('session-title');
+            if (titleEl) titleEl.textContent = 'No se pudo cargar esta sesión.';
         }
     },
 
-    // ==========================================
-    // ACTUALIZAR ETIQUETAS PARA COMPARTIR EN REDES
-    // ==========================================
     updateMetaTags() {
         if (!this.sessionData) return;
-        
-        const title = `${this.sessionData.session_title} | EPT Live`;
+
+        const sessionTitle = this.sessionData.session_title || 'Sesión en Vivo';
+        const fullTitle = `${sessionTitle} | EPT Live`;
         const desc = this.sessionData.description || 'Únete a la conversación en este evento en vivo de Epistecnología.';
         const image = this.sessionData.thumbnail_url || 'https://cdn.img.epistecnologia.com/assets/covers/eptlive-rrss.jpg';
-        const url = window.location.href;
+        const canonicalUrl = `${window.location.origin}/l/${encodeURIComponent(this.sessionData.slug || this.sessionData.id)}`;
 
-        // Actualiza el título de la pestaña del navegador
-        document.title = title;
+        document.title = fullTitle;
 
-        // Actualiza las etiquetas ocultas Open Graph (og:) para WhatsApp, Facebook, etc.
-        const ogTitle = document.getElementById('meta-og-title');
-        const ogDesc = document.getElementById('meta-og-desc');
-        const ogImg = document.getElementById('meta-og-image');
-        const ogUrl = document.getElementById('meta-og-url');
-
-        if (ogTitle) ogTitle.setAttribute('content', title);
-        if (ogDesc) ogDesc.setAttribute('content', desc);
-        if (ogImg) ogImg.setAttribute('content', image);
-        if (ogUrl) ogUrl.setAttribute('content', url);
+        document.getElementById('meta-og-title')?.setAttribute('content', fullTitle);
+        document.getElementById('meta-og-desc')?.setAttribute('content', desc);
+        document.getElementById('meta-og-image')?.setAttribute('content', image);
+        document.getElementById('meta-og-url')?.setAttribute('content', canonicalUrl);
     },
 
     renderUI() {
         const s = this.sessionData;
         const brandingElement = document.querySelector('.room-branding');
         if (brandingElement && s.organizer && s.organizer.username) {
-            brandingElement.innerHTML = `<img src="https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png" alt="Logo"> Ágora con<span style="color:var(--text-main); font-weight:800; margin-left:4px;">@${s.organizer.username}</span>`;
+            brandingElement.innerHTML = `<img src="https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png" alt="Epistecnología"> <span class="room-branding__text">Ágora con <span class="room-branding__handle">@${this.escapeHtml(s.organizer.username)}</span></span>`;
         }
-        
-        let effectiveStatus = s.status;
-        const now = new Date().getTime();
-        const scheduled = new Date(s.scheduled_at).getTime();
-        if (effectiveStatus === 'PROGRAMADO' && now > scheduled && s.recording_url) effectiveStatus = 'FINALIZADO';
 
-        document.getElementById('session-title').textContent = s.title || s.session_title;
+        let effectiveStatus = s.status;
+        const now = Date.now();
+        const scheduled = s.scheduled_at ? new Date(s.scheduled_at).getTime() : 0;
+        if (effectiveStatus === 'PROGRAMADO' && scheduled && now > scheduled && s.recording_url) {
+            effectiveStatus = 'FINALIZADO';
+        }
+
+        const sessionTitle = s.session_title || 'Sesión de Epistecnología';
+        document.getElementById('session-title').textContent = sessionTitle;
         document.getElementById('session-desc').textContent = s.description || 'Únete a la conversación en esta sesión especial de Epistecnología.';
-        
-        // --- LÓGICA DE MOSTRAR MÁS / MENOS (Tipo YouTube) ---
+
+        // Botón Mostrar más / menos (idempotente, sin listeners duplicados)
         setTimeout(() => {
             const descP = document.getElementById('session-desc');
             const toggleBtn = document.getElementById('btn-toggle-desc');
-            
-            if (descP && toggleBtn) {
-                // Comprobamos si el texto real (scrollHeight) es mayor que la caja colapsada de 4 líneas (clientHeight)
-                if (descP.scrollHeight > descP.clientHeight) {
-                    toggleBtn.classList.remove('hidden'); // Mostramos el botón
-                    
-                    toggleBtn.addEventListener('click', () => {
-                        const isCollapsed = descP.classList.contains('desc-collapsed');
-                        if (isCollapsed) {
-                            descP.classList.remove('desc-collapsed');
-                            toggleBtn.textContent = 'Mostrar menos';
-                        } else {
-                            descP.classList.add('desc-collapsed');
-                            toggleBtn.textContent = 'Mostrar más';
-                        }
-                    });
-                }
-            }
-        }, 100); // Pequeño retraso para permitir que el navegador dibuje el texto primero
+            if (!descP || !toggleBtn) return;
 
-        document.getElementById('session-project').innerHTML = `<i class="fa-solid fa-folder-open"></i> ${s.project_title ? s.project_title.substring(0,25)+'...' : 'General'}`;
-        document.getElementById('session-date').innerHTML = `<i class="fa-regular fa-clock"></i> ${new Date(s.scheduled_at).toLocaleString('es-ES', { dateStyle: 'long', timeStyle: 'short' })}`;
-        
+            if (descP.scrollHeight > descP.clientHeight + 2) {
+                toggleBtn.classList.remove('hidden');
+                toggleBtn.onclick = () => {
+                    const isCollapsed = descP.classList.contains('desc-collapsed');
+                    descP.classList.toggle('desc-collapsed', !isCollapsed);
+                    toggleBtn.textContent = isCollapsed ? 'Mostrar menos' : 'Mostrar más';
+                };
+            } else {
+                toggleBtn.classList.add('hidden');
+            }
+        }, 100);
+
+        const rawProject = s.project_title ? String(s.project_title).trim() : '';
+        const projectLabel = rawProject
+            ? (rawProject.length > 36 ? `${rawProject.slice(0, 35)}…` : rawProject)
+            : 'Divulgación General';
+        document.getElementById('session-project').innerHTML = `<i class="fa-solid fa-folder-open" aria-hidden="true"></i> ${this.escapeHtml(projectLabel)}`;
+
+        const dateLabel = s.scheduled_at
+            ? new Date(s.scheduled_at).toLocaleString('es-ES', { dateStyle: 'long', timeStyle: 'short' })
+            : 'Fecha por confirmar';
+        document.getElementById('session-date').innerHTML = `<i class="fa-regular fa-clock" aria-hidden="true"></i> ${this.escapeHtml(dateLabel)}`;
+
         const badge = document.getElementById('status-badge');
-        if (effectiveStatus === 'EN VIVO') { badge.className = 'badge live'; badge.innerHTML = '<i class="fa-solid fa-tower-broadcast"></i> EN VIVO'; }
-        else if (effectiveStatus === 'PROGRAMADO') { badge.className = 'badge upcoming'; badge.innerHTML = '<i class="fa-regular fa-calendar"></i> PROGRAMADO'; }
-        else { badge.className = 'badge vod'; badge.innerHTML = '<i class="fa-solid fa-play-circle"></i> GRABACIÓN'; }
+        if (this.isLiveStatus(effectiveStatus)) {
+            badge.className = 'badge live';
+            badge.innerHTML = '<i class="fa-solid fa-tower-broadcast" aria-hidden="true"></i> EN VIVO';
+        } else if (effectiveStatus === 'PROGRAMADO') {
+            badge.className = 'badge upcoming';
+            badge.innerHTML = '<i class="fa-regular fa-calendar" aria-hidden="true"></i> PROGRAMADO';
+        } else {
+            badge.className = 'badge vod';
+            badge.innerHTML = '<i class="fa-solid fa-play-circle" aria-hidden="true"></i> GRABACIÓN';
+        }
 
         if (s.project_doi) {
             const doiTag = document.getElementById('session-doi');
+            const cleanDoi = String(s.project_doi).replace(/^https?:\/\/doi\.org\//i, '').trim();
             doiTag.classList.remove('hidden');
-            doiTag.innerHTML = `<i class="fa-solid fa-fingerprint"></i> <a href="https://doi.org/${s.project_doi}" target="_blank">${s.project_doi}</a>`;
+            doiTag.innerHTML = `<i class="fa-solid fa-fingerprint" aria-hidden="true"></i> <a href="https://doi.org/${encodeURIComponent(cleanDoi)}" target="_blank" rel="noopener noreferrer">${this.escapeHtml(cleanDoi)}</a>`;
         }
+
         if (s.more_info_url) {
             const btnMore = document.getElementById('btn-saber-mas');
-            btnMore.classList.remove('hidden');
-            btnMore.href = s.more_info_url;
+            const safeMore = this.safeUrl(s.more_info_url, '');
+            if (safeMore && btnMore) {
+                btnMore.classList.remove('hidden');
+                btnMore.href = safeMore;
+            }
         }
 
         const speakersContainer = document.getElementById('speakers-list');
         if (s.event_participants && s.event_participants.length > 0) {
-            speakersContainer.innerHTML = s.event_participants.map(ep => {
-                const p = ep.profiles;
-                return `<div class="speaker-item"><img src="${p.avatar_url || `https://api.dicebear.com/9.x/shapes/svg?seed=${encodeURIComponent(p.username || p.id || 'speaker')}`}" alt="Avatar" class="avatar-modal-trigger" data-user-id="${p.id}"><div class="speaker-info"><strong>${p.display_name}</strong><a href="/@${p.username}" target="_blank" class="speaker-handle">@${p.username}</a></div></div>`;
-            }).join('');
+            speakersContainer.innerHTML = s.event_participants
+                .filter((ep) => ep && ep.profiles)
+                .map((ep) => {
+                    const p = ep.profiles;
+                    const avatar = this.safeUrl(
+                        p.avatar_url,
+                        `https://api.dicebear.com/9.x/shapes/svg?seed=${encodeURIComponent(p.username || p.id || 'speaker')}`
+                    );
+                    const handleHtml = p.username
+                        ? `<a href="/@${encodeURIComponent(p.username)}" target="_blank" rel="noopener noreferrer" class="speaker-handle">@${this.escapeHtml(p.username)}</a>`
+                        : '';
+                    return `
+                        <div class="speaker-item">
+                            <img src="${this.escapeAttr(avatar)}" alt="${this.escapeAttr(p.display_name || 'Investigador')}" class="avatar-modal-trigger" data-user-id="${this.escapeAttr(p.id)}">
+                            <div class="speaker-info">
+                                <strong>${this.escapeHtml(p.display_name || 'Investigador')}</strong>
+                                ${handleHtml}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
         } else {
-            speakersContainer.innerHTML = '<p class="text-muted" style="font-size:0.9rem;">Ponentes no registrados en el sistema.</p>';
+            speakersContainer.innerHTML = '<p class="text-muted" style="font-size:0.88rem; margin:0;">Ponentes por confirmar.</p>';
         }
 
         this.renderShareBar(s);
-        
-        const pageTitle = s.title || s.session_title;
-        document.title = `${pageTitle} - Epistecnología`;
-        document.getElementById('meta-og-title')?.setAttribute('content', pageTitle);
-        document.getElementById('meta-og-desc')?.setAttribute('content', s.description || '');
-        document.getElementById('meta-og-image')?.setAttribute('content', s.thumbnail_url || 'https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png');
-        document.getElementById('meta-og-url')?.setAttribute('content', window.location.href);
     },
 
-    // --- MAGIA: TRANSICIONES SIN RECARGA DE PÁGINA ---
+    removeVodNotice(playerContainer) {
+        playerContainer?.querySelector('#vod-notice')?.remove();
+    },
+
+    // --- TRANSICIONES EN VIVO SIN DESTRUIR DOM ---
     handlePlayerAndCountdown() {
         const s = this.sessionData;
         const playerContainer = document.getElementById('player-container');
         const overlay = document.getElementById('countdown-overlay');
-        const externalCard = document.getElementById('external-access-card'); // NUEVO
+        const externalCard = document.getElementById('external-access-card');
         const hostname = window.location.hostname || 'localhost';
-        
-        const now = new Date().getTime();
-        const scheduled = new Date(s.scheduled_at).getTime();
-        const isPast = now > scheduled;
+
+        const now = Date.now();
+        const scheduled = s.scheduled_at ? new Date(s.scheduled_at).getTime() : 0;
+        const isPast = Boolean(scheduled && now > scheduled);
 
         const getEmbedUrl = (url) => {
             if (!url) return '';
@@ -293,68 +435,84 @@ const PublicRoomApp = {
             return url;
         };
 
-        // LIMPIEZA INICIAL: Ocultamos ambos overlays
         if (overlay) overlay.classList.add('hidden');
         if (externalCard) externalCard.classList.add('hidden');
+        this.removeVodNotice(playerContainer);
+        playerContainer?.classList.remove('theater-stage--external');
 
-        // Configuración de datos para la Tarjeta Externa
         if (s.platform === 'external' && externalCard) {
-            document.getElementById('external-card-title').textContent = s.title || s.session_title;
-            document.getElementById('external-card-thumb').src = s.thumbnail_url || 'https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png';
+            document.getElementById('external-card-title').textContent = s.session_title || 'Sesión Externa';
+            document.getElementById('external-card-thumb').src = this.safeUrl(
+                s.thumbnail_url,
+                'https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png'
+            );
             document.getElementById('external-platform-label').textContent = s.platform_name || 'Enlace Externo';
-            document.getElementById('btn-external-access').href = s.platform_url || '#';
+            document.getElementById('btn-external-access').href = this.safeUrl(s.platform_url, '#');
         }
 
         // 1. ESTADO: FINALIZADO O GRABACIÓN
         if (s.status === 'FINALIZADO' || (s.status === 'PROGRAMADO' && isPast && s.recording_url)) {
             clearInterval(this.countdownTimer);
-            
-            // Limpiamos iframes en vivo si existían
             const existingIframe = playerContainer.querySelector('iframe');
             if (existingIframe) existingIframe.remove();
 
             if (s.recording_url) {
-                const embedUrl = getEmbedUrl(s.recording_url);
-                playerContainer.insertAdjacentHTML('beforeend', `<iframe src="${embedUrl}" credentialless="true" allow="autoplay; fullscreen" style="position:absolute; top:0; left:0; width:100%; height:100%; border:none; z-index:1;"></iframe>`);
+                const embedUrl = this.safeUrl(getEmbedUrl(s.recording_url), '');
+                if (embedUrl) {
+                    playerContainer.insertAdjacentHTML(
+                        'beforeend',
+                        `<iframe src="${this.escapeAttr(embedUrl)}" credentialless="true" allow="autoplay; fullscreen" style="position:absolute; top:0; left:0; width:100%; height:100%; border:none; z-index:1;"></iframe>`
+                    );
+                }
             } else {
-                playerContainer.style.backgroundImage = `linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.9)), url(${s.thumbnail_url || ''})`;
-                playerContainer.innerHTML += `
-                    <div id="vod-notice" style="position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center; align-items:center; z-index:2;">
-                        <i class="fa-solid fa-film" style="font-size:3rem; color:var(--text-muted); margin-bottom:15px;"></i>
-                        <h3 style="margin:0; color:white; font-size:1.5rem;">Transmisión Finalizada</h3>
-                        <p style="color:var(--text-muted); margin-top:5px;">La grabación estará disponible próximamente.</p>
-                    </div>`;
+                const bgThumb = this.safeUrl(s.thumbnail_url, '');
+                playerContainer.style.backgroundImage = bgThumb
+                    ? `linear-gradient(rgba(11,12,16,0.78), rgba(11,12,16,0.92)), url("${bgThumb.replace(/"/g, '%22')}")`
+                    : '';
+                playerContainer.style.backgroundSize = 'cover';
+                playerContainer.style.backgroundPosition = 'center';
+                playerContainer.insertAdjacentHTML(
+                    'beforeend',
+                    `<div id="vod-notice" class="vod-notice">
+                        <i class="fa-solid fa-film" aria-hidden="true"></i>
+                        <h3>Transmisión Finalizada</h3>
+                        <p>La grabación estará disponible próximamente.</p>
+                    </div>`
+                );
             }
             return;
         }
 
-        // 2. ESTADO: PROGRAMADO (GREEN ROOM GLOBAL)
+        // 2. ESTADO: PROGRAMADO (GREEN ROOM)
         if (s.status === 'PROGRAMADO') {
-            playerContainer.style.backgroundImage = `linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.8)), url(${s.thumbnail_url || ''})`;
+            const bgThumb = this.safeUrl(s.thumbnail_url, '');
+            playerContainer.style.backgroundImage = bgThumb
+                ? `linear-gradient(rgba(11,12,16,0.55), rgba(11,12,16,0.85)), url("${bgThumb.replace(/"/g, '%22')}")`
+                : '';
             playerContainer.style.backgroundSize = 'cover';
             playerContainer.style.backgroundPosition = 'center';
-            
+
             const existingIframe = playerContainer.querySelector('iframe');
             if (existingIframe) existingIframe.remove();
 
-            // MOSTRAR OVERLAY CORRECTO SEGÚN PLATAFORMA
             if (s.platform === 'external') {
+                playerContainer.classList.add('theater-stage--external');
                 externalCard.classList.remove('hidden');
             } else {
                 overlay.classList.remove('hidden');
             }
 
             clearInterval(this.countdownTimer);
-            this.countdownTimer = setInterval(() => {
-                const distance = scheduled - new Date().getTime();
+            const updateCountdown = () => {
+                const distance = scheduled - Date.now();
                 if (distance < 0) {
-                    document.getElementById('timer-display').textContent = "00:00:00";
-                    document.getElementById('countdown-date').textContent = "El evento está por comenzar. Esperando señal del director...";
-                    
-                    // Si es externo, cambiamos el texto a "A punto de comenzar"
+                    document.getElementById('timer-display').textContent = '00:00:00';
+                    document.getElementById('countdown-date').textContent = 'El evento está por comenzar. Esperando señal del director...';
                     if (s.platform === 'external') {
-                        document.getElementById('external-timer-display').textContent = "00:00:00";
-                        document.getElementById('external-countdown-box').innerHTML = '<p style="color:#10b981; font-weight:bold; margin:0;"><i class="fa-solid fa-door-open"></i> El evento está por comenzar</p>';
+                        const extBox = document.getElementById('external-countdown-box');
+                        if (extBox) {
+                            extBox.innerHTML = '<p style="color:#34d399; font-weight:700; margin:0; font-size:0.9rem;"><i class="fa-solid fa-door-open"></i> El evento está por comenzar</p>';
+                        }
                     }
                     return;
                 }
@@ -362,44 +520,55 @@ const PublicRoomApp = {
                 const h = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
                 const m = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
                 const sec = Math.floor((distance % (1000 * 60)) / 1000);
-                
-                const timeString = `${d > 0 ? d + 'd ' : ''}${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}:${sec.toString().padStart(2, '0')}`;
-                
-                document.getElementById('timer-display').textContent = timeString;
-                // Actualizamos también el timer de la tarjeta externa si existe
+                const timeString = `${d > 0 ? d + 'd ' : ''}${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+
+                const timerEl = document.getElementById('timer-display');
+                if (timerEl) timerEl.textContent = timeString;
                 if (s.platform === 'external') {
                     const extTimer = document.getElementById('external-timer-display');
                     if (extTimer) extTimer.textContent = timeString;
                 }
-            }, 1000);
+            };
+            updateCountdown();
+            this.countdownTimer = setInterval(updateCountdown, 1000);
             return;
         }
 
-        // 3. ESTADO: EN VIVO (ABRIR TELÓN)
-        if (s.status === 'EN VIVO' || s.status === 'EN_VIVO') {
+        // 3. ESTADO: EN VIVO
+        if (this.isLiveStatus(s.status)) {
             clearInterval(this.countdownTimer);
 
             if (s.platform === 'external') {
-                // MODO EXTERNO: Dejamos la tarjeta, pero actualizamos el aviso a "EN VIVO"
+                playerContainer.classList.add('theater-stage--external');
                 externalCard.classList.remove('hidden');
-                playerContainer.style.backgroundImage = `linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.8)), url(${s.thumbnail_url || ''})`;
+                const bgThumb = this.safeUrl(s.thumbnail_url, '');
+                playerContainer.style.backgroundImage = bgThumb
+                    ? `linear-gradient(rgba(11,12,16,0.55), rgba(11,12,16,0.85)), url("${bgThumb.replace(/"/g, '%22')}")`
+                    : '';
                 playerContainer.style.backgroundSize = 'cover';
-                
+
                 const extBox = document.getElementById('external-countdown-box');
                 if (extBox) {
-                    extBox.innerHTML = '<p style="margin:0; font-size:1.1rem; color:#10b981; font-weight:bold;"><i class="fa-solid fa-tower-broadcast"></i> ¡El evento está EN VIVO!</p>';
+                    extBox.innerHTML = '<p style="margin:0; font-size:1rem; color:#34d399; font-weight:700;"><i class="fa-solid fa-tower-broadcast"></i> ¡El evento está EN VIVO!</p>';
                 }
             } else {
-                // MODO REPRODUCTOR NORMAL: Inyectamos el video
                 const existingIframe = playerContainer.querySelector('iframe');
                 if (!existingIframe) {
                     let iframeSrc = '';
-                    if (s.platform === 'youtube') iframeSrc = `https://www.youtube.com/embed/${s.platform_id}?autoplay=1`;
-                    else if (s.platform === 'twitch') iframeSrc = `https://player.twitch.tv/?channel=${s.platform_id}&parent=${hostname}&autoplay=true`;
-                    else if (s.platform === 'vdo_ninja') iframeSrc = `${s.viewer_url}&transparent=1&autoplay=1`;
+                    if (s.platform === 'youtube' && s.platform_id) {
+                        iframeSrc = `https://www.youtube.com/embed/${encodeURIComponent(s.platform_id)}?autoplay=1`;
+                    } else if (s.platform === 'twitch' && s.platform_id) {
+                        iframeSrc = `https://player.twitch.tv/?channel=${encodeURIComponent(s.platform_id)}&parent=${encodeURIComponent(hostname)}&autoplay=true`;
+                    } else if (s.platform === 'vdo_ninja' && s.viewer_url) {
+                        const safeViewer = this.safeUrl(s.viewer_url, '');
+                        if (safeViewer) iframeSrc = `${safeViewer}&transparent=1&autoplay=1`;
+                    }
 
                     if (iframeSrc) {
-                        playerContainer.insertAdjacentHTML('beforeend', `<iframe src="${iframeSrc}" credentialless="true" allow="autoplay; fullscreen; microphone; camera" style="position:absolute; top:0; left:0; width:100%; height:100%; border:none; z-index:1;"></iframe>`);
+                        playerContainer.insertAdjacentHTML(
+                            'beforeend',
+                            `<iframe src="${this.escapeAttr(iframeSrc)}" credentialless="true" allow="autoplay; fullscreen; microphone; camera" style="position:absolute; top:0; left:0; width:100%; height:100%; border:none; z-index:1;"></iframe>`
+                        );
                     }
                 }
             }
@@ -412,13 +581,11 @@ const PublicRoomApp = {
         const nativePanel = document.getElementById('native-chat');
         const eptTab = document.querySelector('.chat-tab[data-target="ept-chat"]');
         const bskyPanel = document.getElementById('ept-chat');
-        const isLive = s.status === 'EN VIVO';
+        const isLive = this.isLiveStatus(s.status);
 
-        // Nos aseguramos de ocultar cualquier rastro del chat nativo de otras plataformas
         if (nativeTab) nativeTab.classList.add('hidden');
         if (nativePanel) nativePanel.innerHTML = '';
-        
-        // Activamos por defecto y como única opción nuestro Chat EPT
+
         if (eptTab) eptTab.classList.add('active');
         if (bskyPanel) bskyPanel.classList.add('active');
 
@@ -426,37 +593,45 @@ const PublicRoomApp = {
         const chatInput = document.getElementById('bsky-chat-input');
         const chatFeed = document.getElementById('bsky-chat-feed');
         const sendBtn = document.getElementById('btn-send-bsky');
+        const btnEmoji = document.getElementById('btn-emoji');
 
-        if (chatFeed) chatFeed.innerHTML = ''; 
+        if (chatFeed) chatFeed.innerHTML = '';
 
-        // Lógica de finalización de evento
         if (!isLive && s.status !== 'PROGRAMADO') {
             if (authOverlay) {
                 authOverlay.classList.remove('hidden');
-                authOverlay.innerHTML = `<i class="fa-solid fa-comment-slash" style="font-size: 2.5rem; color: var(--text-muted); margin-bottom: 15px;"></i><h3 style="margin:0 0 10px 0;">Chat Desactivado</h3><p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:0;">El evento ha finalizado.</p>`;
+                authOverlay.innerHTML = `
+                    <i class="fa-solid fa-comment-slash" aria-hidden="true"></i>
+                    <h3>Chat finalizado</h3>
+                    <p>La transmisión en vivo terminó. Puedes continuar el debate en los Comentarios del Ágora debajo del video.</p>
+                `;
             }
+            if (chatInput) chatInput.disabled = true;
+            if (sendBtn) sendBtn.disabled = true;
+            if (btnEmoji) btnEmoji.disabled = true;
             return;
         }
 
-        // Lógica de validación de usuario
         if (this.currentUserProfile) {
             if (authOverlay) authOverlay.classList.add('hidden');
-            
-            // Verificamos si el chat fue apagado por el director
             if (s.is_chat_active === false) {
-                if (chatInput) { chatInput.disabled = true; chatInput.placeholder = "🔒 El moderador ha pausado el chat."; }
+                if (chatInput) { chatInput.disabled = true; chatInput.placeholder = '🔒 El moderador ha pausado el chat.'; }
                 if (sendBtn) sendBtn.disabled = true;
+                if (btnEmoji) btnEmoji.disabled = true;
             } else {
-                if (chatInput) { chatInput.disabled = false; chatInput.placeholder = "Escribe un mensaje..."; }
+                if (chatInput) { chatInput.disabled = false; chatInput.placeholder = 'Escribe un mensaje...'; }
                 if (sendBtn) sendBtn.disabled = false;
+                if (btnEmoji) btnEmoji.disabled = false;
             }
-            
-            const btnEmoji = document.getElementById('btn-emoji');
-            if (btnEmoji) btnEmoji.disabled = false;
         } else {
             if (authOverlay) {
                 authOverlay.classList.remove('hidden');
-                authOverlay.innerHTML = `<i class="fa-solid fa-lock" style="font-size: 2.5rem; color: var(--text-muted); margin-bottom: 15px;"></i><h3 style="margin:0 0 10px 0;">Chat Exclusivo</h3><p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:20px;">Inicia sesión en Epistecnología para interactuar.</p><a href="/" class="btn-primary" style="text-decoration:none;">Iniciar Sesión</a>`;
+                authOverlay.innerHTML = `
+                    <i class="fa-solid fa-lock" aria-hidden="true"></i>
+                    <h3>Chat de la comunidad</h3>
+                    <p>Inicia sesión en Epistecnología para participar en el chat en vivo.</p>
+                    <a href="/" class="btn-primary">Iniciar Sesión</a>
+                `;
             }
         }
     },
@@ -465,21 +640,21 @@ const PublicRoomApp = {
         const viewersBadge = document.getElementById('viewers-badge');
         if (viewersBadge) viewersBadge.classList.remove('hidden');
 
-        // 1. CARGAMOS LOS MENSAJES ANTERIORES
         const { data: pastMessages } = await this.supabase
             .from('live_chat_messages')
             .select('*')
             .eq('session_id', this.sessionId)
             .order('created_at', { ascending: true })
             .limit(100);
-        
+
         if (pastMessages) {
-            pastMessages.forEach(msg => this.renderIncomingMessage(msg));
+            pastMessages.forEach((msg) => this.renderIncomingMessage(msg));
         }
 
-        const trackingId = this.currentUserProfile ? this.currentUserProfile.display_name : `guest_${Math.random().toString(36).substr(2, 9)}`;
+        const trackingId = this.currentUserProfile
+            ? `${this.currentUserProfile.id || this.currentUserProfile.display_name}`
+            : `guest_${Math.random().toString(36).slice(2, 11)}`;
 
-        // 2. UNIFICAMOS TODO EN EL CANAL PRINCIPAL
         this.realtimeChannel = this.supabase.channel(`room_${this.sessionId}`, {
             config: { presence: { key: trackingId }, broadcast: { self: true } }
         });
@@ -488,79 +663,82 @@ const PublicRoomApp = {
             .on('presence', { event: 'sync' }, () => {
                 const state = this.realtimeChannel.presenceState();
                 const counter = document.getElementById('viewer-count');
-                if (counter) counter.textContent = Object.keys(state).length;
+                if (counter) counter.textContent = String(Object.keys(state).length);
             })
-            // Mensajes nuevos (SIN FILTRO en la base de datos)
             .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'live_chat_messages' }, (payload) => {
-                // Filtro infalible en JavaScript
-                if (payload.new.session_id == this.sessionId) {
+                if (String(payload.new.session_id) === String(this.sessionId)) {
                     this.renderIncomingMessage(payload.new);
                 }
             })
-            // Borrados
             .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'live_chat_messages' }, (payload) => {
-                const msgEl = document.getElementById(`msg-${payload.old.id}`);
-                if (msgEl) msgEl.remove();
+                this.chatMessagesById.delete(String(payload.old.id));
+                document.getElementById(`msg-${payload.old.id}`)?.remove();
             })
-            // Comentarios de Bsky
             .on('broadcast', { event: 'new_chat_message' }, (payload) => {
                 this.appendCommentMessage(payload.payload, false);
             })
-            // Cambio de estado de la sesión
             .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'sessions', filter: `id=eq.${this.sessionId}` }, (payload) => {
                 const newStatus = payload.new.status;
-                const isNowLive = (newStatus === 'EN VIVO' || newStatus === 'EN_VIVO');
-                const wasNotLive = (this.sessionData.status !== 'EN VIVO' && this.sessionData.status !== 'EN_VIVO');
+                const isNowLive = this.isLiveStatus(newStatus);
+                const wasNotLive = !this.isLiveStatus(this.sessionData.status);
 
                 if (isNowLive && wasNotLive) {
                     this.sessionData.status = 'EN VIVO';
                     const badge = document.getElementById('status-badge');
-                    if(badge) { badge.className = 'badge live'; badge.innerHTML = '<i class="fa-solid fa-tower-broadcast"></i> EN VIVO'; }
-                    this.handlePlayerAndCountdown(); 
-                } else if (payload.new.status === 'FINALIZADO' && this.sessionData.status !== 'FINALIZADO') {
+                    if (badge) {
+                        badge.className = 'badge live';
+                        badge.innerHTML = '<i class="fa-solid fa-tower-broadcast" aria-hidden="true"></i> EN VIVO';
+                    }
+                    this.handlePlayerAndCountdown();
+                } else if (newStatus === 'FINALIZADO' && this.sessionData.status !== 'FINALIZADO') {
                     this.sessionData.status = 'FINALIZADO';
+                    if (payload.new.recording_url) this.sessionData.recording_url = payload.new.recording_url;
                     const badge = document.getElementById('status-badge');
-                    if(badge) { badge.className = 'badge vod'; badge.innerHTML = '<i class="fa-solid fa-flag-checkered"></i> FINALIZADO'; }
-                    this.handlePlayerAndCountdown(); 
-                    this.setupChats(); 
+                    if (badge) {
+                        badge.className = 'badge vod';
+                        badge.innerHTML = '<i class="fa-solid fa-flag-checkered" aria-hidden="true"></i> FINALIZADO';
+                    }
+                    this.handlePlayerAndCountdown();
+                    this.setupChats();
                 }
-                
-                // Activar/Desactivar Chat en Vivo
+
                 if (payload.new.is_chat_active !== this.sessionData.is_chat_active) {
                     this.sessionData.is_chat_active = payload.new.is_chat_active;
                     const chatInput = document.getElementById('bsky-chat-input');
                     const sendBtn = document.getElementById('btn-send-bsky');
-                    
+                    const btnEmoji = document.getElementById('btn-emoji');
+
                     if (this.sessionData.is_chat_active === false) {
-                        if(chatInput) { chatInput.disabled = true; chatInput.placeholder = "🔒 El moderador ha pausado el chat."; }
-                        if(sendBtn) { sendBtn.disabled = true; }
-                    } else {
-                        if (this.currentUserProfile) { // Solo si está logueado
-                            if(chatInput) { chatInput.disabled = false; chatInput.placeholder = "Escribe un mensaje..."; }
-                            if(sendBtn) { sendBtn.disabled = false; }
-                        }
+                        if (chatInput) { chatInput.disabled = true; chatInput.placeholder = '🔒 El moderador ha pausado el chat.'; }
+                        if (sendBtn) sendBtn.disabled = true;
+                        if (btnEmoji) btnEmoji.disabled = true;
+                    } else if (this.currentUserProfile) {
+                        if (chatInput) { chatInput.disabled = false; chatInput.placeholder = 'Escribe un mensaje...'; }
+                        if (sendBtn) sendBtn.disabled = false;
+                        if (btnEmoji) btnEmoji.disabled = false;
                     }
                 }
-    
-                // Cambios en la Encuesta Rápida
-                if (payload.new.poll_status !== this.sessionData.poll_status || 
+
+                if (
+                    payload.new.poll_status !== this.sessionData.poll_status ||
                     payload.new.poll_question !== this.sessionData.poll_question ||
-                    JSON.stringify(payload.new.active_emojis) !== JSON.stringify(this.sessionData.active_emojis)) {
-                    
+                    JSON.stringify(payload.new.active_emojis) !== JSON.stringify(this.sessionData.active_emojis)
+                ) {
                     this.sessionData.poll_status = payload.new.poll_status;
                     this.sessionData.active_emojis = payload.new.active_emojis;
                     this.sessionData.poll_question = payload.new.poll_question;
                     this.renderLivePoll();
                 }
             })
-            // Votos de la encuesta
             .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'poll_votes', filter: `session_id=eq.${this.sessionId}` }, (payload) => {
                 const emoji = payload.new.emoji;
                 this.pollCounts[emoji] = (this.pollCounts[emoji] || 0) + 1;
                 this.updatePollCountersUI();
             })
             .subscribe(async (status) => {
-                if (status === 'SUBSCRIBED') await this.realtimeChannel.track({ online_at: new Date().toISOString() });
+                if (status === 'SUBSCRIBED') {
+                    await this.realtimeChannel.track({ online_at: new Date().toISOString() });
+                }
             });
     },
 
@@ -570,26 +748,22 @@ const PublicRoomApp = {
         const text = input.value.trim();
         if (!text) return;
 
-        // Limpiamos el input para que se sienta rápido (Optimistic UI)
-        input.value = ''; 
+        input.value = '';
 
-        // CALCULAMOS EL CÓDIGO DE TIEMPO (Tiempo transcurrido del evento)
         let videoTime = null;
-        if (this.sessionData.status === 'EN VIVO' || this.sessionData.status === 'EN_VIVO') {
+        if (this.isLiveStatus(this.sessionData.status) && this.sessionData.scheduled_at) {
             const start = new Date(this.sessionData.scheduled_at).getTime();
-            const now = new Date().getTime();
-            const diff = Math.max(0, Math.floor((now - start) / 1000));
-            const h = Math.floor(diff / 3600).toString().padStart(2, '0');
-            const m = Math.floor((diff % 3600) / 60).toString().padStart(2, '0');
-            const s = (diff % 60).toString().padStart(2, '0');
+            const diff = Math.max(0, Math.floor((Date.now() - start) / 1000));
+            const h = String(Math.floor(diff / 3600)).padStart(2, '0');
+            const m = String(Math.floor((diff % 3600) / 60)).padStart(2, '0');
+            const s = String(diff % 60).padStart(2, '0');
             videoTime = `${h}:${m}:${s}`;
         }
 
-        // GUARDAMOS EN LA BASE DE DATOS
         await this.supabase.from('live_chat_messages').insert([{
             session_id: this.sessionId,
             user_name: this.currentUserProfile.display_name,
-            user_avatar: this.currentUserProfile.avatar_url || `https://api.dicebear.com/9.x/shapes/svg?seed=${encodeURIComponent(this.currentUserProfile.display_name || this.user?.id || 'user')}`,
+            user_avatar: this.currentUserProfile.avatar_url || `https://api.dicebear.com/9.x/shapes/svg?seed=${encodeURIComponent(this.currentUserProfile.display_name || this.currentUserProfile.id || 'user')}`,
             message: text,
             is_director: false,
             video_timestamp: videoTime
@@ -598,70 +772,77 @@ const PublicRoomApp = {
 
     renderIncomingMessage(msg) {
         const feed = document.getElementById('bsky-chat-feed');
-        if (!feed) return;
+        if (!feed || !msg) return;
 
-        // Comprobamos si el usuario actual es el Director de esta sesión
-        const isDirector = this.currentUserProfile && this.sessionData.user_id === this.currentUserProfile.id;
-        
+        this.chatMessagesById.set(String(msg.id), msg);
+
+        const isDirector = Boolean(this.currentUserProfile && this.sessionData?.user_id === this.currentUserProfile.id);
         let modControls = '';
         if (isDirector) {
-            // Botones mágicos de moderación y Bluesky solo visibles para el dueño
+            const safeId = this.escapeAttr(msg.id);
             modControls = `
-                <div style="margin-left: auto; display:flex; gap: 8px;">
-                    <button onclick="PublicRoomApp.promoteToBluesky('${msg.id}', '${msg.user_name}', \`${msg.message.replace(/'/g, "\\'")}\`, '${msg.video_timestamp || 'En Vivo'}')" title="Enviar como aporte destacado a Bluesky" style="background:transparent; border:none; color:#38bdf8; cursor:pointer; font-size:1rem; transition:0.2s;"><i class="fa-brands fa-bluesky"></i></button>
-                    <button onclick="PublicRoomApp.deleteChatMessage('${msg.id}')" title="Borrar mensaje" style="background:transparent; border:none; color:#ef4444; cursor:pointer; font-size:1rem; transition:0.2s;"><i class="fa-solid fa-trash"></i></button>
+                <div class="live-chat-msg__mod">
+                    <button type="button" class="chat-mod-btn chat-mod-btn--promote" data-action="promote-bsky" data-msg-id="${safeId}" title="Enviar como aporte destacado a Bluesky" aria-label="Enviar a Bluesky">
+                        <i class="fa-brands fa-bluesky" aria-hidden="true"></i>
+                    </button>
+                    <button type="button" class="chat-mod-btn chat-mod-btn--delete" data-action="delete-msg" data-msg-id="${safeId}" title="Borrar mensaje" aria-label="Borrar mensaje">
+                        <i class="fa-solid fa-trash" aria-hidden="true"></i>
+                    </button>
                 </div>
             `;
         }
 
-        const timeStr = new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-        const directorCrown = msg.is_director ? '<i class="fa-solid fa-crown" style="font-size:0.75rem; margin-left:4px; color:#b72a1e;"></i>' : '';
-        const nameColor = msg.is_director ? '#b72a1e' : 'var(--text-main)';
+        const timeStr = msg.created_at
+            ? new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            : '';
+        const directorCrown = msg.is_director
+            ? '<i class="fa-solid fa-crown" aria-hidden="true" style="font-size:0.72rem; margin-left:4px;"></i>'
+            : '';
+        const avatarSrc = this.safeUrl(
+            msg.user_avatar,
+            `https://api.dicebear.com/9.x/shapes/svg?seed=${encodeURIComponent(msg.user_name || 'user')}`
+        );
 
         const msgHtml = `
-            <div id="msg-${msg.id}" style="display:flex; gap:10px; margin-bottom:15px; animation: fadeIn 0.3s ease; width: 100%;">
-                <img src="${msg.user_avatar}" style="width:32px; height:32px; border-radius:50%; object-fit:cover; flex-shrink:0;">
-                <div style="flex-grow: 1;">
-                    <div style="display:flex; align-items:baseline; gap:8px;">
-                        <span style="font-weight:700; font-size:0.9rem; color:${nameColor};">${msg.user_name} ${directorCrown}</span>
-                        <span style="font-size:0.75rem; color:var(--text-muted);">${timeStr}</span>
+            <div id="msg-${this.escapeAttr(msg.id)}" class="live-chat-msg">
+                <img src="${this.escapeAttr(avatarSrc)}" alt="${this.escapeAttr(msg.user_name || 'Usuario')}" class="live-chat-msg__avatar">
+                <div class="live-chat-msg__body">
+                    <div class="live-chat-msg__meta">
+                        <span class="live-chat-msg__author ${msg.is_director ? 'is-director' : ''}">${this.escapeHtml(msg.user_name || 'Usuario')} ${directorCrown}</span>
+                        <span class="live-chat-msg__time">${this.escapeHtml(timeStr)}</span>
                         ${modControls}
                     </div>
-                    <p style="margin:5px 0 0 0; font-size:0.95rem; color:rgba(255,255,255,0.9); line-height:1.4; word-break:break-word;">
-                        ${msg.message}
-                    </p>
+                    <p class="live-chat-msg__text">${this.escapeHtml(msg.message || '')}</p>
                 </div>
-            </div>`;
+            </div>
+        `;
         feed.insertAdjacentHTML('beforeend', msgHtml);
         feed.scrollTop = feed.scrollHeight;
     },
 
-    // --- NUEVAS FUNCIONES DE MODERACIÓN Y BLUESKY ---
     async deleteChatMessage(messageId) {
-        if (!confirm("¿Borrar este mensaje para todos?")) return;
+        if (!confirm('¿Borrar este mensaje para todos?')) return;
         try {
             await this.supabase.from('live_chat_messages').delete().eq('id', messageId);
         } catch (e) {
-            console.error("Error borrando:", e);
+            console.error('Error borrando:', e);
         }
     },
 
     async promoteToBluesky(messageId, authorName, text, timestamp) {
-        if (!confirm(`¿Enviar el comentario al hilo de Bluesky?`)) return;
-        
-        const btn = document.querySelector(`#msg-${messageId} .fa-bluesky`);
-        if(btn) { btn.className = 'fa-solid fa-spinner fa-spin'; }
+        if (!confirm('¿Enviar este comentario al hilo de Bluesky?')) return;
+
+        const btnIcon = document.querySelector(`#msg-${CSS.escape(String(messageId))} .chat-mod-btn--promote i`);
+        if (btnIcon) btnIcon.className = 'fa-solid fa-spinner fa-spin';
 
         try {
-            // Limpiador automático
-            let cleanName = authorName.replace('👑', '').replace('(Organizador)', '').trim();
-            let shortName = cleanName.split(' ')[0];
+            const cleanName = String(authorName || 'Participante').replace('👑', '').replace('(Organizador)', '').trim();
+            let shortName = cleanName.split(' ')[0] || 'Invitado';
             if (shortName.length > 10) shortName = shortName.substring(0, 10);
 
-            // FORMATO ULTRA CORTO
             const timeBadge = (timestamp && timestamp !== 'En Vivo') ? ` [${timestamp}]` : '';
             const formattedText = `🎙️: "${text}"\n— ${shortName}${timeBadge}`;
-            
+
             const { error } = await this.supabase.functions.invoke('bsky-create-reply', {
                 body: {
                     replyText: formattedText,
@@ -669,12 +850,15 @@ const PublicRoomApp = {
                 }
             });
             if (error) throw error;
-            
-            if(btn) { btn.className = 'fa-solid fa-check'; btn.style.color = '#10b981'; }
-            alert("¡Enviado a Bluesky!");
+
+            if (btnIcon) {
+                btnIcon.className = 'fa-solid fa-check';
+                btnIcon.style.color = '#10b981';
+            }
+            this.showToast('✅ Aporte destacado enviado a Bluesky');
         } catch (error) {
-            if(btn) { btn.className = 'fa-brands fa-bluesky'; }
-            alert("Error al enviar a Bluesky.");
+            if (btnIcon) btnIcon.className = 'fa-brands fa-bluesky';
+            alert('Error al enviar a Bluesky.');
         }
     },
 
@@ -683,90 +867,154 @@ const PublicRoomApp = {
         if (!shareBar) return;
         const directLink = `${window.location.origin}/l/${encodeURIComponent(session.slug || session.id)}`;
         shareBar.innerHTML = `
-            <button class="share-btn" data-sharer="facebook"><i class="fa-brands fa-facebook-f"></i></button>
-            <button class="share-btn" data-sharer="linkedin"><i class="fa-brands fa-linkedin-in"></i></button>
-            <button class="share-btn" data-sharer="whatsapp"><i class="fa-brands fa-whatsapp"></i></button>
-            <button class="share-btn" data-sharer="x"><i class="fa-brands fa-x-twitter"></i></button>
-            <button class="share-btn" id="copy-link-live"><i class="fa-solid fa-link"></i></button>
+            <button type="button" class="share-btn" data-sharer="facebook" title="Compartir en Facebook" aria-label="Compartir en Facebook"><i class="fa-brands fa-facebook-f" aria-hidden="true"></i></button>
+            <button type="button" class="share-btn" data-sharer="linkedin" title="Compartir en LinkedIn" aria-label="Compartir en LinkedIn"><i class="fa-brands fa-linkedin-in" aria-hidden="true"></i></button>
+            <button type="button" class="share-btn" data-sharer="whatsapp" title="Compartir en WhatsApp" aria-label="Compartir en WhatsApp"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i></button>
+            <button type="button" class="share-btn" data-sharer="x" title="Compartir en X" aria-label="Compartir en X"><i class="fa-brands fa-x-twitter" aria-hidden="true"></i></button>
+            <button type="button" class="share-btn" id="copy-link-live" title="Copiar enlace" aria-label="Copiar enlace"><i class="fa-solid fa-link" aria-hidden="true"></i></button>
         `;
         shareBar.dataset.shareLink = directLink;
-        shareBar.dataset.shareTitle = session.title || session.session_title;
+        shareBar.dataset.shareTitle = session.session_title || 'Sesión en Epistecnología';
 
-        shareBar.addEventListener('click', (e) => {
+        shareBar.onclick = (e) => {
             const btn = e.target.closest('.share-btn');
             if (!btn) return;
             const srv = btn.dataset.sharer;
             const lnk = encodeURIComponent(shareBar.dataset.shareLink);
             const tit = encodeURIComponent(shareBar.dataset.shareTitle);
             let url;
-            if (srv==='facebook') url=`https://www.facebook.com/sharer/sharer.php?u=${lnk}`;
-            if (srv==='linkedin') url=`https://www.linkedin.com/shareArticle?mini=true&url=${lnk}&title=${tit}`;
-            if (srv==='whatsapp') url=`https://api.whatsapp.com/send?text=${tit}%20${lnk}`;
-            if (srv==='x') url=`https://twitter.com/intent/tweet?url=${lnk}&text=${tit}`;
+            if (srv === 'facebook') url = `https://www.facebook.com/sharer/sharer.php?u=${lnk}`;
+            if (srv === 'linkedin') url = `https://www.linkedin.com/shareArticle?mini=true&url=${lnk}&title=${tit}`;
+            if (srv === 'whatsapp') url = `https://api.whatsapp.com/send?text=${tit}%20${lnk}`;
+            if (srv === 'x') url = `https://twitter.com/intent/tweet?url=${lnk}&text=${tit}`;
             if (url) window.open(url, '_blank', 'noopener,noreferrer');
-            if (btn.id==='copy-link-live') {
+            if (btn.id === 'copy-link-live') {
                 navigator.clipboard.writeText(decodeURIComponent(lnk)).then(() => {
                     const original = btn.innerHTML;
-                    btn.innerHTML = `<i class="fa-solid fa-check" style="color: #10b981;"></i>`;
+                    btn.innerHTML = '<i class="fa-solid fa-check" style="color: #10b981;"></i>';
+                    this.showToast('✅ Enlace copiado');
                     setTimeout(() => { btn.innerHTML = original; }, 1500);
                 });
             }
-        });
+        };
     },
 
     async openInvestigatorModal(userId) {
         if (!userId) return;
-        this.closeInvestigatorModal(); 
+        this.closeInvestigatorModal();
+
         const modalOverlay = document.createElement('div');
         modalOverlay.id = 'investigator-modal';
         modalOverlay.className = 'investigator-modal-overlay';
-        modalOverlay.innerHTML = `<div class="investigator-modal"><header class="investigator-modal-header"><button class="investigator-modal-close-btn">&times;</button></header><main id="investigator-modal-content" class="investigator-modal-content"><p class="text-muted"><i class="fa-solid fa-circle-notch fa-spin"></i> Cargando perfil...</p></main></div>`;
+        modalOverlay.innerHTML = `
+            <div class="investigator-modal" role="dialog" aria-modal="true" aria-label="Perfil del investigador">
+                <header class="investigator-modal-header">
+                    <button type="button" class="investigator-modal-close-btn" aria-label="Cerrar">&times;</button>
+                </header>
+                <main id="investigator-modal-content" class="investigator-modal-content">
+                    <p class="text-muted"><i class="fa-solid fa-circle-notch fa-spin"></i> Cargando perfil...</p>
+                </main>
+            </div>
+        `;
         document.body.appendChild(modalOverlay);
         document.body.style.overflow = 'hidden';
+
         modalOverlay.querySelector('.investigator-modal-close-btn').addEventListener('click', () => this.closeInvestigatorModal());
-        setTimeout(() => modalOverlay.classList.add('is-visible'), 10);
+        modalOverlay.addEventListener('click', (e) => {
+            if (e.target === modalOverlay) this.closeInvestigatorModal();
+        });
+        requestAnimationFrame(() => modalOverlay.classList.add('is-visible'));
+
         try {
-            const { data: user } = await this.supabase.from('profiles').select('*').eq('id', userId).single();
+            const { data: user, error } = await this.supabase.from('profiles').select('*').eq('id', userId).single();
             const modalContent = document.getElementById('investigator-modal-content');
+            if (!modalContent) return;
+            if (error || !user) {
+                modalContent.innerHTML = '<p class="text-muted">No se encontró información del investigador.</p>';
+                return;
+            }
+
+            const avatar = this.safeUrl(
+                user.avatar_url,
+                `https://api.dicebear.com/9.x/shapes/svg?seed=${encodeURIComponent(user.username || user.id || 'user')}`
+            );
+            const cleanOrcid = this.normalizeOrcid(user.orcid);
+            const orcidHtml = cleanOrcid
+                ? `<a href="https://orcid.org/${encodeURIComponent(cleanOrcid)}" target="_blank" rel="noopener noreferrer" class="profile-modal-orcid"><i class="fa-brands fa-orcid" aria-hidden="true"></i> ${this.escapeHtml(cleanOrcid)}</a>`
+                : '';
+
+            const socials = [
+                { url: user.bsky_url, icon: 'fa-brands fa-bluesky', label: 'Bluesky' },
+                { url: user.linkedin_url, icon: 'fa-brands fa-linkedin-in', label: 'LinkedIn' },
+                { url: user.substack_url, icon: 'fa-solid fa-newspaper', label: 'Substack' },
+                { url: user.youtube_url, icon: 'fa-brands fa-youtube', label: 'YouTube' },
+                { url: user.x_url, icon: 'fa-brands fa-x-twitter', label: 'X' },
+                { url: user.website_url, icon: 'fa-solid fa-globe', label: 'Sitio web' },
+            ]
+                .map((item) => ({ ...item, safeHref: this.safeUrl(item.url, '') }))
+                .filter((item) => Boolean(item.safeHref));
+
+            const socialsHtml = socials.length
+                ? `<div class="profile-modal-socials">${socials.map((item) => `<a href="${this.escapeAttr(item.safeHref)}" target="_blank" rel="noopener noreferrer" title="${item.label}" aria-label="${item.label}"><i class="${item.icon}" aria-hidden="true"></i></a>`).join('')}</div>`
+                : '';
+
+            const publicProfileBtn = user.username
+                ? `<a href="/@${encodeURIComponent(user.username)}" target="_blank" rel="noopener noreferrer" class="btn-primary profile-modal-cta"><i class="fa-solid fa-id-card" aria-hidden="true"></i> Ver perfil público completo</a>`
+                : '';
+
             modalContent.innerHTML = `
-                <img src="${user.avatar_url || `https://api.dicebear.com/9.x/shapes/svg?seed=${encodeURIComponent(user.username || user.id || 'user')}`}" class="avatar">
-                <h3>${user.display_name}</h3>
-                <a href="/@${user.username}" target="_blank" class="btn-primary" style="display:inline-block; margin-top:10px; padding: 5px 15px; font-size: 0.85rem;">Ver Perfil Completo</a>
-                <p class="investigator-bio" style="margin-top: 15px;">${user.bio || 'Investigador en Epistecnología.'}</p>
+                <img src="${this.escapeAttr(avatar)}" alt="${this.escapeAttr(user.display_name || 'Investigador')}" class="profile-modal-avatar">
+                <h3 class="profile-modal-name">${this.escapeHtml(user.display_name || 'Investigador')}</h3>
+                ${orcidHtml}
+                <p class="profile-modal-bio">${this.escapeHtml(user.bio || user.bio_short || 'Investigador en Epistecnología.')}</p>
+                ${socialsHtml}
+                ${publicProfileBtn}
             `;
-        } catch (error) {}
+        } catch (err) {
+            console.error('Error cargando perfil del investigador:', err);
+        }
     },
 
     closeInvestigatorModal() {
         const modal = document.getElementById('investigator-modal');
         if (modal) {
             modal.classList.remove('is-visible');
-            setTimeout(() => { modal.remove(); document.body.style.overflow = ''; }, 300);
+            setTimeout(() => {
+                modal.remove();
+                document.body.style.overflow = '';
+            }, 220);
         }
     },
 
     async handleReportSession(sessionId) {
-        const reason = prompt("¿Por qué deseas reportar esta sesión? (Opcional)");
+        if (!sessionId) return;
+        const reason = prompt('¿Por qué deseas reportar esta sesión? (Opcional)');
         if (reason === null) return;
         const reportBtn = document.getElementById('btn-report-session');
-        if (reportBtn) { reportBtn.disabled = true; reportBtn.innerHTML = 'Enviando...'; }
+        if (reportBtn) {
+            reportBtn.disabled = true;
+            reportBtn.textContent = 'Enviando...';
+        }
         try {
             const { data: { session } } = await this.supabase.auth.getSession();
             await this.supabase.functions.invoke('report-session', {
-                headers: { 'x-session-id': sessionId, 'x-reporter-id': session ? session.user.id : 'invitado_anónimo' },
-                body: { reason: reason } 
+                headers: { 'x-session-id': String(sessionId), 'x-reporter-id': session ? session.user.id : 'invitado_anónimo' },
+                body: { reason }
             });
-            alert("Tu reporte ha sido enviado y notificará al equipo de moderación.");
+            this.showToast('✅ Tu reporte fue enviado al equipo de moderación');
         } catch (error) {
-            alert("Hubo un problema al enviar el reporte.");
+            alert('Hubo un problema al enviar el reporte.');
         } finally {
-            if (reportBtn) { reportBtn.disabled = false; reportBtn.innerHTML = '<i class="fas fa-flag"></i> Reportar sesión'; }
+            if (reportBtn) {
+                reportBtn.disabled = false;
+                reportBtn.innerHTML = '<i class="fas fa-flag" aria-hidden="true"></i> Reportar sesión';
+            }
         }
     },
 
-    // ==========================================
-    // MÓDULO DE COMENTARIOS (ÁGORA INFERIOR)
-    // ==========================================
+    // =========================================================================
+    // COMENTARIOS PERMANENTES (ÁGORA / BLUESKY)
+    // =========================================================================
     async setupCommentsSection(session) {
         const authPrompt = document.getElementById('comments-auth-prompt');
         const commentsForm = document.getElementById('comments-form');
@@ -775,7 +1023,6 @@ const PublicRoomApp = {
         const charCounter = document.getElementById('comment-char-counter');
         const userAvatar = document.getElementById('comment-user-avatar');
 
-        // 1. Verificación de Autenticación
         const { data: { session: authSession } } = await this.supabase.auth.getSession();
         let hasBskyCreds = false;
         let bskyHandle = '';
@@ -788,43 +1035,41 @@ const PublicRoomApp = {
             }
         }
 
-        // 2. Control de UI según estado del usuario
         if (!authSession || !hasBskyCreds) {
-            if (authPrompt) authPrompt.classList.remove('hidden');
-            if (commentsForm) commentsForm.classList.add('hidden');
+            authPrompt?.classList.remove('hidden');
+            commentsForm?.classList.add('hidden');
         } else {
-            if (authPrompt) authPrompt.classList.add('hidden');
-            if (commentsForm) commentsForm.classList.remove('hidden');
+            authPrompt?.classList.add('hidden');
+            commentsForm?.classList.remove('hidden');
 
-            // Cargar avatar del usuario
             if (this.currentUserProfile && this.currentUserProfile.avatar_url) {
-                userAvatar.src = this.currentUserProfile.avatar_url;
+                userAvatar.src = this.safeUrl(this.currentUserProfile.avatar_url, userAvatar.src);
             } else if (bskyHandle) {
-                userAvatar.src = `https://api.dicebear.com/9.x/shapes/svg?seed=${bskyHandle}`;
+                userAvatar.src = `https://api.dicebear.com/9.x/shapes/svg?seed=${encodeURIComponent(bskyHandle)}`;
             }
 
-            // Lógica del input auto-expandible
-            commentInput.addEventListener('input', () => {
-                const remaining = 300 - commentInput.value.length;
-                charCounter.textContent = remaining;
-                submitBtn.disabled = commentInput.value.trim().length === 0;
-                
-                commentInput.style.height = 'auto';
-                commentInput.style.height = (commentInput.scrollHeight) + 'px';
-            });
+            if (!this.commentsListenerBound && commentInput && commentsForm) {
+                this.commentsListenerBound = true;
+                commentInput.addEventListener('input', () => {
+                    const remaining = 300 - commentInput.value.length;
+                    charCounter.textContent = String(remaining);
+                    submitBtn.disabled = commentInput.value.trim().length === 0;
+                    commentInput.style.height = 'auto';
+                    commentInput.style.height = `${commentInput.scrollHeight}px`;
+                });
 
-            // Enviar el comentario
-            commentsForm.addEventListener('submit', (e) => {
-                e.preventDefault();
-                this.handleCommentSubmit(session.bsky_chat_thread_uri, session.bsky_chat_thread_cid, bskyHandle);
-            });
+                commentsForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.handleCommentSubmit(session.bsky_chat_thread_uri, session.bsky_chat_thread_cid, bskyHandle);
+                });
+            }
         }
 
-        // 3. Cargar el Hilo de Bluesky
         if (session.bsky_chat_thread_uri) {
             this.loadCommentsThread(session.bsky_chat_thread_uri);
         } else {
-            document.getElementById('comments-feed').innerHTML = '<p class="text-muted text-center">Aún no hay comentarios.</p>';
+            const feed = document.getElementById('comments-feed');
+            if (feed) feed.innerHTML = '<p class="text-muted text-center">Aún no hay comentarios.</p>';
         }
     },
 
@@ -833,36 +1078,33 @@ const PublicRoomApp = {
         if (!commentsFeed) return;
 
         try {
-            // CAMBIO: Usamos el Cerebro Central con OAuth 2.0
-            const { data: chatData, error } = await this.supabase.functions.invoke('bsky-lexicon-api', { 
-                body: { action: 'get_post_thread', uri: postUri } 
+            const { data: chatData, error } = await this.supabase.functions.invoke('bsky-lexicon-api', {
+                body: { action: 'get_post_thread', uri: postUri }
             });
             if (error) throw error;
             if (chatData && chatData.error) throw new Error(chatData.error);
-            
-            commentsFeed.innerHTML = '';
-            
-            const threadData = chatData.thread;
-            if (!threadData) throw new Error("Hilo no encontrado");
 
-            // 1. Mostrar SIEMPRE el mensaje original (El post Ancla del evento) al tope
+            commentsFeed.innerHTML = '';
+
+            const threadData = chatData.thread;
+            if (!threadData) throw new Error('Hilo no encontrado');
+
             if (threadData.post) {
                 this.appendCommentMessage({
                     author: threadData.post.author,
                     record: threadData.post.record,
                     indexedAt: threadData.post.indexedAt
-                }, false, true); // El 'true' activa el diseño de Ancla
+                }, false, true);
             }
 
             if (!threadData.replies || threadData.replies.length === 0) {
-                commentsFeed.insertAdjacentHTML('beforeend', '<p class="text-muted text-center empty-msg" style="margin-top:20px;">Sé el primero en iniciar la conversación.</p>');
+                commentsFeed.insertAdjacentHTML('beforeend', '<p class="text-muted text-center empty-msg">Sé el primero en iniciar la conversación.</p>');
                 return;
             }
 
-            // 2. Invertimos el arreglo para que los comentarios MÁS RECIENTES salgan arriba
-            const sortedMessages = threadData.replies.reverse();
-            sortedMessages.forEach(replyObj => {
-                if(replyObj.post) {
+            const sortedMessages = [...threadData.replies].reverse();
+            sortedMessages.forEach((replyObj) => {
+                if (replyObj.post) {
                     this.appendCommentMessage({
                         author: replyObj.post.author,
                         record: replyObj.post.record,
@@ -870,9 +1112,8 @@ const PublicRoomApp = {
                     }, false);
                 }
             });
-
         } catch (error) {
-            console.error("Error al cargar comentarios:", error);
+            console.error('Error al cargar comentarios:', error);
             commentsFeed.innerHTML = '<p class="text-muted text-center">No se pudieron cargar los comentarios.</p>';
         }
     },
@@ -881,37 +1122,42 @@ const PublicRoomApp = {
         const feed = document.getElementById('comments-feed');
         if (!feed || !message || !message.author || !message.record) return;
 
-        // ¡ELIMINADA LA REGLA QUE OCULTABA EL ANUNCIO! Ahora lo renderizamos a propósito.
-
         const div = document.createElement('div');
         div.className = `comment-item ${isAnchor ? 'anchor-comment' : ''}`;
-        
-        let dateStr = '';
+
+        let dateHtml = '';
         if (message.record.createdAt || message.indexedAt) {
             const d = new Date(message.record.createdAt || message.indexedAt);
-            dateStr = `<span style="font-size:0.75rem; color:var(--text-muted); margin-left: 8px;">${d.toLocaleDateString()}</span>`;
+            if (!Number.isNaN(d.getTime())) {
+                dateHtml = `<span class="comment-date">${this.escapeHtml(d.toLocaleDateString('es-ES'))}</span>`;
+            }
         }
 
-        // Si es el post original, le inyectamos una etiqueta dorada/azul
-        const anchorBadge = isAnchor ? `<span class="anchor-badge">Comentario <i class="fa-solid fa-thumbtack"></i></span>` : '';
+        const anchorBadge = isAnchor
+            ? '<span class="anchor-badge"><i class="fa-solid fa-thumbtack" aria-hidden="true"></i> Hilo oficial</span>'
+            : '';
+
+        const avatarSrc = this.safeUrl(
+            message.author.avatar,
+            `https://api.dicebear.com/9.x/shapes/svg?seed=${encodeURIComponent(message.author.handle || message.author.displayName || 'user')}`
+        );
+        const safeTextHtml = this.escapeHtml(message.record.text || '').replace(/\n/g, '<br>');
 
         div.innerHTML = `
             <div class="comment-item-avatar">
-                <img src="${message.author.avatar || `https://api.dicebear.com/9.x/shapes/svg?seed=${encodeURIComponent(message.author.handle || message.author.displayName || 'user')}`}" alt="Avatar">
+                <img src="${this.escapeAttr(avatarSrc)}" alt="${this.escapeAttr(message.author.displayName || message.author.handle || 'Usuario')}">
             </div>
             <div class="comment-item-content">
                 <div class="comment-item-header">
-                    <span class="comment-author-name">${message.author.displayName || message.author.handle}</span>
-                    <span class="comment-author-handle">@${message.author.handle}</span>
+                    <span class="comment-author-name">${this.escapeHtml(message.author.displayName || message.author.handle || 'Usuario')}</span>
+                    <span class="comment-author-handle">@${this.escapeHtml(message.author.handle || '')}</span>
                     ${anchorBadge}
-                    ${dateStr}
+                    ${dateHtml}
                 </div>
-                <p class="comment-text">${message.record.text.replace(/\n/g, '<br>')}</p>
+                <p class="comment-text">${safeTextHtml}</p>
             </div>
         `;
 
-        // Lógica inteligente de inserción: Si agregamos un comentario nuevo (prepend), 
-        // lo colocamos DEBAJO del Ancla, pero ENCIMA de los demás comentarios.
         if (prepend) {
             const firstChild = feed.firstElementChild;
             if (firstChild && firstChild.classList.contains('anchor-comment')) {
@@ -937,60 +1183,58 @@ const PublicRoomApp = {
         submitBtn.disabled = true;
         submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
 
-        // 1. Actualización Optimista UI
         const optimisticMsg = {
             author: {
-                avatar: this.currentUserProfile?.avatar_url || `https://api.dicebear.com/9.x/shapes/svg?seed=${bskyHandle}`,
+                avatar: this.currentUserProfile?.avatar_url || `https://api.dicebear.com/9.x/shapes/svg?seed=${encodeURIComponent(bskyHandle)}`,
                 displayName: this.currentUserProfile?.display_name || 'Tú',
                 handle: bskyHandle
             },
-            record: { text: text, createdAt: new Date().toISOString() }
+            record: { text, createdAt: new Date().toISOString() }
         };
-        
-        const emptyMsg = document.querySelector('#comments-feed .text-center');
-        if (emptyMsg) emptyMsg.remove();
 
-        // Agregamos el comentario arriba (como los más recientes de YT)
+        document.querySelector('#comments-feed .empty-msg')?.remove();
         this.appendCommentMessage(optimisticMsg, true);
 
-        // Limpiar el campo
         input.value = '';
         input.style.height = 'auto';
         document.getElementById('comment-char-counter').textContent = '300';
 
         try {
-            // 2. CAMBIO: Disparar a Bluesky con OAuth 2.0 (Cerebro Central)
             const { data, error } = await this.supabase.functions.invoke('bsky-lexicon-api', {
                 body: {
                     action: 'create_reply',
-                    text: text,
-                    replyTo: { 
-                        rootUri: threadUri, 
-                        rootCid: threadCid, 
-                        parentUri: threadUri, 
-                        parentCid: threadCid 
+                    text,
+                    replyTo: {
+                        rootUri: threadUri,
+                        rootCid: threadCid,
+                        parentUri: threadUri,
+                        parentCid: threadCid
                     }
                 }
             });
             if (error) throw error;
             if (data && data.error) throw new Error(data.error);
         } catch (error) {
-            alert("Tu sesión de Bluesky expiró o hubo un error de conexión.");
+            alert('Tu sesión de Bluesky expiró o hubo un error de conexión.');
             console.error(error);
         } finally {
-            submitBtn.disabled = false; // FIX: Rehabilitar botón
-            submitBtn.innerHTML = 'Comentar';
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Comentar';
         }
     },
 
-    // ==========================================
-    // SISTEMA DE VOTACIÓN (ÁGORA PÚBLICA)
-    // ==========================================
+    // =========================================================================
+    // SISTEMA DE VOTACIÓN (ENCUESTA EN VIVO)
+    // =========================================================================
     async loadInitialPollData() {
-        // Traemos todos los clics que hayan ocurrido (aún si la sesión ya terminó)
-        const { data: votes } = await this.supabase.from('poll_votes').select('emoji').eq('session_id', this.sessionId);
+        const { data: votes } = await this.supabase
+            .from('poll_votes')
+            .select('emoji')
+            .eq('session_id', this.sessionId);
         if (votes) {
-            votes.forEach(v => { this.pollCounts[v.emoji] = (this.pollCounts[v.emoji] || 0) + 1; });
+            votes.forEach((v) => {
+                this.pollCounts[v.emoji] = (this.pollCounts[v.emoji] || 0) + 1;
+            });
         }
         this.renderLivePoll();
     },
@@ -1000,32 +1244,34 @@ const PublicRoomApp = {
         if (!container) return;
 
         const isActive = this.sessionData.poll_status === 'abierto';
-        const emojis = this.sessionData.active_emojis || [];
+        const emojis = Array.isArray(this.sessionData.active_emojis) ? this.sessionData.active_emojis : [];
         const question = this.sessionData.poll_question;
 
         if (isActive && emojis.length > 0) {
             let html = '';
-            
-            // Si hay pregunta, cambiamos el formato a columna para que quede arriba
             if (question) {
-                html += `<div style="width: 100%; text-align: center; margin-bottom: 10px; font-weight: 600; color: white; font-size: 0.95rem;">${question}</div>`;
+                html += `<div class="poll-question-text">${this.escapeHtml(question)}</div>`;
                 container.style.flexDirection = 'column';
             } else {
                 container.style.flexDirection = 'row';
             }
 
-            html += `<div style="display: flex; gap: 12px; justify-content: center; width: 100%;">`;
-            html += emojis.map(emj => `
-                <button class="poll-btn" data-emoji="${emj}" title="Votar ${emj}">
-                    ${emj} <span class="poll-count" id="count-${encodeURIComponent(emj)}">${this.pollCounts[emj] || 0}</span>
-                </button>
-            `).join('');
-            html += `</div>`;
+            html += '<div class="poll-options-row">';
+            html += emojis.map((emj) => {
+                const safeEmj = this.escapeHtml(emj);
+                const safeAttr = this.escapeAttr(emj);
+                return `
+                    <button type="button" class="poll-btn" data-emoji="${safeAttr}" title="Votar ${safeAttr}">
+                        ${safeEmj} <span class="poll-count" id="count-${encodeURIComponent(emj)}">${this.pollCounts[emj] || 0}</span>
+                    </button>
+                `;
+            }).join('');
+            html += '</div>';
 
             container.innerHTML = html;
             container.classList.remove('hidden');
 
-            container.querySelectorAll('.poll-btn').forEach(btn => {
+            container.querySelectorAll('.poll-btn').forEach((btn) => {
                 btn.addEventListener('click', (e) => this.submitVote(e.currentTarget));
             });
         } else {
@@ -1035,34 +1281,32 @@ const PublicRoomApp = {
     },
 
     updatePollCountersUI() {
-        const emojis = this.sessionData.active_emojis || [];
-        emojis.forEach(emj => {
+        const emojis = Array.isArray(this.sessionData.active_emojis) ? this.sessionData.active_emojis : [];
+        emojis.forEach((emj) => {
             const countSpan = document.getElementById(`count-${encodeURIComponent(emj)}`);
-            if (countSpan) countSpan.textContent = this.pollCounts[emj] || 0;
+            if (countSpan) countSpan.textContent = String(this.pollCounts[emj] || 0);
         });
     },
 
     async submitVote(button) {
         const emoji = button.dataset.emoji;
-        
-        // Pequeña animación de Feedback al hacer clic
-        button.style.transform = 'scale(1.2)';
-        setTimeout(() => button.style.transform = '', 150);
+        if (!emoji) return;
 
-        // Disparamos la inserción a la base de datos (El Realtime se encarga de subir el número)
+        button.style.transform = 'scale(1.18)';
+        setTimeout(() => { button.style.transform = ''; }, 150);
+
         try {
-            const userId = this.currentUserProfile?.id || null; // Si no está logueado, queda null (Anónimo)
+            const userId = this.currentUserProfile?.id || null;
             await this.supabase.from('poll_votes').insert([{
                 session_id: this.sessionId,
                 user_id: userId,
-                emoji: emoji
+                emoji
             }]);
         } catch (error) {
-            console.error("Error al registrar el voto:", error);
+            console.error('Error al registrar el voto:', error);
         }
     }
 };
 
-// Exponemos la app para que funcionen los botones HTML
 window.PublicRoomApp = PublicRoomApp;
 document.addEventListener('DOMContentLoaded', () => PublicRoomApp.init());

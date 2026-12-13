@@ -42,7 +42,7 @@
 | `site.html` | `/p/<slug>` | `/css/ept-design-system.css`, `/css/site.css` | `/js/site.js` | Microsite editorial público del proyecto (`renderRichContent`, embeds `credentialless="true"`, modal enriquecido de investigador con ORCID). |
 | `evento.html` | `/e/<slug>` | `/css/ept-design-system.css`, `/css/evento.css` | `/js/evento.js` | Landing pública de evento/congreso, programa por ediciones, ponentes, fechas seguras ante zona horaria, inscripción Tally/externa. |
 | `bio.html` y `404.html` | `/@<username>` | `/css/style.css` | `/js/main.js` | Tarjeta pública de perfil académico (insignias, ORCID, publicaciones, proyectos y sesiones). `404.html` actúa como router fallback de `/@username`. |
-| `sala-publica.html` | `/l/<sessionId>` | `/live/css/sala-publica.css` | `/live/js/sala-publica.js` | Sala pública Ágora en vivo / diferido, reproductor embebido `credentialless="true"`, contador de vistas, comentarios Bluesky y reporte de sesión. |
+| `sala-publica.html` | `/l/<slug\|id>` | `/css/ept-design-system.css`, `/live/css/sala-publica.css` | `/live/js/sala-publica.js` | Sala pública Ágora editorial claro/oscuro, resolución híbrida `sessions.slug` / `id`, reproductor embebido `credentialless="true"`, chat Realtime + encuestas sincronizadas con `sala-de-control.js`, comentarios Bluesky y reporte de sesión. |
 | `edu/nooc.html` | Aula virtual NOOC | `/css/style.css`, `/edu/css/nooc.css` | `/edu/js/nooc.js` | Consumo de lecciones, progreso XP, embeds sanitizados `credentialless="true"`, comunidad del curso y certificación. |
 | `edu/course-analytics.html` | Analítica NOOC | `/css/style.css` | `/js/main.js`, `/edu/js/course-analytics.js` | Métricas de avance e interacción de estudiantes del curso. |
 | `inv/sala-de-control.html` | Cabina Live | `/inv/css/sala-de-control.css` | `/inv/js/sala-de-control.js` | Cabina de transmisión del investigador, monitoreo de video, chat/respuestas Bluesky y cierre de YouTube Live (`stop-youtube-live`). |
@@ -128,8 +128,15 @@
   - Binding nativo R2: `R2_BUCKET` → bucket `img-ept-cdn`
   - Variables públicas: `PUBLIC_CDN_URL` (`https://cdn.img.epistecnologia.com`), `SUPABASE_URL`
   - Secreto Wrangler: `SUPABASE_ANON_KEY` (validación JWT de usuario autenticado antes de subir)
+- **Cloudflare SEO / Open Graph Router (`workers/seo-og-router/worker.js`):**
+  - Reescribe y enriquece metadatos Open Graph / Twitter con `HTMLRewriter` (eliminando `<title>` y `og:*` previos para cero duplicados, escapando atributos con `escapeAttr()` y usando fallbacks oficiales en Cloudflare R2):
+    - `/l/<slug|id>` → `/sala-publica.html` (consulta híbrida `sessions.id` / `sessions.slug` con `session_title`)
+    - `/p/<slug>` → `/site.html` (`projects.microsite_content` con soporte de claves anidadas `seo.imageUrl` / `cover.imageUrl` / `cover.headline`)
+    - `/e/<slug>` → `/evento.html` (`events.main_content` con `seo.imageUrl` / `cover_url`)
+    - `/@<username>` → `/404.html` (HTTP 200 garantizado para bots sociales)
+- **Slugs de Sesiones (`public.sessions.slug`):** columna `slug text` con restricción de formato no-numérico e índice único parcial (`sessions_slug_unique_idx`), retrocompatible con `/l/<id>` y `/live.html?sesion=<id|slug>`.
 - **Redirecciones estáticas (`_redirects`):** `/yt`, `/revista`, `/suscribete`, `/in` (301 permanentes).
-- **Rutas limpias y cabeceras:** `/@*`, `/p/*`, `/e/*`, `/l/*` y políticas COOP/COEP gestionadas en Cloudflare Workers / Transform Rules (en sintonía con `credentialless="true"` en embeds).
+- **Cabeceras de seguridad:** políticas COOP/COEP gestionadas en Cloudflare Transform Rules (en sintonía con `credentialless="true"` en embeds).
 
 ---
 

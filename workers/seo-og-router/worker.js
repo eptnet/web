@@ -199,9 +199,14 @@ export default {
 
                 if (project) {
                     const mc = project.microsite_content || {};
-                    const img = mc.seo_thumbnail_url || mc.cover_image_url || mc.coverImageUrl || R2_FALLBACKS.project;
+                    const img = mc.seo?.imageUrl
+                        || mc.cover?.imageUrl
+                        || mc.seo_thumbnail_url
+                        || mc.cover_image_url
+                        || mc.coverImageUrl
+                        || R2_FALLBACKS.project;
                     const desc = stripHtmlAndTruncate(
-                        mc.headline || mc.summary || 'Proyecto de divulgación científica y cultural en Epistecnología.',
+                        mc.cover?.headline || mc.headline || mc.summary || 'Proyecto de divulgación científica y cultural en Epistecnología.',
                         200
                     );
 
@@ -243,7 +248,11 @@ export default {
 
                 if (event) {
                     const mc = event.main_content || {};
-                    const img = mc.og_image_url || mc.thumbnail_url || event.cover_url || R2_FALLBACKS.event;
+                    const img = mc.seo?.imageUrl
+                        || mc.og_image_url
+                        || mc.thumbnail_url
+                        || event.cover_url
+                        || R2_FALLBACKS.event;
                     const desc = stripHtmlAndTruncate(
                         mc.about || mc.description || 'Un evento de divulgación científica y cultural en Epistecnología.',
                         200
