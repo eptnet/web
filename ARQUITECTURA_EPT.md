@@ -33,7 +33,7 @@
 | `inv/configurar-sesion.html` | `drawer` | `/inv/css/ept-workspace-tokens.css`, `/inv/css/configurar-sesion.css` | `/js/r2-uploader.js`, `/inv/js/workspace-nav.js`, `/inv/js/configurar-sesion.js` | Programación editorial claro/oscuro de sesiones en vivo, slugs `/l/<slug>`, YouTube Live (`create-youtube-live`), hilo automático Bluesky (`create-session-and-bsky-thread`) y portadas IA/R2. |
 | `inv/gen-imagen.html` | `drawer` *(darkOnly)* | `/css/style.css`, `/inv/css/ept-workspace-tokens.css` | `/inv/js/workspace-nav.js` | Estudio Visual IA (`generate-image`) + editor integrado Photopea (`credentialless="true"`). |
 | `inv/podcast-studio.html` | `drawer` | `/inv/css/ept-workspace-tokens.css` | `/inv/js/workspace-nav.js` | Estudio editorial claro/oscuro de grabación VDO.ninja (`?podcast`) + herramientas AudioMass / FreeCut / Canva / Estudio Visual IA (`credentialless="true"`). |
-| `edu/nooc-editor.html` | `drawer` *(darkOnly)* | `/css/style.css`, `/inv/css/ept-workspace-tokens.css`, `/edu/css/nooc-editor.css` | `/js/r2-uploader.js`, `/inv/js/workspace-nav.js`, `/edu/js/nooc-editor.js` | Constructor de cursos NOOC (Editor.js, módulos, lecciones, embeds, IA y publicación bot). |
+| `edu/nooc-editor.html` | `drawer` | `/inv/css/ept-workspace-tokens.css`, `/edu/css/nooc-editor.css` | `/js/r2-uploader.js`, `/inv/js/workspace-nav.js`, `/edu/js/nooc-editor.js` | Constructor editorial claro/oscuro de cursos NOOC (Editor.js, módulos plegables y reordenables, lecciones `texto`/`video`/`iframe`/`masterclass`, portadas R2 + IA y publicación bot). |
 
 ### 1.3 Landings, Salas y Vistas Independientes
 

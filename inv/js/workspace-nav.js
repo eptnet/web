@@ -26,7 +26,7 @@
         '/inv/configurar-sesion.html': { key: 'configurar-sesion', title: 'Configurar Sesión Live', mode: 'drawer',  darkOnly: false, ctaHref: '/inv/dashboard.html?section=studio-section', ctaLabel: 'Volver a Sesiones', ctaIcon: 'fa-solid fa-arrow-left' },
         '/inv/gen-imagen.html':        { key: 'gen-imagen',        title: 'Estudio Visual IA',     mode: 'drawer',   darkOnly: true,  ctaHref: '/inv/dashboard.html', ctaLabel: 'Volver al Dashboard', ctaIcon: 'fa-solid fa-arrow-left' },
         '/inv/podcast-studio.html':    { key: 'podcast-studio',    title: 'Estudio de Podcast',    mode: 'drawer',   darkOnly: false, ctaHref: '/inv/dashboard.html', ctaLabel: 'Volver al Dashboard', ctaIcon: 'fa-solid fa-arrow-left' },
-        '/edu/nooc-editor.html':       { key: 'nooc-editor',       title: 'Constructor de NOOC',   mode: 'drawer',   darkOnly: true,  ctaHref: '/inv/dashboard.html?section=courses-section', ctaLabel: 'Volver a Cursos', ctaIcon: 'fa-solid fa-arrow-left' },
+        '/edu/nooc-editor.html':       { key: 'nooc-editor',       title: 'Constructor de NOOC',   mode: 'drawer',   darkOnly: false, ctaHref: '/inv/dashboard.html?section=courses-section', ctaLabel: 'Volver a Cursos', ctaIcon: 'fa-solid fa-arrow-left' },
     };
 
     const SIDEBAR_GROUPS = [
