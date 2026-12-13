@@ -2049,7 +2049,7 @@ const ComunidadApp = {
         if (!list) return;
         try {
             const { data, error } = await this.supabase.from('sessions')
-                .select('id, session_title, scheduled_at, status')
+                .select('id, slug, session_title, scheduled_at, status')
                 .eq('is_archived', false)
                 .order('scheduled_at', { ascending: false })
                 .limit(10); 
@@ -2071,7 +2071,7 @@ const ComunidadApp = {
                     const dateStr = dateObj.toLocaleDateString('es-ES', { month: 'short', day: 'numeric' });
                     html += `
                         <li class="upcoming-event" style="margin-bottom: 0.8rem; border-left: 3px solid var(--color-accent); padding-left: 10px;">
-                            <a href="/live.html?sesion=${s.id}" style="text-decoration: none; color: var(--color-primary-text);">
+                            <a href="/l/${encodeURIComponent(s.slug || s.id)}" style="text-decoration: none; color: var(--color-primary-text);">
                                 <strong style="color: var(--color-accent); font-size: 0.75rem; display: block; text-transform: uppercase;">Próximamente (${dateStr})</strong>
                                 <span style="font-size: 0.85rem; font-weight: 600; line-height: 1.3; display: block; margin-top: 3px;">${s.session_title}</span>
                             </a>
@@ -2081,7 +2081,7 @@ const ComunidadApp = {
                 past.forEach(s => {
                     html += `
                         <li class="past-event" style="opacity: 0.7; margin-bottom: 0.8rem; padding-left: 10px;">
-                            <a href="/live.html?sesion=${s.id}" style="text-decoration: none; color: var(--color-primary-text);">
+                            <a href="/l/${encodeURIComponent(s.slug || s.id)}" style="text-decoration: none; color: var(--color-primary-text);">
                                 <strong style="color: var(--color-secondary-text); font-size: 0.75rem; display: block; text-transform: uppercase;">Grabación</strong>
                                 <span style="font-size: 0.85rem; line-height: 1.3; display: block; margin-top: 3px;">${s.session_title}</span>
                             </a>

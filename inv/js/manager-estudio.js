@@ -149,7 +149,7 @@ export const Studio = {
                 `<img src="${p.profiles.avatar_url || `https://api.dicebear.com/9.x/shapes/svg?seed=${encodeURIComponent(p.profiles.id || p.profiles.display_name || 'user')}`}" alt="${p.profiles.display_name}" title="${p.profiles.display_name}" class="participant-avatar">`
             ).join('');
             
-            const directLink = `${window.location.origin}/live.html?sesion=${session.id}`;
+            const directLink = `${window.location.origin}/l/${encodeURIComponent(session.slug || session.id)}`;
             
             const archiveButtonHTML = session.is_archived
                 ? `<button class="btn-secondary" data-action="unarchive-session" data-session-id="${session.id}" title="Restaurar"><i class="fas fa-box-open"></i><span>Restaurar</span></button>`

@@ -310,7 +310,7 @@
                     <h3>${escapeHtml(session.session_title)}</h3>
                     <p>${escapeHtml(truncateText(session.description || 'Únete a nuestra transmisión abierta de divulgación en EPT Live.', 170))}</p>
                     <div class="ept-next-event-footer">
-                        <a href="/l/${encodeURIComponent(session.id)}" class="ept-btn ept-btn--primary ept-btn--sm">
+                        <a href="/l/${encodeURIComponent(session.slug || session.id)}" class="ept-btn ept-btn--primary ept-btn--sm">
                             ${isLive ? 'Entrar a la transmisión' : 'Ver sala del evento'} <i class="fa-solid fa-arrow-right"></i>
                         </a>
                         <a href="/live.html" class="ept-section-link">Ver agenda completa</a>

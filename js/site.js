@@ -558,7 +558,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         statusTag = '<span class="session-status-tag session-status-tag--upcoming">Próxima</span>';
                     }
                     return `
-                        <a href="/live.html?sesion=${encodeURIComponent(s.id)}" target="_blank" rel="noopener noreferrer" class="session-mini-card">
+                        <a href="/l/${encodeURIComponent(s.slug || s.id)}" target="_blank" rel="noopener noreferrer" class="session-mini-card">
                             <div class="session-mini-thumb">
                                 ${statusTag}
                                 <img src="${thumb}" alt="${escapeHtml(s.session_title || 'Sesión Live')}" loading="lazy">

@@ -135,7 +135,9 @@ document.addEventListener('DOMContentLoaded', () => {
         if (urlParams.has('gracias')) {
             const msg = event.registration_thank_you_message || '<p>Tu registro se completó correctamente. ¡Gracias por ser parte de este evento en Epistecnología!</p>';
             showThankYouModal(msg);
-            const cleanUrl = `${window.location.pathname}?slug=${encodeURIComponent(slug)}`;
+            const cleanUrl = pathSlug
+                ? window.location.pathname
+                : `${window.location.pathname}?slug=${encodeURIComponent(slug)}`;
             history.replaceState(null, '', cleanUrl);
         }
 
@@ -572,7 +574,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     ? new Date(s.scheduled_at).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' })
                     : 'Sala disponible';
                 return `
-                    <a href="/live.html?sesion=${encodeURIComponent(s.id)}" target="_blank" rel="noopener noreferrer" class="session-card">
+                    <a href="/l/${encodeURIComponent(s.slug || s.id)}" target="_blank" rel="noopener noreferrer" class="session-card">
                         <div class="session-card-thumb">
                             <img src="${thumb}" alt="${escapeHtml(s.session_title || 'Sesión Live')}" class="session-card-image" loading="lazy">
                         </div>

@@ -46,6 +46,19 @@
                         <label for="session-title">Título de la Sesión</label>
                         <input type="text" id="session-title" required placeholder="El título generado aparecerá aquí...">
                     </div>
+
+                    <div class="form-group">
+                        <label for="session-slug"><i class="fa-solid fa-link"></i> Enlace personalizado (Slug del Ágora)</label>
+                        <div class="slug-input-group">
+                            <span class="slug-prefix">epistecnologia.com/l/</span>
+                            <input type="text" id="session-slug" placeholder="mi-sesion-en-vivo" maxlength="80" autocomplete="off" spellcheck="false">
+                        </div>
+                        <div class="slug-meta-row">
+                            <span id="session-slug-status" class="slug-status">Se genera automáticamente a partir del título.</span>
+                            <button type="button" id="btn-use-slug-suggestion" class="slug-suggestion-btn hidden"></button>
+                        </div>
+                        <p class="form-hint" id="session-slug-preview" style="margin-top: 4px; color: #38bdf8;">Vista previa: https://epistecnologia.com/l/...</p>
+                    </div>
                     
                     <div class="form-row">
                         <div class="form-group">

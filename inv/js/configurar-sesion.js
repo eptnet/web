@@ -10,6 +10,10 @@ const SessionConfigApp = {
     addedParticipants: [],
     isEditMode: false,
     editSessionId: null,
+    slugManuallyEdited: false,
+    slugCheckTimer: null,
+    isSlugAvailable: true,
+    suggestedSlug: '',
 
     async init() {
         const SUPABASE_URL = 'https://seyknzlheaxmwztkfxmk.supabase.co';
@@ -94,6 +98,160 @@ const SessionConfigApp = {
         }
 
         document.getElementById('broadcast-mode')?.addEventListener('change', (e) => this.handleBroadcastModeChange(e.target.value));
+
+        // Listeners del slug personalizado
+        const titleInput = document.getElementById('session-title');
+        const slugInput = document.getElementById('session-slug');
+        const suggestionBtn = document.getElementById('btn-use-slug-suggestion');
+
+        if (titleInput && slugInput) {
+            titleInput.addEventListener('input', () => {
+                if (!this.slugManuallyEdited) {
+                    const generated = this.slugify(titleInput.value, true);
+                    slugInput.value = generated;
+                    this.updateSlugPreview(generated);
+                    this.scheduleSlugCheck(generated);
+                }
+            });
+
+            slugInput.addEventListener('input', () => {
+                this.slugManuallyEdited = slugInput.value.trim().length > 0;
+                const cleaned = this.slugify(slugInput.value, false);
+                this.updateSlugPreview(cleaned);
+                this.scheduleSlugCheck(cleaned);
+            });
+
+            slugInput.addEventListener('blur', () => {
+                const cleaned = this.slugify(slugInput.value, false);
+                if (slugInput.value !== cleaned) {
+                    slugInput.value = cleaned;
+                    this.updateSlugPreview(cleaned);
+                }
+                if (cleaned) this.checkSlugAvailability(cleaned);
+            });
+        }
+
+        if (suggestionBtn && slugInput) {
+            suggestionBtn.addEventListener('click', () => {
+                if (!this.suggestedSlug) return;
+                slugInput.value = this.suggestedSlug;
+                this.slugManuallyEdited = true;
+                this.updateSlugPreview(this.suggestedSlug);
+                this.checkSlugAvailability(this.suggestedSlug);
+            });
+        }
+    },
+
+    slugify(raw, ensurePrefixIfShort = false) {
+        let slug = String(raw || '')
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/-+/g, '-')
+            .replace(/^-|-$/g, '')
+            .slice(0, 80)
+            .replace(/-$/g, '');
+
+        if (ensurePrefixIfShort && slug) {
+            if (/^\d+$/.test(slug) || slug.length < 3) {
+                slug = `sesion-${slug}`.slice(0, 80);
+            }
+        }
+        return slug;
+    },
+
+    validateSlugFormat(slug) {
+        if (!slug) return { ok: false, message: 'Escribe un slug válido (mínimo 3 caracteres).' };
+        if (slug.length < 3 || slug.length > 80) return { ok: false, message: 'El slug debe tener entre 3 y 80 caracteres.' };
+        if (/^\d+$/.test(slug)) return { ok: false, message: 'El slug no puede ser solo números (añade al menos una letra).' };
+        if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) return { ok: false, message: 'Usa solo letras minúsculas, números y guiones.' };
+        return { ok: true };
+    },
+
+    updateSlugPreview(slug) {
+        const previewEl = document.getElementById('session-slug-preview');
+        if (!previewEl) return;
+        previewEl.textContent = slug
+            ? `Vista previa: https://epistecnologia.com/l/${slug}`
+            : 'Vista previa: https://epistecnologia.com/l/...';
+    },
+
+    setSlugStatus(message, state = '', suggestion = '') {
+        const statusEl = document.getElementById('session-slug-status');
+        const sugBtn = document.getElementById('btn-use-slug-suggestion');
+        if (statusEl) {
+            statusEl.textContent = message;
+            statusEl.className = `slug-status${state ? ' ' + state : ''}`;
+        }
+        this.suggestedSlug = suggestion || '';
+        if (sugBtn) {
+            if (suggestion) {
+                sugBtn.textContent = `Usar "${suggestion}"`;
+                sugBtn.classList.remove('hidden');
+            } else {
+                sugBtn.classList.add('hidden');
+            }
+        }
+    },
+
+    scheduleSlugCheck(slug) {
+        clearTimeout(this.slugCheckTimer);
+        if (!slug) {
+            this.isSlugAvailable = true;
+            this.setSlugStatus('Se genera automáticamente a partir del título.');
+            return;
+        }
+        const fmt = this.validateSlugFormat(slug);
+        if (!fmt.ok) {
+            this.isSlugAvailable = false;
+            this.setSlugStatus(`⚠️ ${fmt.message}`, 'is-error');
+            return;
+        }
+        this.setSlugStatus('Verificando disponibilidad...', 'is-checking');
+        this.slugCheckTimer = setTimeout(() => this.checkSlugAvailability(slug), 350);
+    },
+
+    async findAlternativeSlug(baseSlug) {
+        const trimmedBase = baseSlug.slice(0, 68).replace(/-$/g, '');
+        for (let i = 2; i <= 6; i++) {
+            const candidate = `${trimmedBase}-${i}`;
+            const { data } = await this.supabase.from('sessions').select('id').eq('slug', candidate).maybeSingle();
+            if (!data) return candidate;
+        }
+        return `${trimmedBase}-${Math.floor(100 + Math.random() * 900)}`;
+    },
+
+    async checkSlugAvailability(slug) {
+        const fmt = this.validateSlugFormat(slug);
+        if (!fmt.ok) {
+            this.isSlugAvailable = false;
+            this.setSlugStatus(`⚠️ ${fmt.message}`, 'is-error');
+            return false;
+        }
+        try {
+            let query = this.supabase.from('sessions').select('id').eq('slug', slug);
+            if (this.editSessionId) {
+                query = query.neq('id', this.editSessionId);
+            }
+            const { data, error } = await query.maybeSingle();
+            if (error) throw error;
+
+            if (data) {
+                const alt = await this.findAlternativeSlug(slug);
+                this.isSlugAvailable = false;
+                this.setSlugStatus('⚠️ Este enlace ya está en uso.', 'is-error', alt);
+                return false;
+            }
+            this.isSlugAvailable = true;
+            this.setSlugStatus('✓ Enlace disponible', 'is-ok');
+            return true;
+        } catch (err) {
+            console.warn('No se pudo validar disponibilidad del slug:', err);
+            this.isSlugAvailable = true;
+            this.setSlugStatus('Se verificará al guardar.');
+            return true;
+        }
     },
 
     generateOBSCollection(btn) {
@@ -485,6 +643,18 @@ const SessionConfigApp = {
         setVal('session-platform-name', session.platform_name);
         setVal('session-platform-url', session.platform_url);
         setVal('session-title', session.session_title);
+        if (session.slug) {
+            setVal('session-slug', session.slug);
+            this.slugManuallyEdited = true;
+            this.updateSlugPreview(session.slug);
+            this.setSlugStatus('✓ Enlace actual de la sesión', 'is-ok');
+        } else {
+            const fallbackSlug = this.slugify(session.session_title, true);
+            setVal('session-slug', fallbackSlug);
+            this.slugManuallyEdited = false;
+            this.updateSlugPreview(fallbackSlug);
+            if (fallbackSlug) this.scheduleSlugCheck(fallbackSlug);
+        }
         setVal('session-start', toLocalDatetime(session.scheduled_at));
         setVal('session-end', toLocalDatetime(session.end_at));
         setVal('session-description', session.description);
@@ -516,7 +686,7 @@ const SessionConfigApp = {
         
         panel.classList.remove('hidden');
         
-        document.getElementById('link-public').value = `https://epistecnologia.com/l/${session.id}`;
+        document.getElementById('link-public').value = `https://epistecnologia.com/l/${session.slug || session.id}`;
         document.getElementById('link-guest').value = session.guest_url || 'Pendiente...';
         document.getElementById('link-viewer').value = session.viewer_url || 'Pendiente...';
         document.getElementById('link-director').value = session.director_url || 'Pendiente...';
@@ -615,6 +785,27 @@ const SessionConfigApp = {
             return; 
         }
 
+        const slugInput = document.getElementById('session-slug');
+        let finalSlug = this.slugify(slugInput?.value || title, true);
+        if (!finalSlug || finalSlug.length < 3) {
+            finalSlug = `sesion-${Date.now().toString().slice(-6)}`;
+        }
+        if (slugInput) {
+            slugInput.value = finalSlug;
+            this.updateSlugPreview(finalSlug);
+        }
+
+        const slugOk = await this.checkSlugAvailability(finalSlug);
+        if (!slugOk) {
+            alert(this.suggestedSlug
+                ? `El enlace "/l/${finalSlug}" ya está en uso. Puedes usar "${this.suggestedSlug}" o escribir otro.`
+                : 'Revisa el formato del enlace personalizado (slug) antes de guardar.');
+            slugInput?.focus();
+            btn.disabled = false;
+            btn.innerHTML = originalText;
+            return;
+        }
+
         // --- MAGIA: LÓGICA DE INTEGRACIÓN API DE YOUTUBE Y TWITCH ---
         let platformIdToSave = document.getElementById('platform-id')?.value || null;
         let generatedStreamKey = this.currentSession?.stream_key || null;
@@ -673,6 +864,7 @@ const SessionConfigApp = {
             project_title: this.currentProject ? this.currentProject.title : null,
             project_doi: this.currentProject ? this.currentProject.doi : null,
             session_title: title,
+            slug: finalSlug,
             session_type: document.getElementById('session-category').value,
             scheduled_at: new Date(start).toISOString(),
             end_at: document.getElementById('session-end')?.value ? new Date(document.getElementById('session-end').value).toISOString() : null,
@@ -708,7 +900,6 @@ const SessionConfigApp = {
 
                 if (shouldNotify) {
                     // MODO RUIDOSO: Lanza el anuncio a la comunidad mediante la Edge Function
-                    const directLink = `${window.location.origin}/l/${sessionData.id}`;
                     const previewData = {
                         title: sessionData.session_title,
                         description: sessionData.description,
@@ -755,7 +946,14 @@ const SessionConfigApp = {
             this.showLinksPanel(savedSession);
 
         } catch (err) {
-            alert(`Error: ${err.message}`);
+            const rawMsg = String(err?.message || '');
+            if (err?.code === '23505' || rawMsg.includes('sessions_slug_unique_idx') || rawMsg.includes('duplicate key')) {
+                const alt = await this.findAlternativeSlug(finalSlug);
+                this.setSlugStatus('⚠️ Este enlace acaba de ser tomado.', 'is-error', alt);
+                alert(`El enlace "/l/${finalSlug}" ya existe. Prueba con "${alt}".`);
+            } else {
+                alert(`Error: ${err.message}`);
+            }
             console.error('Error al guardar la sesión:', err);
             btn.disabled = false; 
             btn.innerHTML = originalText;

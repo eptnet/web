@@ -70,7 +70,7 @@ const LiveBarManager = {
         if (!this.bar) return;
 
         this.titleEl.textContent = session.session_title;
-        this.linkEl.href = `/l/${session.id}`;
+        this.linkEl.href = `/l/${encodeURIComponent(session.slug || session.id)}`;
 
         // Configurar mini reproductor silencioso
         let embedUrl = "";

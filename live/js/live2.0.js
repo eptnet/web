@@ -10,6 +10,13 @@ const LiveAppV2 = {
     currentCategory: 'Todos', // <-- NUEVO
 
     async init() {
+        // Retrocompatibilidad para enlaces históricos con query param ?sesion=
+        const legacySession = new URLSearchParams(window.location.search).get('sesion');
+        if (legacySession && legacySession.trim()) {
+            window.location.replace(`/l/${encodeURIComponent(legacySession.trim())}`);
+            return;
+        }
+
         if (window.supabaseClient) {
             this.supabase = window.supabaseClient;
         } else {
@@ -29,9 +36,9 @@ const LiveAppV2 = {
         }
     },
 
-    openSessionRoom(sessionId) {
+    openSessionRoom(sessionKey) {
         this.pauseRadioIfPlaying();
-        window.open(`/l/${sessionId}`, '_blank', 'noopener');
+        window.open(`/l/${encodeURIComponent(sessionKey)}`, '_blank', 'noopener');
     },
 
     // ====================================================================
@@ -266,10 +273,11 @@ const LiveAppV2 = {
         
         const actionsContainer = document.getElementById('hero-actions');
         if(actionsContainer) {
+            const heroRoomKey = encodeURIComponent(mainEvent.slug || mainEvent.id);
             if (isLive || isVOD) {
-                actionsContainer.innerHTML = `<button onclick="LiveAppV2.openSessionRoom('${mainEvent.id}')" class="btn-tv-primary"><i class="fa-solid fa-play"></i> ${isLive ? 'Ver Transmisión' : 'Ver Grabación'}</button>`;
+                actionsContainer.innerHTML = `<button onclick="LiveAppV2.openSessionRoom('${heroRoomKey}')" class="btn-tv-primary"><i class="fa-solid fa-play"></i> ${isLive ? 'Ver Transmisión' : 'Ver Grabación'}</button>`;
             } else {
-                actionsContainer.innerHTML = `<button onclick="LiveAppV2.openSessionRoom('${mainEvent.id}')" class="btn-tv-secondary"><i class="fa-regular fa-clock"></i> Ir a Sala de Espera</button>`;
+                actionsContainer.innerHTML = `<button onclick="LiveAppV2.openSessionRoom('${heroRoomKey}')" class="btn-tv-secondary"><i class="fa-regular fa-clock"></i> Ir a Sala de Espera</button>`;
             }
         }
     },
@@ -321,8 +329,9 @@ const LiveAppV2 = {
                 // 2. Placeholder de la Portada basado en el ID del evento
                 const thumbUrl = item.thumbnail_url || `https://api.dicebear.com/9.x/shapes/svg?seed=${item.id}`;
 
+                const roomKey = encodeURIComponent(item.slug || item.id);
                 const cardHTML = `
-                    <div class="tv-card" onclick="LiveAppV2.openSessionRoom('${item.id}')" style="display: flex; flex-direction: column; height: 100%; cursor: pointer;">
+                    <div class="tv-card" onclick="LiveAppV2.openSessionRoom('${roomKey}')" style="display: flex; flex-direction: column; height: 100%; cursor: pointer;">
                         <div class="tv-card-img" style="aspect-ratio: 16/9; position: relative; background: #000;">
                             <img src="${thumbUrl}" alt="Thumb" loading="lazy" style="width: 100%; height: 100%; object-fit: cover; opacity: 0.8;">
                             ${badgeHtml}

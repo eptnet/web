@@ -43,6 +43,79 @@ input:focus, textarea:focus { outline: none; border-color: var(--accent); }
 .mt-3 { margin-top: 1rem; }
 .hidden { display: none !important; }
 
+/* SLUG PERSONALIZADO */
+.slug-input-group {
+    display: flex;
+    align-items: stretch;
+    background: var(--bg-input);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+}
+.slug-input-group:focus-within {
+    border-color: var(--accent);
+}
+.slug-prefix {
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    background: rgba(255, 255, 255, 0.04);
+    border-right: 1px solid var(--border-color);
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+.slug-input-group input[type="text"] {
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    padding: 11px 12px;
+    min-width: 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.9rem;
+}
+.slug-meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 6px;
+}
+.slug-status {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+.slug-status.is-ok { color: #10b981; }
+.slug-status.is-error { color: #f87171; }
+.slug-status.is-checking { color: #38bdf8; }
+.slug-suggestion-btn {
+    background: rgba(56, 189, 248, 0.14);
+    color: #38bdf8;
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+.slug-suggestion-btn:hover {
+    background: rgba(56, 189, 248, 0.25);
+}
+@media (max-width: 560px) {
+    .slug-input-group { flex-direction: column; }
+    .slug-prefix {
+        border-right: none;
+        border-bottom: 1px solid var(--border-color);
+        padding: 7px 12px;
+        font-size: 0.78rem;
+    }
+}
+
 /* SELECTOR PLATAFORMAS (BENTO) */
 .platform-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
 .platform-card { background: var(--bg-input); border: 1px solid var(--border-color); border-radius: 8px; padding: 15px 10px; text-align: center; cursor: pointer; transition: 0.2s; position: relative; }

@@ -31,8 +31,8 @@ serve(async (req) => {
       throw new Error(`RECHAZADO POR BASE DE DATOS: ${saveError.message}. Detalles: ${saveError.details || 'Ninguno'}`);
     }
 
-    // 🔗 2. ¡AQUÍ ARMAMOS EL LINK DIRECTO CON EL ID REAL (BIGINT)!
-    const directLink = `${hostOrigin}/l/${savedSession.id}`;
+    // 🔗 2. Armamos el link canónico usando slug personalizado (con fallback al ID numérico)
+    const directLink = `${hostOrigin}/l/${encodeURIComponent(savedSession.slug || savedSession.id)}`;
 
     // 3. Intentar publicar en Bluesky
     let postResultUri = null;

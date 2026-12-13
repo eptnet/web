@@ -2,15 +2,23 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 
+function escapeAttr(val: unknown): string {
+  return String(val ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
 serve(async (req) => {
   try {
-    // 1. Obtener el ID de la sesión. 
-    // Asumimos que lo llamaremos así: https://tu-proyecto.supabase.co/functions/v1/render-public-room?id=251
+    // 1. Obtener identificador híbrido: ?id=251 o ?slug=mi-sesion (o ?id=mi-sesion)
     const url = new URL(req.url);
-    const id = url.searchParams.get('id');
+    const rawParam = (url.searchParams.get('slug') || url.searchParams.get('id') || '').trim();
 
-    if (!id) {
-        return new Response("ID de sesión no proporcionado", { status: 400 });
+    if (!rawParam) {
+      return new Response("Identificador de sesión no proporcionado", { status: 400 });
     }
 
     // 2. Conectar a Supabase usando credenciales de Admin
@@ -18,24 +26,27 @@ serve(async (req) => {
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
     const supabase = createClient(supabaseUrl, supabaseKey);
 
-    // 3. Buscar los datos de la sesión
-    const { data: session, error } = await supabase
-        .from('sessions')
-        .select('session_title, description, thumbnail_url')
-        .eq('id', id)
-        .single();
+    // 3. Buscar los datos de la sesión de forma híbrida (numérico -> id, texto -> slug)
+    const isNumeric = /^\d+$/.test(rawParam);
+    let query = supabase
+      .from('sessions')
+      .select('id, slug, session_title, description, thumbnail_url');
+
+    query = isNumeric ? query.eq('id', Number(rawParam)) : query.eq('slug', rawParam);
+    const { data: session, error } = await query.single();
 
     if (error || !session) {
-        return new Response("Sesión no encontrada", { status: 404 });
+      return new Response("Sesión no encontrada", { status: 404 });
     }
 
-    // 4. Preparar los Metadatos
-    const title = session.session_title || 'Evento en vivo de Epistecnología';
-    const description = session.description || 'Únete a nuestro evento en vivo y participa en el debate.';
-    const image = session.thumbnail_url || 'https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png';
-    const urlPage = `https://epistecnologia.com/l/${id}`;
+    // 4. Preparar los Metadatos escapados y URL canónica
+    const title = escapeAttr(session.session_title || 'Evento en vivo de Epistecnología');
+    const description = escapeAttr(session.description || 'Únete a nuestro evento en vivo y participa en el debate.');
+    const image = escapeAttr(session.thumbnail_url || 'https://cdn.img.epistecnologia.com/assets/covers/eptlive-rrss.jpg');
+    const canonicalSlugOrId = encodeURIComponent(session.slug || String(session.id));
+    const urlPage = `https://epistecnologia.com/l/${canonicalSlugOrId}`;
 
-    // 5. Construir el HTML mágico (El cebo para los robots de WhatsApp/Bluesky)
+    // 5. Construir el HTML con metadatos Open Graph y redirección canónica
     const html = `
     <!DOCTYPE html>
     <html lang="es">
@@ -56,19 +67,19 @@ serve(async (req) => {
         <meta name="twitter:image" content="${image}">
 
         <script>
-            window.location.replace("https://epistecnologia.com/l/${id}");
+            window.location.replace(${JSON.stringify(urlPage)});
         </script>
     </head>
     <body style="background: #0f172a; color: white; font-family: sans-serif; text-align: center; padding-top: 50px;">
         <p>Cargando la sala pública de Epistecnología...</p>
-        <p>Si no eres redirigido, <a href="https://epistecnologia.com/l/${id}" style="color: #38bdf8;">haz clic aquí</a>.</p>
+        <p>Si no eres redirigido, <a href="${urlPage}" style="color: #38bdf8;">haz clic aquí</a>.</p>
     </body>
     </html>
     `;
 
     // 6. Enviar el HTML como respuesta oficial
     return new Response(html, {
-        headers: { "Content-Type": "text/html; charset=utf-8" },
+      headers: { "Content-Type": "text/html; charset=utf-8" },
     });
 
   } catch (err) {

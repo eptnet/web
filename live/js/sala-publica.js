@@ -5,6 +5,8 @@
 const PublicRoomApp = {
     supabase: null,
     sessionId: null,
+    sessionLookupParam: null,
+    enteredViaNumericPath: false,
     sessionData: null,
     countdownTimer: null,
     realtimeChannel: null,
@@ -15,13 +17,18 @@ const PublicRoomApp = {
         const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNleWtuemxoZWF4bXd6dGtmeG1rIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDkyNjc5MTQsImV4cCI6MjA2NDg0MzkxNH0.waUUTIWH_p6wqlYVmh40s4ztG84KBPM_Ut4OFF6WC4E';
         this.supabase = window.supabaseClient || window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-        const pathParts = window.location.pathname.split('/');
-        const pathId = pathParts.includes('l') ? pathParts[pathParts.indexOf('l') + 1] : null;
+        const pathParts = window.location.pathname.split('/').filter(Boolean);
+        const lIndex = pathParts.indexOf('l');
+        const rawPathParam = (lIndex !== -1 && pathParts[lIndex + 1])
+            ? decodeURIComponent(pathParts[lIndex + 1]).trim()
+            : '';
         const urlParams = new URLSearchParams(window.location.search);
-        
-        this.sessionId = pathId || urlParams.get('id');
+        const queryParam = (urlParams.get('id') || urlParams.get('slug') || '').trim();
 
-        if (!this.sessionId) {
+        this.sessionLookupParam = rawPathParam || queryParam;
+        this.enteredViaNumericPath = Boolean(rawPathParam && /^\d+$/.test(rawPathParam));
+
+        if (!this.sessionLookupParam) {
             document.body.innerHTML = '<h1 style="color:white; text-align:center; margin-top:20vh;">Sala no encontrada. Regresa al Dashboard.</h1>';
             return;
         }
@@ -34,8 +41,12 @@ const PublicRoomApp = {
     async checkAuth() {
         const { data: { session } } = await this.supabase.auth.getSession();
         if (session) {
-            const { data: profile } = await this.supabase.from('profiles').select('display_name, avatar_url').eq('id', session.user.id).single();
-            this.currentUserProfile = profile;
+            const { data: profile } = await this.supabase
+                .from('profiles')
+                .select('id, display_name, avatar_url')
+                .eq('id', session.user.id)
+                .single();
+            this.currentUserProfile = profile || { id: session.user.id, display_name: 'Usuario', avatar_url: '' };
         }
     },
 
@@ -53,7 +64,10 @@ const PublicRoomApp = {
         });
 
         document.getElementById('btn-share').addEventListener('click', () => {
-            navigator.clipboard.writeText(window.location.href);
+            const canonicalUrl = this.sessionData
+                ? `${window.location.origin}/l/${encodeURIComponent(this.sessionData.slug || this.sessionData.id)}`
+                : window.location.href;
+            navigator.clipboard.writeText(canonicalUrl);
             alert("¡Enlace de la sala copiado al portapapeles!");
         });
 
@@ -114,13 +128,25 @@ const PublicRoomApp = {
 
     async loadSessionData() {
         try {
-            const { data, error } = await this.supabase.from('sessions')
-                .select(`*, organizer:profiles(id, display_name, avatar_url, username), event_participants ( profiles (id, display_name, avatar_url, username) )`)
-                .eq('id', this.sessionId)
-                .single();
+            const isNumericLookup = /^\d+$/.test(this.sessionLookupParam);
+            let query = this.supabase.from('sessions')
+                .select(`*, organizer:profiles(id, display_name, avatar_url, username), event_participants ( profiles (id, display_name, avatar_url, username) )`);
+
+            query = isNumericLookup
+                ? query.eq('id', Number(this.sessionLookupParam))
+                : query.eq('slug', this.sessionLookupParam);
+
+            const { data, error } = await query.single();
 
             if (error || !data) throw error;
             this.sessionData = data;
+            // SIEMPRE usar el ID numérico resuelto para Realtime, chat, encuestas y reportes
+            this.sessionId = data.id;
+
+            // Si se ingresó por /l/<id numérico> y ya existe slug, actualizar silenciosamente la URL visible
+            if (this.enteredViaNumericPath && data.slug) {
+                window.history.replaceState(null, '', `/l/${encodeURIComponent(data.slug)}`);
+            }
 
             this.updateMetaTags();
 
@@ -655,7 +681,7 @@ const PublicRoomApp = {
     renderShareBar(session) {
         const shareBar = document.getElementById('live-room-share-bar');
         if (!shareBar) return;
-        const directLink = `${window.location.origin}/l/${session.id}`;
+        const directLink = `${window.location.origin}/l/${encodeURIComponent(session.slug || session.id)}`;
         shareBar.innerHTML = `
             <button class="share-btn" data-sharer="facebook"><i class="fa-brands fa-facebook-f"></i></button>
             <button class="share-btn" data-sharer="linkedin"><i class="fa-brands fa-linkedin-in"></i></button>
