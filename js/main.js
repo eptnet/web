@@ -86,7 +86,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 .select('created_at')
                 .order('created_at', { ascending: false })
                 .limit(1)
-                .single();
+                .maybeSingle();
 
             if (error || !latestNotification) return;
 

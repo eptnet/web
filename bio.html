@@ -3,163 +3,622 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Perfil | Epistecnología</title>
+    <title>Perfil Académico | Epistecnología</title>
     <link id="dynamic-favicon" rel="icon" type="image/png" href="https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png">
-    
-    <link rel="stylesheet" href="/css/style.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="/css/ept-design-system.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
-    
+
     <style>
-        /* ESTILOS BASE */
-        body {
-            background-color: var(--color-background);
-            display: flex;
-            justify-content: center;
-            align-items: flex-start;
-            min-height: 100vh;
+        *, *::before, *::after { box-sizing: border-box; }
+
+        html,
+        body.bio-page {
+            background-color: var(--ept-bg, #faf8f5);
+            color: var(--ept-text, #141413);
+            font-family: var(--ept-font-sans, 'Inter', sans-serif);
             margin: 0;
-            font-family: 'Inter', sans-serif;
-            padding-bottom: 2rem;
+            padding: 0 0 2.5rem;
+            max-width: 100%;
+            overflow-x: clip;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .bio-topbar {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: color-mix(in srgb, var(--ept-surface, #ffffff) 92%, transparent);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--ept-border, #e5e0d8);
+            padding: 0.65rem 1rem;
+        }
+
+        .bio-topbar__inner {
+            max-width: 680px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+
+        .bio-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+            color: var(--ept-text, #141413);
+            font-family: var(--ept-font-serif, Georgia, serif);
+            font-weight: 700;
+            font-size: 0.98rem;
+        }
+
+        .bio-brand img {
+            width: 26px;
+            height: 26px;
+            border-radius: 6px;
+            object-fit: cover;
+        }
+
+        .bio-topbar__actions {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .bio-theme-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 1px solid var(--ept-border, #e5e0d8);
+            background: var(--ept-surface, #ffffff);
+            color: var(--ept-text-secondary, #4a4845);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background-color var(--ept-transition), color var(--ept-transition);
+        }
+
+        .bio-theme-btn:hover {
+            background: var(--ept-surface-subtle, #f3f0ea);
+            color: var(--ept-accent, #b72a1e);
         }
 
         .bio-wrapper {
             width: 100%;
-            max-width: 600px;
-            background: linear-gradient(135deg, var(--color-surface) 0%, rgba(183, 42, 30, 0.05) 100%);
-            border: 1px solid var(--color-border);
-            min-height: 100vh;
-            padding: 3rem 1.5rem;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+            max-width: 660px;
+            margin: 1.5rem auto 0;
+            background: var(--ept-surface, #ffffff);
+            border: 1px solid var(--ept-border, #e5e0d8);
+            border-radius: var(--ept-radius-lg, 16px);
+            padding: 2.25rem clamp(1rem, 3vw, 2rem);
+            box-shadow: var(--ept-shadow-sm);
             text-align: center;
             position: relative;
         }
 
+        @media (max-width: 680px) {
+            .bio-wrapper {
+                margin: 0;
+                border-radius: 0;
+                border-left: none;
+                border-right: none;
+                border-top: none;
+                padding: 1.75rem 1rem 2rem;
+            }
+        }
+
+        .bio-loading {
+            padding: 4rem 1rem;
+            color: var(--ept-accent, #b72a1e);
+        }
+
         /* HEADER DEL PERFIL */
-        .avatar-container { position: relative; width: 140px; height: 140px; margin: 0 auto 1.5rem auto; }
-        .bio-avatar { 
-            width: 100%; height: 100%; border-radius: 50%; object-fit: cover; 
-            border: 4px solid var(--color-surface); 
-            box-shadow: 0 8px 20px rgba(0,0,0,0.15); 
+        .avatar-container {
+            position: relative;
+            width: 124px;
+            height: 124px;
+            margin: 0 auto 1.15rem;
         }
-        .bio-name { font-family: var(--font-serif); font-size: 2rem; margin-bottom: 0.2rem; color: var(--color-text-primary); font-weight: 700; line-height: 1.1; }
-        .bio-role { font-size: 0.85rem; color: var(--color-accent); text-transform: uppercase; font-weight: 700; letter-spacing: 1.5px; margin-bottom: 1rem; }
-        .bio-slogan { font-size: 1.1rem; font-weight: 500; color: var(--color-text-primary); margin: 1rem 0; font-style: italic; opacity: 0.8; }
-        .bio-text { font-size: 0.95rem; line-height: 1.6; color: var(--color-text-secondary); margin-bottom: 1.5rem; padding: 0 1rem; }
-        
+
+        .bio-avatar {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--ept-surface, #ffffff);
+            box-shadow: 0 8px 22px rgba(20, 20, 19, 0.14);
+            background: var(--ept-surface-subtle, #f3f0ea);
+        }
+
+        .bio-name {
+            font-family: var(--ept-font-serif, Georgia, serif);
+            font-size: clamp(1.65rem, 4vw, 2.05rem);
+            margin: 0 0 0.25rem;
+            color: var(--ept-text, #141413);
+            font-weight: 700;
+            line-height: 1.15;
+        }
+
+        .bio-role {
+            font-size: 0.76rem;
+            color: var(--ept-accent, #b72a1e);
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            margin-bottom: 0.85rem;
+        }
+
+        .bio-slogan {
+            font-family: var(--ept-font-serif, Georgia, serif);
+            font-size: 1.05rem;
+            font-weight: 400;
+            color: var(--ept-text, #141413);
+            margin: 0.75rem auto;
+            font-style: italic;
+            max-width: 52ch;
+        }
+
+        .bio-text {
+            font-size: 0.94rem;
+            line-height: 1.65;
+            color: var(--ept-text-secondary, #4a4845);
+            margin: 0 auto 1.35rem;
+            max-width: 56ch;
+        }
+
+        /* INSIGNIAS */
+        .profile-badges-container {
+            display: flex;
+            gap: 0.45rem;
+            justify-content: center;
+            margin: 0.4rem 0 1rem;
+            flex-wrap: wrap;
+        }
+
+        .badge-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--ept-surface-subtle, #f3f0ea);
+            border: 1px solid var(--ept-border, #e5e0d8);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--ept-text-muted, #6e6b65);
+            font-size: 0.92rem;
+            opacity: 0.38;
+            transition: transform var(--ept-transition), opacity var(--ept-transition);
+        }
+
+        .badge-icon.active-citizen { color: #059669; opacity: 1; background: rgba(5, 150, 105, 0.12); border-color: rgba(5, 150, 105, 0.35); }
+        .badge-icon.active-social { color: #0284c7; opacity: 1; background: rgba(2, 132, 199, 0.12); border-color: rgba(2, 132, 199, 0.35); }
+        .badge-icon.active-academic { color: #65a30d; opacity: 1; background: rgba(166, 206, 57, 0.16); border-color: rgba(166, 206, 57, 0.45); }
+        .badge-icon.active-founder { color: #d97706; opacity: 1; background: rgba(217, 119, 6, 0.12); border-color: rgba(217, 119, 6, 0.35); }
+        .badge-icon.active-divulgador { color: #7c3aed; opacity: 1; background: rgba(124, 58, 237, 0.12); border-color: rgba(124, 58, 237, 0.35); }
+        .badge-icon.active-member { color: #db2777; opacity: 1; background: rgba(219, 39, 119, 0.12); border-color: rgba(219, 39, 119, 0.35); }
+
+        .verified-check {
+            color: var(--ept-accent, #b72a1e);
+            font-size: 0.78em;
+            margin-left: 4px;
+            vertical-align: middle;
+        }
+
+        .orcid-pill-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: var(--ept-surface-subtle, #f3f0ea);
+            color: var(--ept-text, #141413);
+            border: 1px solid rgba(125, 162, 27, 0.4);
+            padding: 0.32rem 0.85rem;
+            border-radius: var(--ept-radius-pill, 9999px);
+            text-decoration: none;
+            font-size: 0.8rem;
+            font-weight: 700;
+            transition: border-color var(--ept-transition), background-color var(--ept-transition);
+        }
+
+        .orcid-pill-link i { color: #7da21b; font-size: 0.95rem; }
+        .orcid-pill-link:hover { border-color: #7da21b; background: rgba(166, 206, 57, 0.12); }
+
         /* REDES SOCIALES */
-        .social-row { display: flex; justify-content: center; gap: 0.8rem; margin-bottom: 2rem; flex-wrap: wrap; }
-        .social-btn { 
-            width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; 
-            background: var(--color-surface); color: var(--color-text-secondary); text-decoration: none; font-size: 1.1rem; 
-            transition: all 0.3s ease; border: 1px solid var(--color-border); 
+        .social-row {
+            display: flex;
+            justify-content: center;
+            gap: 0.55rem;
+            margin-bottom: 1.6rem;
+            flex-wrap: wrap;
         }
-        .social-btn:hover { background: var(--color-text-primary); color: var(--color-background); transform: translateY(-3px); border-color: var(--color-text-primary); }
-        
+
+        .social-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--ept-surface-subtle, #f3f0ea);
+            color: var(--ept-text-secondary, #4a4845);
+            text-decoration: none;
+            font-size: 1rem;
+            border: 1px solid var(--ept-border, #e5e0d8);
+            transition: transform var(--ept-transition), border-color var(--ept-transition), color var(--ept-transition);
+        }
+
+        .social-btn:hover {
+            transform: translateY(-2px);
+            border-color: var(--ept-accent, #b72a1e);
+            color: var(--ept-accent, #b72a1e);
+        }
+
         /* TABS */
         .tabs-container {
             display: flex;
             justify-content: center;
-            border-bottom: 1px solid rgba(0,0,0,0.05);
-            margin-bottom: 2rem;
-            gap: 1rem;
+            border-bottom: 1px solid var(--ept-border, #e5e0d8);
+            margin-bottom: 1.5rem;
+            gap: 0.35rem;
+            flex-wrap: wrap;
         }
+
         .tab-btn {
             background: none;
             border: none;
-            padding: 0.8rem 1rem;
-            font-size: 0.95rem;
+            border-bottom: 2px solid transparent;
+            padding: 0.72rem 1rem;
+            font-family: inherit;
+            font-size: 0.9rem;
             font-weight: 600;
-            color: var(--color-text-secondary);
+            color: var(--ept-text-muted, #6e6b65);
             cursor: pointer;
-            position: relative;
-            transition: color 0.3s;
+            transition: color var(--ept-transition), border-color var(--ept-transition);
         }
-        .tab-btn.active { color: var(--color-accent); }
-        .tab-btn.active::after { content: ''; position: absolute; bottom: -1px; left: 0; width: 100%; height: 3px; background: var(--color-accent); border-radius: 3px 3px 0 0; }
-        .tab-content { display: none; animation: fadeIn 0.4s ease; }
+
+        .tab-btn:hover { color: var(--ept-text, #141413); }
+        .tab-btn.active {
+            color: var(--ept-accent, #b72a1e);
+            border-bottom-color: var(--ept-accent, #b72a1e);
+        }
+
+        .tab-content { display: none; animation: fadeIn 0.28s ease; }
         .tab-content.active { display: block; }
 
         /* TARJETAS DE CONTENIDO */
-        .link-card { 
-            display: flex; align-items: flex-start; gap: 12px;
-            background: var(--color-surface); 
-            border: 1px solid var(--color-border); 
-            border-radius: 12px; 
-            padding: 1rem; 
-            margin-bottom: 1rem; 
-            text-decoration: none; 
-            color: var(--color-text-primary); 
-            transition: all 0.2s; 
-            text-align: left; 
+        .link-card {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            background: var(--ept-bg, #faf8f5);
+            border: 1px solid var(--ept-border, #e5e0d8);
+            border-radius: var(--ept-radius-md, 12px);
+            padding: 0.9rem 1rem;
+            margin-bottom: 0.85rem;
+            text-decoration: none;
+            color: var(--ept-text, #141413);
+            transition: transform var(--ept-transition), border-color var(--ept-transition), box-shadow var(--ept-transition);
+            text-align: left;
         }
-        .link-card:hover { transform: translateY(-3px); border-color: var(--color-accent); box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
-        
-        .card-tag { padding: 2px 8px; border-radius: 4px; font-size: 0.7rem; font-weight: bold; text-transform: uppercase; display: inline-flex; align-items: center; gap: 4px; }
-        .card-meta { font-size: 0.75rem; color: #888; }
 
-        /* NUEVA SECCIÓN: JOIN CTA */
+        .link-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--ept-accent, #b72a1e);
+            box-shadow: var(--ept-shadow-sm);
+        }
+
+        .link-card--static { cursor: default; }
+        .link-card--static:hover { transform: none; border-color: var(--ept-border, #e5e0d8); box-shadow: none; }
+
+        .link-card__thumb {
+            width: 56px;
+            height: 56px;
+            flex-shrink: 0;
+            border-radius: var(--ept-radius-sm, 8px);
+            overflow: hidden;
+            background: var(--ept-surface-subtle, #f3f0ea);
+            border: 1px solid var(--ept-border, #e5e0d8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--ept-text-muted, #6e6b65);
+            font-size: 1.25rem;
+        }
+
+        .link-card__thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .link-card__body {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .link-card__title {
+            font-weight: 600;
+            line-height: 1.3;
+            margin-bottom: 0.35rem;
+            font-size: 0.94rem;
+            color: var(--ept-text, #141413);
+        }
+
+        .link-card__desc {
+            font-size: 0.8rem;
+            color: var(--ept-text-secondary, #4a4845);
+            margin-bottom: 0.45rem;
+            line-height: 1.45;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .link-card__meta-row {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .card-tag {
+            padding: 2px 8px;
+            border-radius: var(--ept-radius-pill, 9999px);
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: var(--ept-surface-subtle, #f3f0ea);
+            color: var(--ept-text-secondary, #4a4845);
+            border: 1px solid var(--ept-border, #e5e0d8);
+        }
+
+        .card-tag--live {
+            background: var(--ept-accent-soft);
+            color: var(--ept-accent);
+            border-color: var(--ept-accent-border);
+        }
+
+        .card-tag--info {
+            background: var(--ept-info-soft);
+            color: var(--ept-info);
+            border-color: color-mix(in srgb, var(--ept-info) 30%, transparent);
+        }
+
+        .card-tag--success {
+            background: var(--ept-success-soft);
+            color: var(--ept-success);
+            border-color: color-mix(in srgb, var(--ept-success) 30%, transparent);
+        }
+
+        .card-tag--warning {
+            background: var(--ept-warning-soft);
+            color: var(--ept-warning);
+            border-color: color-mix(in srgb, var(--ept-warning) 30%, transparent);
+        }
+
+        .card-meta {
+            font-size: 0.74rem;
+            color: var(--ept-text-muted, #6e6b65);
+        }
+
+        /* COMPARTIR */
+        .share-section {
+            margin-top: 2rem;
+            padding-top: 1.35rem;
+            border-top: 1px solid var(--ept-border, #e5e0d8);
+        }
+
+        .share-section__label {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin: 0 0 0.85rem;
+            color: var(--ept-text-muted, #6e6b65);
+            font-weight: 700;
+        }
+
+        .share-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 0.6rem;
+        }
+
+        .share-icon-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: 1px solid var(--ept-border, #e5e0d8);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            transition: transform var(--ept-transition);
+        }
+
+        .share-icon-btn:hover { transform: translateY(-2px); }
+        .share-icon-btn--wa { background: #25D366; border-color: #25D366; }
+        .share-icon-btn--x { background: #141413; border-color: #141413; }
+        .share-icon-btn--li { background: #0077b5; border-color: #0077b5; }
+        .share-icon-btn--copy {
+            background: var(--ept-surface-subtle, #f3f0ea);
+            color: var(--ept-text, #141413);
+        }
+
+        /* JOIN CTA */
         .join-cta-card {
-            margin-top: 3rem;
-            background: var(--color-text-primary);
-            color: white;
-            padding: 2rem;
-            border-radius: 16px;
+            margin-top: 2rem;
+            background: var(--ept-surface-subtle, #f3f0ea);
+            border: 1px solid var(--ept-border, #e5e0d8);
+            color: var(--ept-text, #141413);
+            padding: 1.65rem 1.35rem;
+            border-radius: var(--ept-radius-md, 12px);
             text-align: center;
             position: relative;
             overflow: hidden;
         }
-        .join-cta-card h3 { margin: 0 0 0.5rem 0; font-family: var(--font-serif); }
-        .join-cta-card p { font-size: 0.9rem; opacity: 0.8; margin-bottom: 1.5rem; }
-        .cta-btn-group { display: flex; gap: 10px; justify-content: center; }
-        .btn-cta { padding: 8px 20px; border-radius: 50px; font-size: 0.9rem; font-weight: 600; text-decoration: none; transition: transform 0.2s; }
-        .btn-cta-primary { background: white; color: var(--color-text-primary); }
-        .btn-cta-secondary { background: rgba(255,255,255,0.1); color: white; border: 1px solid rgba(255,255,255,0.2); }
-        .btn-cta:hover { transform: scale(1.05); }
+
+        .join-cta-card h3 {
+            margin: 0 0 0.45rem;
+            font-family: var(--ept-font-serif, Georgia, serif);
+            font-size: 1.25rem;
+        }
+
+        .join-cta-card p {
+            font-size: 0.88rem;
+            color: var(--ept-text-secondary, #4a4845);
+            margin: 0 auto 1.2rem;
+            max-width: 44ch;
+            line-height: 1.55;
+        }
+
+        .cta-btn-group {
+            display: flex;
+            gap: 0.65rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn-cta {
+            padding: 0.55rem 1.15rem;
+            border-radius: var(--ept-radius-pill, 9999px);
+            font-size: 0.86rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: transform var(--ept-transition), background-color var(--ept-transition);
+        }
+
+        .btn-cta-primary {
+            background: var(--ept-accent, #b72a1e);
+            color: #ffffff;
+        }
+
+        .btn-cta-secondary {
+            background: var(--ept-surface, #ffffff);
+            color: var(--ept-text, #141413);
+            border: 1px solid var(--ept-border-strong, #cfc8bc);
+        }
+
+        .btn-cta:hover { transform: translateY(-1px); }
+
+        .bio-footer {
+            margin-top: 1.6rem;
+            font-size: 0.8rem;
+            color: var(--ept-text-muted, #6e6b65);
+        }
+
+        .bio-footer a {
+            text-decoration: none;
+            color: var(--ept-text, #141413);
+            font-weight: 700;
+        }
+
+        .empty-tab-state {
+            padding: 2rem 1rem;
+            text-align: center;
+            color: var(--ept-text-muted, #6e6b65);
+            font-size: 0.9rem;
+        }
+
+        .empty-tab-state i {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            display: block;
+            opacity: 0.7;
+        }
 
         /* 404 */
-        #error-view { display: none; padding-top: 20%; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-
-        /* Ajustes específicos para Dark Theme */
-        body.dark-theme .bio-wrapper { box-shadow: 0 10px 40px rgba(0,0,0,0.3); }
-        body.dark-theme .join-cta-card { background: var(--color-surface); border: 1px solid var(--color-border); }
-        body.dark-theme .btn-cta-primary { background: var(--color-text-primary); color: var(--color-background); }
-
-        /* --- GAMIFICACIÓN E INSIGNIAS (bio.html) --- */
-        .profile-badges-container {
-            display: flex; gap: 8px; justify-content: center; margin: 5px 0 15px 0; flex-wrap: wrap;
+        #error-view {
+            display: none;
+            padding: 4rem 1rem;
         }
-        .badge-icon {
-            width: 32px; height: 32px; border-radius: 50%; background: var(--color-background);
-            border: 1px solid var(--color-border); display: flex; align-items: center; justify-content: center;
-            color: var(--color-secondary); font-size: 1rem; filter: grayscale(100%); opacity: 0.4;
-            transition: all 0.3s ease;
+
+        #error-view h1 {
+            font-family: var(--ept-font-serif, Georgia, serif);
+            font-size: 3rem;
+            margin: 0 0 0.5rem;
+            color: var(--ept-accent, #b72a1e);
         }
-        .badge-icon.active-citizen { color: #10b981; filter: grayscale(0%); opacity: 1; background: #d1fae5; border-color: #10b981; transform: scale(1.05); }
-        .badge-icon.active-social { color: #0085ff; filter: grayscale(0%); opacity: 1; background: #e0f2fe; border-color: #0085ff; transform: scale(1.05); }
-        .badge-icon.active-academic { color: #a6ce39; filter: grayscale(0%); opacity: 1; background: #f4fce3; border-color: #a6ce39; transform: scale(1.05); }
-        .badge-icon.active-founder { color: #f59e0b; background: #fef3c7; border-color: #f59e0b; filter: grayscale(0%); opacity: 1; transform: scale(1.05); }
-        .badge-icon.active-divulgador { color: #8b5cf6; background: #ede9fe; border-color: #8b5cf6; filter: grayscale(0%); opacity: 1; transform: scale(1.05); }
-        .badge-icon.active-member { color: #ec4899; background: #fce7f3; border-color: #ec4899; filter: grayscale(0%); opacity: 1; transform: scale(1.05); }
-        
-        .verified-check {
-            color: var(--color-accent); font-size: 0.8em; margin-left: 6px; vertical-align: middle;
-            filter: drop-shadow(0 2px 4px rgba(183, 42, 30, 0.3));
+
+        /* Toast discreto */
+        .bio-toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #141413;
+            color: #ffffff;
+            padding: 0.7rem 1.05rem;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            z-index: 1000;
+            opacity: 0;
+            transform: translateY(10px);
+            pointer-events: none;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+
+        .bio-toast.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
         }
     </style>
 </head>
-<body>
+<body class="bio-page">
+    <script>
+        (function () {
+            const saved = localStorage.getItem('theme');
+            const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (saved === 'dark' || (!saved && prefersDark)) {
+                document.body.classList.add('dark-theme');
+            }
+        })();
+    </script>
 
-    <div class="bio-wrapper">
-        <div id="loading" style="padding-top: 50%;">
-            <i class="fa-solid fa-spinner fa-spin fa-2x" style="color:var(--color-accent)"></i>
+    <header class="bio-topbar">
+        <div class="bio-topbar__inner">
+            <a href="/" class="bio-brand">
+                <img src="https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png" alt="Epistecnología">
+                <span>Epistecnología</span>
+            </a>
+            <div class="bio-topbar__actions">
+                <a href="/inv/directorio.html" class="btn-cta btn-cta-secondary" style="padding: 0.35rem 0.8rem; font-size: 0.78rem;">Directorio</a>
+                <button type="button" id="btn-bio-theme-toggle" class="bio-theme-btn" title="Cambiar tema claro / oscuro" aria-label="Cambiar tema claro u oscuro">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="bio-wrapper">
+        <div id="loading" class="bio-loading">
+            <i class="fa-solid fa-spinner fa-spin fa-2x"></i>
         </div>
 
         <div id="profile-content" style="display: none;">
-            
             <div class="avatar-container">
-                <img src="" alt="Avatar" class="bio-avatar" id="p-avatar">
-                </div>
+                <img src="https://api.dicebear.com/9.x/shapes/svg?seed=ept" alt="Avatar" class="bio-avatar" id="p-avatar">
+            </div>
+
             <h1 class="bio-name" id="p-name"></h1>
             <div class="bio-role" id="p-role"></div>
 
@@ -168,145 +627,177 @@
                 <span class="badge-icon" id="badge-social" title="Voz Pública (Bluesky)"><i class="fa-brands fa-bluesky"></i></span>
                 <span class="badge-icon" id="badge-academic" title="Académico (ORCID)"><i class="fa-brands fa-orcid"></i></span>
                 <span class="badge-icon" id="badge-founder" title="Fundador"><i class="fa-solid fa-medal"></i></span>
-                <span class="badge-icon" id="badge-divulgador" title="Divulgador (+5 Aportes)"><i class="fa-solid fa-bullhorn"></i></span>
+                <span class="badge-icon" id="badge-divulgador" title="Divulgador (+5 Proyectos)"><i class="fa-solid fa-bullhorn"></i></span>
                 <span class="badge-icon" id="badge-member" title="Miembro de Honor"><i class="fa-solid fa-gem"></i></span>
             </div>
-            
-            <div id="p-orcid-container" style="margin-bottom: 1rem;"></div>
+
+            <div id="p-orcid-container" style="margin-bottom: 0.9rem;"></div>
 
             <p class="bio-slogan" id="p-slogan"></p>
             <p class="bio-text" id="p-bio"></p>
-            
+
             <div class="social-row" id="p-socials"></div>
 
             <div class="tabs-container">
-                <button class="tab-btn active" onclick="switchTab('tab-publicaciones')">Publicaciones</button>
-                <button class="tab-btn" onclick="switchTab('tab-proyectos')">Proyectos</button>
-                <button class="tab-btn" onclick="switchTab('tab-eventos')">Eventos</button>
+                <button type="button" class="tab-btn active" onclick="switchTab('tab-publicaciones')">Publicaciones</button>
+                <button type="button" class="tab-btn" onclick="switchTab('tab-proyectos')">Proyectos</button>
+                <button type="button" class="tab-btn" onclick="switchTab('tab-eventos')">Eventos y Live</button>
             </div>
 
             <div id="tab-publicaciones" class="tab-content active"><div id="list-publications"></div></div>
             <div id="tab-proyectos" class="tab-content"><div id="list-projects"></div></div>
             <div id="tab-eventos" class="tab-content"><div id="list-events"></div></div>
 
-            <div class="share-section" style="margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px dashed rgba(0,0,0,0.1);">
-                <p style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 1rem; opacity: 0.5; font-weight:bold;">Compartir perfil</p>
-                <div style="display: flex; justify-content: center; gap: 10px;">
-                    <button onclick="shareProfile('whatsapp')" style="background:#25D366; color:white; border:none; width:36px; height:36px; border-radius:50%; cursor:pointer;"><i class="fa-brands fa-whatsapp"></i></button>
-                    <button onclick="shareProfile('twitter')" style="background:black; color:white; border:none; width:36px; height:36px; border-radius:50%; cursor:pointer;"><i class="fa-brands fa-x-twitter"></i></button>
-                    <button onclick="shareProfile('linkedin')" style="background:#0077b5; color:white; border:none; width:36px; height:36px; border-radius:50%; cursor:pointer;"><i class="fa-brands fa-linkedin-in"></i></button>
-                    <button onclick="shareProfile('copy')" style="background:var(--color-background); color:#333; border:none; width:36px; height:36px; border-radius:50%; cursor:pointer;"><i class="fa-solid fa-link"></i></button>
+            <div class="share-section">
+                <p class="share-section__label">Compartir perfil</p>
+                <div class="share-buttons">
+                    <button type="button" class="share-icon-btn share-icon-btn--wa" onclick="shareProfile('whatsapp')" aria-label="Compartir en WhatsApp"><i class="fa-brands fa-whatsapp"></i></button>
+                    <button type="button" class="share-icon-btn share-icon-btn--x" onclick="shareProfile('twitter')" aria-label="Compartir en X"><i class="fa-brands fa-x-twitter"></i></button>
+                    <button type="button" class="share-icon-btn share-icon-btn--li" onclick="shareProfile('linkedin')" aria-label="Compartir en LinkedIn"><i class="fa-brands fa-linkedin-in"></i></button>
+                    <button type="button" class="share-icon-btn share-icon-btn--copy" onclick="shareProfile('copy')" aria-label="Copiar enlace"><i class="fa-solid fa-link"></i></button>
                 </div>
             </div>
 
             <div class="join-cta-card">
-                <i class="fa-solid fa-atom" style="position: absolute; top: -10px; right: -10px; font-size: 5rem; opacity: 0.05; transform: rotate(15deg);"></i>
                 <h3>Únete a la Comunidad</h3>
-                <p>¿Eres investigador o divulgador? Crea tu perfil académico, gestiona tus proyectos y conecta con la ciencia y la cultura.</p>
+                <p>¿Eres investigador o divulgador? Crea tu perfil académico, gestiona tus proyectos con DOI y conecta con la ciencia y la cultura.</p>
                 <div class="cta-btn-group">
-                    <a href="/" class="btn-cta btn-cta-primary">Registrarse</a>
-                    <a href="/#section-library" class="btn-cta btn-cta-secondary">+Info</a>
+                    <a href="/" class="btn-cta btn-cta-primary">Explorar Epistecnología</a>
+                    <a href="/inv/directorio.html" class="btn-cta btn-cta-secondary">Ver Directorio</a>
                 </div>
             </div>
 
-            <div class="bio-footer" style="margin-top: 2rem; font-size: 0.8rem; color: #888;">
-                <p>Powered by <a href="/" style="text-decoration:none; color:inherit; font-weight:700;">Epistecnología</a></p>
+            <div class="bio-footer">
+                <p>Publicado en <a href="/">Epistecnología</a> · Divulgación científica y cultural abierta</p>
             </div>
         </div>
 
         <div id="error-view">
             <h1>404</h1>
-            <p>Perfil no encontrado.</p>
-            <a href="/" class="btn-cta btn-cta-primary" style="background:var(--color-accent);">Ir al Inicio</a>
+            <p style="color: var(--ept-text-secondary); margin-bottom: 1.5rem;">Perfil no encontrado o ruta no disponible.</p>
+            <a href="/" class="btn-cta btn-cta-primary">Ir al Inicio</a>
         </div>
-    </div>
+    </main>
+
+    <div id="bio-toast" class="bio-toast" role="status" aria-live="polite"></div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="/js/main.js"></script>
     <script>
-        document.addEventListener('DOMContentLoaded', async () => {
-            // Activar tema guardado
-            const savedTheme = localStorage.getItem('theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-            if (savedTheme === 'dark') document.body.classList.add('dark-theme');
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
+
+        function escapeAttr(str) {
+            return escapeHtml(str)
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        let toastTimer = null;
+        function showBioToast(msg) {
+            const toast = document.getElementById('bio-toast');
+            if (!toast) return;
+            toast.textContent = msg;
+            toast.classList.add('is-visible');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.remove('is-visible'), 2800);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const themeBtn = document.getElementById('btn-bio-theme-toggle');
+            const syncIcon = () => {
+                const isDark = document.body.classList.contains('dark-theme');
+                const icon = themeBtn?.querySelector('i');
+                if (icon) icon.className = `fa-solid ${isDark ? 'fa-sun' : 'fa-moon'}`;
+            };
+            syncIcon();
+            themeBtn?.addEventListener('click', () => {
+                const nextDark = !document.body.classList.contains('dark-theme');
+                document.body.classList.toggle('dark-theme', nextDark);
+                localStorage.setItem('theme', nextDark ? 'dark' : 'light');
+                syncIcon();
+            });
 
             const checkSupabase = setInterval(() => {
                 if (window.supabaseClient) {
                     clearInterval(checkSupabase);
                     routerLogic();
                 }
-            }, 100);
+            }, 80);
         });
 
         async function routerLogic() {
             const path = window.location.pathname;
             const params = new URLSearchParams(window.location.search);
-            let username = params.get('u'); 
+            let username = params.get('u');
             if (!username && path.includes('/@')) {
                 const parts = path.split('/@');
-                if (parts.length > 1) username = parts[1].replace(/\/$/, '').trim();
+                if (parts.length > 1) username = decodeURIComponent(parts[1]).replace(/\/$/, '').trim();
             }
-            if (username) loadProfile(username); else show404();
+            if (username) loadProfile(username);
+            else show404();
         }
 
         async function loadProfile(username) {
             try {
-                // 1. Cargar Perfil Principal
                 const { data: profile, error } = await window.supabaseClient
                     .from('profiles')
                     .select('*')
                     .eq('username', username)
-                    .single();
+                    .maybeSingle();
 
                 if (error || !profile) { show404(); return; }
 
-                // 2. Cargar Credenciales para las insignias
                 const [bskyResponse, projectsResponse] = await Promise.all([
-                    window.supabaseClient.from('bsky_credentials').select('handle').eq('user_id', profile.id).single(),
+                    window.supabaseClient.from('bsky_credentials').select('handle').eq('user_id', profile.id).maybeSingle(),
                     window.supabaseClient.from('projects').select('id').eq('user_id', profile.id)
                 ]);
 
                 const bskyCreds = bskyResponse.data;
                 const totalProjects = projectsResponse.data ? projectsResponse.data.length : 0;
 
-                // 3. Enviar todo al renderizador visual
                 renderProfileHeader(profile, bskyCreds, totalProjects);
-                
-                // 4. Cargar el resto de las pestañas
                 loadPublications(profile.display_name);
                 loadProjects(profile.id);
                 loadEvents(profile.id);
-
-            } catch (err) { console.error(err); show404(); }
+            } catch (err) {
+                console.error(err);
+                show404();
+            }
         }
 
         function renderProfileHeader(profile, bskyCreds, totalProjects) {
-            // --- 1. DATOS BÁSICOS ---
-            document.getElementById('p-avatar').src = profile.avatar_url || `https://api.dicebear.com/9.x/shapes/svg?seed=${encodeURIComponent(profile.username || profile.id || 'user')}`;
+            const fallbackAvatar = `https://api.dicebear.com/9.x/shapes/svg?seed=${encodeURIComponent(profile.username || profile.id || 'user')}`;
+            const avatarUrl = profile.avatar_url || fallbackAvatar;
+            document.getElementById('p-avatar').src = avatarUrl;
             document.getElementById('dynamic-favicon').href = profile.avatar_url || 'https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png';
-            
-            let displayRole = profile.role === 'admin' ? 'Investigador' : (profile.role || 'Miembro');
+
+            const displayRole = profile.role === 'admin' ? 'Investigador' : (profile.role || 'Miembro');
             document.getElementById('p-role').textContent = displayRole;
 
             const sloganEl = document.getElementById('p-slogan');
             if (profile.bio_short) {
                 sloganEl.textContent = `"${profile.bio_short}"`;
                 sloganEl.style.display = 'block';
-            } else { sloganEl.style.display = 'none'; }
-            
-            document.getElementById('p-bio').textContent = profile.bio || "";
+            } else {
+                sloganEl.style.display = 'none';
+            }
 
-            // --- 2. LÓGICA DE GAMIFICACIÓN E INSIGNIAS ---
+            document.getElementById('p-bio').textContent = profile.bio || '';
+
             const badgesContainer = document.getElementById('profile-badges');
-            if (badgesContainer) badgesContainer.style.display = 'flex'; // Hacemos visibles las insignias
-            
-            const hasOrcid = profile.orcid && profile.orcid !== '0000';
-            const hasBsky = !!bskyCreds;
-            
-            // Nombre y Check de Verificación PRO
-            const safeName = profile.display_name || profile.username || 'Usuario';
-            document.getElementById('p-name').innerHTML = `${safeName} ${hasOrcid && hasBsky ? '<i class="fa-solid fa-circle-check verified-check" title="Divulgador Verificado"></i>' : ''}`;
+            if (badgesContainer) badgesContainer.style.display = 'flex';
 
-            // Encender Insignias
+            const hasOrcid = Boolean(profile.orcid && profile.orcid !== '0000');
+            const hasBsky = Boolean(bskyCreds);
+
+            const safeName = profile.display_name || profile.username || 'Investigador';
+            document.getElementById('p-name').innerHTML = `${escapeHtml(safeName)} ${hasOrcid && hasBsky ? '<i class="fa-solid fa-circle-check verified-check" title="Divulgador Verificado"></i>' : ''}`;
+
             document.getElementById('badge-citizen')?.classList.add('active-citizen');
             if (hasBsky) document.getElementById('badge-social')?.classList.add('active-social');
             if (hasOrcid) document.getElementById('badge-academic')?.classList.add('active-academic');
@@ -314,155 +805,204 @@
             if (totalProjects >= 5) document.getElementById('badge-divulgador')?.classList.add('active-divulgador');
             if (profile.membership_tier && profile.membership_tier !== 'free') document.getElementById('badge-member')?.classList.add('active-member');
 
-            // --- 3. ORCID Y REDES SOCIALES ---
             const orcidContainer = document.getElementById('p-orcid-container');
             orcidContainer.innerHTML = '';
             if (profile.orcid) {
-                let orcidId = profile.orcid.replace('https://orcid.org/', '').trim();
-                orcidContainer.innerHTML = `<a href="https://orcid.org/${orcidId}" target="_blank" style="background:#A6CE39; color:white; padding:4px 12px; border-radius:50px; text-decoration:none; font-size:0.8rem; font-weight:bold;"><i class="fa-brands fa-orcid"></i> ${orcidId}</a>`;
+                const orcidId = profile.orcid.replace('https://orcid.org/', '').trim();
+                orcidContainer.innerHTML = `<a href="https://orcid.org/${encodeURIComponent(orcidId)}" target="_blank" rel="noopener noreferrer" class="orcid-pill-link"><i class="fa-brands fa-orcid"></i> ${escapeHtml(orcidId)}</a>`;
             }
 
             const socialContainer = document.getElementById('p-socials');
             let socialHTML = '';
-            if (profile.website_url) socialHTML += `<a href="${profile.website_url}" target="_blank" class="social-btn" title="Web"><i class="fa-solid fa-globe"></i></a>`;
-            if (profile.substack_url) socialHTML += `<a href="${profile.substack_url}" target="_blank" class="social-btn" title="Substack" style="color:#FF6719"><i class="fa-solid fa-bookmark"></i></a>`;
-            if (profile.bsky_url) socialHTML += `<a href="${profile.bsky_url}" target="_blank" class="social-btn" title="Bluesky" style="color:#0085ff"><i class="fa-brands fa-bluesky"></i></a>`;
-            if (profile.linkedin_url) socialHTML += `<a href="${profile.linkedin_url}" target="_blank" class="social-btn" title="LinkedIn" style="color:#0077b5"><i class="fa-brands fa-linkedin-in"></i></a>`;
-            if (profile.x_url) socialHTML += `<a href="${profile.x_url}" target="_blank" class="social-btn"><i class="fa-brands fa-x-twitter"></i></a>`;
-            if (profile.youtube_url) socialHTML += `<a href="${profile.youtube_url}" target="_blank" class="social-btn" style="color:red"><i class="fa-brands fa-youtube"></i></a>`;
-            if (profile.instagram_url) socialHTML += `<a href="${profile.instagram_url}" target="_blank" class="social-btn" style="color:#E1306C"><i class="fa-brands fa-instagram"></i></a>`;
+            if (profile.website_url) socialHTML += `<a href="${escapeAttr(profile.website_url)}" target="_blank" rel="noopener noreferrer" class="social-btn" title="Sitio Web"><i class="fa-solid fa-globe"></i></a>`;
+            if (profile.substack_url) socialHTML += `<a href="${escapeAttr(profile.substack_url)}" target="_blank" rel="noopener noreferrer" class="social-btn" title="Substack" style="color:#FF6719"><i class="fa-solid fa-bookmark"></i></a>`;
+            if (profile.bsky_url) socialHTML += `<a href="${escapeAttr(profile.bsky_url)}" target="_blank" rel="noopener noreferrer" class="social-btn" title="Bluesky" style="color:#0284c7"><i class="fa-brands fa-bluesky"></i></a>`;
+            if (profile.linkedin_url) socialHTML += `<a href="${escapeAttr(profile.linkedin_url)}" target="_blank" rel="noopener noreferrer" class="social-btn" title="LinkedIn" style="color:#0077b5"><i class="fa-brands fa-linkedin-in"></i></a>`;
+            if (profile.x_url) socialHTML += `<a href="${escapeAttr(profile.x_url)}" target="_blank" rel="noopener noreferrer" class="social-btn" title="X / Twitter"><i class="fa-brands fa-x-twitter"></i></a>`;
+            if (profile.youtube_url) socialHTML += `<a href="${escapeAttr(profile.youtube_url)}" target="_blank" rel="noopener noreferrer" class="social-btn" title="YouTube" style="color:#dc2626"><i class="fa-brands fa-youtube"></i></a>`;
+            if (profile.instagram_url) socialHTML += `<a href="${escapeAttr(profile.instagram_url)}" target="_blank" rel="noopener noreferrer" class="social-btn" title="Instagram" style="color:#E1306C"><i class="fa-brands fa-instagram"></i></a>`;
             socialContainer.innerHTML = socialHTML;
 
             document.title = `${safeName} | Perfil Académico`;
-            
-            // --- 4. MOSTRAR PERFIL ---
+
             document.getElementById('loading').style.display = 'none';
             document.getElementById('profile-content').style.display = 'block';
         }
 
-        // --- PUBLICACIONES (Con Imagen) ---
         async function loadPublications(authorName) {
             const list = document.getElementById('list-publications');
-            if (!authorName) { list.innerHTML = emptyState("Sin nombre asociado."); return; }
+            if (!authorName) { list.innerHTML = emptyState('Sin nombre asociado.'); return; }
 
             const { data: posts } = await window.supabaseClient
                 .from('knowledge_base')
                 .select('*')
-                .ilike('author_name', `%${authorName}%`) 
+                .ilike('author_name', `%${authorName}%`)
                 .order('published_at', { ascending: false })
                 .limit(10);
 
             if (posts && posts.length > 0) {
-                list.innerHTML = posts.map(post => {
+                const defaultCover = 'https://cdn.img.epistecnologia.com/assets/covers/portada-ept-web.jpg';
+                list.innerHTML = posts.map((post) => {
                     const isPodcast = post.source_type === 'podcast';
                     const badgeText = isPodcast ? 'Podcast' : 'Publicación';
-                    const badgeColor = isPodcast ? '#e3f2fd' : '#f5f5f5';
-                    const badgeTextColor = isPodcast ? '#1565c0' : '#616161';
+                    const badgeClass = isPodcast ? 'card-tag--info' : '';
                     const icon = isPodcast ? 'fa-microphone' : 'fa-align-left';
-                    const defaultImg = isPodcast ? 'https://placehold.co/100x100/e3f2fd/1565c0?text=Audio' : 'https://placehold.co/100x100/f5f5f5/616161?text=Post';
-                    const imgUrl = post.image_url || defaultImg;
+                    const imgHtml = post.image_url
+                        ? `<img src="${escapeAttr(post.image_url)}" alt="${escapeAttr(post.title || 'Publicación')}" onerror="this.src='${defaultCover}'">`
+                        : `<i class="fa-solid ${icon}"></i>`;
+                    const dateLabel = post.published_at
+                        ? new Date(post.published_at).toLocaleDateString('es-ES', { month: 'short', day: 'numeric', year: 'numeric' })
+                        : '';
 
                     return `
-                    <a href="${post.url}" target="_blank" class="link-card">
-                        <div style="display:flex; align-items:flex-start; gap:12px; width:100%;">
-                            <div style="width:60px; height:60px; flex-shrink:0; border-radius:8px; overflow:hidden; background:var(--color-background); margin-top:4px;">
-                                <img src="${imgUrl}" style="width:100%; height:100%; object-fit:cover;" onerror="this.src='${defaultImg}'">
-                            </div>
-                            <div style="flex-grow:1;">
-                                <div style="font-weight:600; line-height:1.3; margin-bottom:6px; font-size:0.95rem;">${post.title}</div>
-                                ${post.description ? `<div style="font-size:0.8rem; color:#666; margin-bottom:8px; line-height:1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">${post.description}</div>` : ''}
-                                <div style="display:flex; align-items:center; gap:6px;">
-                                    <span class="card-tag" style="background:${badgeColor}; color:${badgeTextColor}; border:1px solid ${badgeTextColor}20;">
-                                        <i class="fa-solid ${icon}" style="font-size:0.7rem; margin-right:4px;"></i> ${badgeText}
-                                    </span>
-                                    <span class="card-meta">${new Date(post.published_at).toLocaleDateString('es-ES', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
+                        <a href="${escapeAttr(post.url || '#')}" target="_blank" rel="noopener noreferrer" class="link-card">
+                            <div class="link-card__thumb">${imgHtml}</div>
+                            <div class="link-card__body">
+                                <div class="link-card__title">${escapeHtml(post.title || 'Sin título')}</div>
+                                ${post.description ? `<div class="link-card__desc">${escapeHtml(post.description)}</div>` : ''}
+                                <div class="link-card__meta-row">
+                                    <span class="card-tag ${badgeClass}"><i class="fa-solid ${icon}"></i> ${badgeText}</span>
+                                    <span class="card-meta">${escapeHtml(dateLabel)}</span>
                                 </div>
                             </div>
-                        </div>
-                    </a>`;
+                        </a>`;
                 }).join('');
-            } else { list.innerHTML = emptyState("No hay publicaciones recientes."); }
+            } else {
+                list.innerHTML = emptyState('No hay publicaciones recientes.');
+            }
         }
 
-        // --- PROYECTOS ---
         async function loadProjects(userId) {
             const list = document.getElementById('list-projects');
-            const { data: projects } = await window.supabaseClient.from('projects').select('*').eq('user_id', userId).order('created_at', { ascending: false });
+            const { data: projects } = await window.supabaseClient
+                .from('projects')
+                .select('*')
+                .eq('user_id', userId)
+                .order('created_at', { ascending: false });
 
             if (projects && projects.length > 0) {
-                list.innerHTML = projects.map(proj => {
-                    let link = '#'; let badge = ''; let icon = 'fa-folder'; let target = '_self';
+                list.innerHTML = projects.map((proj) => {
+                    let link = '#';
+                    let badge = '<span class="card-tag">Borrador</span>';
+                    let icon = 'fa-folder';
+                    let target = '';
+                    let isStatic = true;
+
                     if (proj.microsite_is_public && proj.slug) {
-                        link = `/site?slug=${proj.slug}`; badge = '<span class="card-tag" style="background:#e3f2fd; color:#0d47a1;">Microsite</span>'; icon = 'fa-laptop-code'; target = '_blank';
+                        link = `/p/${encodeURIComponent(proj.slug)}`;
+                        badge = '<span class="card-tag card-tag--info">Microsite</span>';
+                        icon = 'fa-laptop-code';
+                        target = ' target="_blank" rel="noopener noreferrer"';
+                        isStatic = false;
                     } else if (proj.doi) {
-                        link = `https://doi.org/${proj.doi}`; badge = '<span class="card-tag" style="background:#fff3e0; color:#e65100;">DOI</span>'; icon = 'fa-barcode'; target = '_blank';
-                    } else { badge = '<span class="card-tag">Borrador</span>'; }
-                    return `<a href="${link}" target="${target}" class="link-card" style="${link==='#'?'cursor:default':''}">
-                        <div style="display:flex; align-items:center; gap:10px; width:100%;">
-                            <i class="fa-solid ${icon}" style="font-size:1.2rem; opacity:0.5; min-width:25px; text-align:center;"></i>
-                            <div style="flex-grow:1;"><div style="font-weight:600; line-height:1.2; margin-bottom:4px;">${proj.title || 'Sin título'}</div>${badge}</div>
-                            ${link!=='#'?'<i class="fa-solid fa-chevron-right" style="opacity:0.3; font-size:0.8rem;"></i>':''}
-                        </div></a>`;
+                        link = `https://doi.org/${encodeURIComponent(proj.doi)}`;
+                        badge = '<span class="card-tag card-tag--warning">DOI</span>';
+                        icon = 'fa-barcode';
+                        target = ' target="_blank" rel="noopener noreferrer"';
+                        isStatic = false;
+                    }
+
+                    return `
+                        <a href="${escapeAttr(link)}"${target} class="link-card${isStatic ? ' link-card--static' : ''}">
+                            <div class="link-card__thumb"><i class="fa-solid ${icon}"></i></div>
+                            <div class="link-card__body">
+                                <div class="link-card__title">${escapeHtml(proj.title || 'Sin título')}</div>
+                                ${badge}
+                            </div>
+                            ${!isStatic ? '<i class="fa-solid fa-chevron-right" style="opacity:0.4; font-size:0.85rem;"></i>' : ''}
+                        </a>`;
                 }).join('');
-            } else { list.innerHTML = emptyState("Sin proyectos públicos."); }
+            } else {
+                list.innerHTML = emptyState('Sin proyectos públicos.');
+            }
         }
 
-        // --- EVENTOS ---
         async function loadEvents(userId) {
             const list = document.getElementById('list-events');
-            const { data: events } = await window.supabaseClient.from('events').select('*').eq('user_id', userId).eq('is_public', true);
-            const { data: sessions } = await window.supabaseClient.from('sessions').select('*').eq('user_id', userId).neq('status', 'ARCHIVADO');
-            let mixedContent = [];
+            const [eventsRes, sessionsRes] = await Promise.all([
+                window.supabaseClient.from('events').select('id, slug, title, cover_url, created_at').eq('user_id', userId).eq('is_public', true),
+                window.supabaseClient.from('sessions').select('id, slug, session_title, project_title, thumbnail_url, status, scheduled_at, created_at').eq('user_id', userId).neq('status', 'ARCHIVADO')
+            ]);
 
-            if (events) events.forEach(evt => mixedContent.push({
-                type: 'event', date: new Date(evt.created_at), title: evt.title, image: evt.cover_url,
-                link: evt.slug ? `/evento?slug=${evt.slug}` : `/evento?slug=${evt.id}`,
-                badgeText: 'Evento / Inscripción', badgeColor: '#e8f5e9', badgeTextColor: '#2e7d32', icon: 'fa-ticket', target: '_blank'
-            }));
+            const events = eventsRes.data || [];
+            const sessions = sessionsRes.data || [];
+            const mixedContent = [];
 
-            if (sessions) sessions.forEach(sess => mixedContent.push({
-                type: 'session', date: new Date(sess.scheduled_at || sess.created_at), title: sess.session_title || sess.project_title, image: sess.thumbnail_url,
-                link: `/l/${encodeURIComponent(sess.slug || sess.id)}`,
-                badgeText: sess.status === 'EN_VIVO' ? '🔴 EN VIVO' : 'Sesión', badgeColor: sess.status === 'EN_VIVO'?'#ffebee':'#f3e5f5', badgeTextColor: sess.status === 'EN_VIVO'?'#c62828':'#7b1fa2', icon: sess.status === 'EN_VIVO'?'fa-tower-broadcast':'fa-video', target: '_self'
-            }));
+            events.forEach((evt) => {
+                mixedContent.push({
+                    date: new Date(evt.created_at),
+                    title: evt.title,
+                    image: evt.cover_url,
+                    link: evt.slug ? `/e/${encodeURIComponent(evt.slug)}` : `/evento.html?slug=${encodeURIComponent(evt.id)}`,
+                    badgeText: 'Evento / Inscripción',
+                    badgeClass: 'card-tag--success',
+                    icon: 'fa-ticket',
+                    target: '_blank'
+                });
+            });
+
+            sessions.forEach((sess) => {
+                const isLive = sess.status === 'EN VIVO' || sess.status === 'EN_VIVO';
+                mixedContent.push({
+                    date: new Date(sess.scheduled_at || sess.created_at),
+                    title: sess.session_title || sess.project_title || 'Sesión Live',
+                    image: sess.thumbnail_url,
+                    link: `/l/${encodeURIComponent(sess.slug || sess.id)}`,
+                    badgeText: isLive ? 'EN VIVO' : 'Sesión LiveRoom',
+                    badgeClass: isLive ? 'card-tag--live' : 'card-tag--info',
+                    icon: isLive ? 'fa-tower-broadcast' : 'fa-video',
+                    target: '_self'
+                });
+            });
 
             mixedContent.sort((a, b) => b.date - a.date);
 
             if (mixedContent.length > 0) {
-                list.innerHTML = mixedContent.map(item => `
-                    <a href="${item.link}" target="${item.target}" class="link-card">
-                        <div style="display:flex; align-items:center; gap:12px; width:100%;">
-                            <div style="width:60px; height:60px; flex-shrink:0; border-radius:8px; overflow:hidden; background:var(--color-background); display:flex; align-items:center; justify-content:center;">
-                                ${item.image ? `<img src="${item.image}" style="width:100%; height:100%; object-fit:cover;">` : `<i class="fa-solid ${item.icon}" style="font-size:1.5rem; color:${item.badgeTextColor}; opacity:0.7;"></i>`}
-                            </div>
-                            <div style="flex-grow:1;">
-                                <div style="font-weight:600; line-height:1.2; margin-bottom:4px; font-size:0.95rem;">${item.title}</div>
-                                <span class="card-tag" style="background:${item.badgeColor}; color:${item.badgeTextColor}; border:1px solid ${item.badgeTextColor}20;">${item.badgeText}</span>
-                            </div>
-                            <i class="fa-solid fa-chevron-right" style="opacity:0.3; font-size:0.9rem;"></i>
-                        </div></a>`).join('');
-            } else { list.innerHTML = emptyState("No hay eventos recientes."); }
+                list.innerHTML = mixedContent.map((item) => `
+                    <a href="${escapeAttr(item.link)}" target="${item.target}"${item.target === '_blank' ? ' rel="noopener noreferrer"' : ''} class="link-card">
+                        <div class="link-card__thumb">
+                            ${item.image ? `<img src="${escapeAttr(item.image)}" alt="${escapeAttr(item.title)}">` : `<i class="fa-solid ${item.icon}"></i>`}
+                        </div>
+                        <div class="link-card__body">
+                            <div class="link-card__title">${escapeHtml(item.title)}</div>
+                            <span class="card-tag ${item.badgeClass}">${escapeHtml(item.badgeText)}</span>
+                        </div>
+                        <i class="fa-solid fa-chevron-right" style="opacity:0.4; font-size:0.85rem;"></i>
+                    </a>`).join('');
+            } else {
+                list.innerHTML = emptyState('No hay eventos ni sesiones recientes.');
+            }
         }
 
-        // --- UTILIDADES ---
         window.switchTab = (tabId) => {
-            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
-            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
-            document.getElementById(tabId).classList.add('active');
-            document.querySelectorAll('.tab-btn').forEach(btn => { if(btn.getAttribute('onclick').includes(tabId)) btn.classList.add('active'); });
+            document.querySelectorAll('.tab-content').forEach((el) => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach((el) => el.classList.remove('active'));
+            document.getElementById(tabId)?.classList.add('active');
+            document.querySelectorAll('.tab-btn').forEach((btn) => {
+                if ((btn.getAttribute('onclick') || '').includes(tabId)) btn.classList.add('active');
+            });
         };
-        function emptyState(msg) { return `<div style="padding:2rem; text-align:center; opacity:0.6; font-size:0.9rem;"><i class="fa-regular fa-folder-open" style="font-size:1.5rem; margin-bottom:10px; display:block;"></i>${msg}</div>`; }
-        function show404() { document.getElementById('loading').style.display='none'; document.getElementById('profile-content').style.display='none'; document.getElementById('error-view').style.display='block'; }
-        
-        // Compartir
+
+        function emptyState(msg) {
+            return `<div class="empty-tab-state"><i class="fa-regular fa-folder-open"></i>${escapeHtml(msg)}</div>`;
+        }
+
+        function show404() {
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('profile-content').style.display = 'none';
+            document.getElementById('error-view').style.display = 'block';
+        }
+
         window.shareProfile = (platform) => {
             const url = window.location.href;
             const text = `Mira el perfil académico de ${document.getElementById('p-name').textContent} en Epistecnología:`;
-            if (platform === 'whatsapp') window.open(`https://wa.me/?text=${encodeURIComponent(text + ' ' + url)}`);
-            if (platform === 'twitter') window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`);
-            if (platform === 'linkedin') window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`);
-            if (platform === 'copy') { navigator.clipboard.writeText(url); alert('¡Enlace copiado!'); }
-        }
+            if (platform === 'whatsapp') window.open(`https://wa.me/?text=${encodeURIComponent(text + ' ' + url)}`, '_blank', 'noopener');
+            if (platform === 'twitter') window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`, '_blank', 'noopener');
+            if (platform === 'linkedin') window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`, '_blank', 'noopener');
+            if (platform === 'copy') {
+                navigator.clipboard.writeText(url).then(() => showBioToast('Enlace del perfil copiado.'));
+            }
+        };
     </script>
 </body>
 </html>

@@ -9,13 +9,13 @@
 //   - /@<username>  -> /404.html          (Perfiles Públicos de Investigadores)
 //
 // Listo para copiar y pegar en Cloudflare Workers Dashboard (Module Syntax).
-// Variables opcionales en Workers Settings: SUPABASE_URL, SUPABASE_ANON_KEY
+// Variables opcionales en Workers Settings: SUPABASE_URL, SUPABASE_ANON_KEY, SITE_ORIGIN
 // =============================================================================
 
 const DEFAULT_SUPABASE_URL = 'https://seyknzlheaxmwztkfxmk.supabase.co';
 const DEFAULT_SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNleWtuemxoZWF4bXd6dGtmeG1rIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDkyNjc5MTQsImV4cCI6MjA2NDg0MzkxNH0.waUUTIWH_p6wqlYVmh40s4ztG84KBPM_Ut4OFF6WC4E';
 
-const SITE_ORIGIN = 'https://epistecnologia.com';
+const DEFAULT_SITE_ORIGIN = 'https://epistecnologia.com';
 
 // Fallbacks oficiales verificados en Cloudflare R2
 const R2_FALLBACKS = {
@@ -37,6 +37,12 @@ function escapeAttr(val) {
 function stripHtmlAndTruncate(raw, maxLen = 200) {
     const clean = String(raw ?? '')
         .replace(/<[^>]*>/g, ' ')
+        .replace(/&nbsp;|&#160;/gi, ' ')
+        .replace(/&amp;/gi, '&')
+        .replace(/&quot;/gi, '"')
+        .replace(/&#39;|&apos;/gi, "'")
+        .replace(/&lt;/gi, '<')
+        .replace(/&gt;/gi, '>')
         .replace(/\s+/g, ' ')
         .trim();
     if (clean.length <= maxLen) return clean;
@@ -130,6 +136,7 @@ export default {
     async fetch(request, env) {
         const url = new URL(request.url);
         const path = url.pathname;
+        const siteOrigin = (env?.SITE_ORIGIN || DEFAULT_SITE_ORIGIN).replace(/\/+$/, '');
 
         // ---------------------------------------------------------------------
         // 1. ÁGORA / SESIONES LIVE: /l/<slug|id>
@@ -142,7 +149,7 @@ export default {
                 title: 'Ágora — Epistecnología',
                 description: 'Únete a la conversación en esta transmisión científica y cultural de Epistecnología.',
                 image: R2_FALLBACKS.live,
-                url: `${SITE_ORIGIN}/l/${encodeURIComponent(rawParam)}`,
+                url: `${siteOrigin}/l/${encodeURIComponent(rawParam)}`,
                 type: 'website',
             };
 
@@ -165,7 +172,7 @@ export default {
                             200
                         ),
                         image: session.thumbnail_url || R2_FALLBACKS.live,
-                        url: `${SITE_ORIGIN}/l/${canonicalKey}`,
+                        url: `${siteOrigin}/l/${canonicalKey}`,
                         type: 'article',
                     };
                 }
@@ -187,7 +194,7 @@ export default {
                 title: 'Proyecto de Investigación — Epistecnología',
                 description: 'Explora este proyecto de divulgación científica y cultural en Epistecnología.',
                 image: R2_FALLBACKS.project,
-                url: `${SITE_ORIGIN}/p/${encodeURIComponent(slug)}`,
+                url: `${siteOrigin}/p/${encodeURIComponent(slug)}`,
                 type: 'article',
             };
 
@@ -214,7 +221,7 @@ export default {
                         title: `${project.title || 'Proyecto'} | Epistecnología`,
                         description: desc,
                         image: img,
-                        url: `${SITE_ORIGIN}/p/${encodeURIComponent(project.slug || slug)}`,
+                        url: `${siteOrigin}/p/${encodeURIComponent(project.slug || slug)}`,
                         type: 'article',
                     };
                 }
@@ -236,7 +243,7 @@ export default {
                 title: 'Evento — Epistecnología',
                 description: 'Congresos, simposios y encuentros de ciencia abierta en Epistecnología.',
                 image: R2_FALLBACKS.event,
-                url: `${SITE_ORIGIN}/e/${encodeURIComponent(slug)}`,
+                url: `${siteOrigin}/e/${encodeURIComponent(slug)}`,
                 type: 'website',
             };
 
@@ -262,7 +269,7 @@ export default {
                         title: `${event.title || 'Evento'} | Epistecnología`,
                         description: desc,
                         image: img,
-                        url: `${SITE_ORIGIN}/e/${encodeURIComponent(event.slug || slug)}`,
+                        url: `${siteOrigin}/e/${encodeURIComponent(event.slug || slug)}`,
                         type: 'website',
                     };
                 }
@@ -284,7 +291,7 @@ export default {
                 title: `@${username} | Epistecnología`,
                 description: 'Perfil de investigador y divulgador en Epistecnología.',
                 image: R2_FALLBACKS.profile,
-                url: `${SITE_ORIGIN}/@${encodeURIComponent(username)}`,
+                url: `${siteOrigin}/@${encodeURIComponent(username)}`,
                 type: 'profile',
                 twitterCard: 'summary',
             };
@@ -306,7 +313,7 @@ export default {
                         title: `${displayName} (@${profile.username || username}) | Epistecnología`,
                         description: desc,
                         image: profile.avatar_url || R2_FALLBACKS.profile,
-                        url: `${SITE_ORIGIN}/@${encodeURIComponent(profile.username || username)}`,
+                        url: `${siteOrigin}/@${encodeURIComponent(profile.username || username)}`,
                         type: 'profile',
                         twitterCard: profile.avatar_url ? 'summary_large_image' : 'summary',
                     };

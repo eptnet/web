@@ -3,7 +3,7 @@
 > **Mapa vivo de producción** basado en auditoría directa de la rama `main`.  
 > **Proyecto Supabase:** `seyknzlheaxmwztkfxmk` (`https://seyknzlheaxmwztkfxmk.supabase.co`)  
 > **CDN Multimedia (Cloudflare R2):** `https://cdn.img.epistecnologia.com` (bucket `img-ept-cdn`, Worker `epistecnologia-r2-uploader`)  
-> **Service Worker oficial:** `/sw.js` (`ept-cache-v3-modernizacion`)
+> **Service Worker oficial:** `/sw.js` (`ept-cache-v4-integral`)
 
 ---
 
@@ -31,7 +31,7 @@
 | `inv/microsite-editor.html` | `drawer` | `/inv/css/ept-workspace-tokens.css`, `/inv/css/style-editor.css` | `/js/r2-uploader.js`, `/inv/js/workspace-nav.js`, `/inv/js/quill-helper.js`, `/inv/js/microsite-editor.js` | Constructor guiado en 4 pasos de microsites (`projects.microsite_content`, `slug`, `template_style`, `color_palette`), Quill v2, imágenes en R2 y asistencia IA. |
 | `inv/event-editor.html` | `drawer` | `/inv/css/ept-workspace-tokens.css`, `/inv/css/event-editor.css` | `/js/r2-uploader.js`, `/inv/js/workspace-nav.js`, `/inv/js/quill-helper.js`, `/inv/js/event-editor.js` | Constructor guiado en 4 pasos de congresos/eventos (`events`, `event_editions`, `sessions`), 3 instancias Quill v2, ponentes y portadas en R2 (`folder: 'events'`). |
 | `inv/configurar-sesion.html` | `drawer` | `/inv/css/ept-workspace-tokens.css`, `/inv/css/configurar-sesion.css` | `/js/r2-uploader.js`, `/inv/js/workspace-nav.js`, `/inv/js/configurar-sesion.js` | Programación editorial claro/oscuro de sesiones en vivo, slugs `/l/<slug>`, YouTube Live (`create-youtube-live`), hilo automático Bluesky (`create-session-and-bsky-thread`) y portadas IA/R2. |
-| `inv/gen-imagen.html` | `drawer` *(darkOnly)* | `/css/style.css`, `/inv/css/ept-workspace-tokens.css` | `/inv/js/workspace-nav.js` | Estudio Visual IA (`generate-image`) + editor integrado Photopea (`credentialless="true"`). |
+| `inv/gen-imagen.html` | `drawer` | `/inv/css/ept-workspace-tokens.css` | `/js/r2-uploader.js`, `/inv/js/workspace-nav.js` | Estudio Visual IA editorial claro/oscuro (`generate-image`), guardado directo en Cloudflare R2 (`covers`) + editor integrado Photopea (`credentialless="true"`). |
 | `inv/podcast-studio.html` | `drawer` | `/inv/css/ept-workspace-tokens.css` | `/inv/js/workspace-nav.js` | Estudio editorial claro/oscuro de grabación VDO.ninja (`?podcast`) + herramientas AudioMass / FreeCut / Canva / Estudio Visual IA (`credentialless="true"`). |
 | `edu/nooc-editor.html` | `drawer` | `/inv/css/ept-workspace-tokens.css`, `/edu/css/nooc-editor.css` | `/js/r2-uploader.js`, `/inv/js/workspace-nav.js`, `/edu/js/nooc-editor.js` | Constructor editorial claro/oscuro de cursos NOOC (Editor.js, módulos plegables y reordenables, lecciones `texto`/`video`/`iframe`/`masterclass`, portadas R2 + IA y publicación bot). |
 
@@ -41,10 +41,10 @@
 | :--- | :--- | :--- | :--- | :--- |
 | `site.html` | `/p/<slug>` | `/css/ept-design-system.css`, `/css/site.css` | `/js/site.js` | Microsite editorial público del proyecto (`renderRichContent`, embeds `credentialless="true"`, modal enriquecido de investigador con ORCID). |
 | `evento.html` | `/e/<slug>` | `/css/ept-design-system.css`, `/css/evento.css` | `/js/evento.js` | Landing pública de evento/congreso, programa por ediciones, ponentes, fechas seguras ante zona horaria, inscripción Tally/externa. |
-| `bio.html` y `404.html` | `/@<username>` | `/css/style.css` | `/js/main.js` | Tarjeta pública de perfil académico (insignias, ORCID, publicaciones, proyectos y sesiones). `404.html` actúa como router fallback de `/@username`. |
+| `bio.html` y `404.html` | `/@<username>` | `/css/ept-design-system.css` | `/js/main.js` | Tarjeta editorial claro/oscuro de perfil académico (paridad 100 %, insignias, ORCID clicable, rutas canónicas `/p/`, `/e/`, `/l/`). `404.html` actúa como router fallback de `/@username`. |
 | `sala-publica.html` | `/l/<slug\|id>` | `/css/ept-design-system.css`, `/live/css/sala-publica.css` | `/live/js/sala-publica.js` | Sala pública Ágora editorial claro/oscuro, resolución híbrida `sessions.slug` / `id`, reproductor embebido `credentialless="true"`, chat Realtime + encuestas sincronizadas con `sala-de-control.js`, comentarios Bluesky y reporte de sesión. |
-| `edu/nooc.html` | Aula virtual NOOC | `/css/style.css`, `/edu/css/nooc.css` | `/edu/js/nooc.js` | Consumo de lecciones, progreso XP, embeds sanitizados `credentialless="true"`, comunidad del curso y certificación. |
-| `edu/course-analytics.html` | Analítica NOOC | `/css/style.css` | `/js/main.js`, `/edu/js/course-analytics.js` | Métricas de avance e interacción de estudiantes del curso. |
+| `edu/nooc.html` | Aula virtual NOOC | `/css/ept-design-system.css`, `/edu/css/nooc.css` | `/edu/js/nooc.js` | Aula virtual editorial claro/oscuro: renderizador JSON de Editor.js, lecciones `masterclass` (*Pase de Abordaje*), progreso XP, embeds `credentialless="true"`, debate Bluesky y certificado canvas. |
+| `edu/course-analytics.html` | Analítica NOOC (`drawer`) | `/inv/css/ept-workspace-tokens.css` | `/js/main.js`, `/inv/js/workspace-nav.js`, `/edu/js/course-analytics.js` | Panel docente claro/oscuro: métricas de avance, expediente de alumnos, debate Bluesky y Cafetería Virtual VDO.ninja. |
 | `inv/sala-de-control.html` | Cabina Live (`drawer`, oscuro por defecto + claro vía `ept_control_room_theme`) | `/inv/css/ept-workspace-tokens.css`, `/inv/css/sala-de-control.css` | `/inv/js/workspace-nav.js`, `/inv/js/sala-de-control.js` | Cabina editorial de transmisión del investigador, VDO.ninja IRL/Mixer, enlace canónico `/l/<slug\|id>`, chat Realtime/moderación, encuestas, comentarios Bluesky y cierre de YouTube Live (`stop-youtube-live`). |
 | `escenario.html` | Escenario OBS/VDO | Inline | Inline | Mosaico de cámaras VDO.ninja (`credentialless="true"`) para realización en vivo. |
 
@@ -129,7 +129,7 @@
   - Variables públicas: `PUBLIC_CDN_URL` (`https://cdn.img.epistecnologia.com`), `SUPABASE_URL`
   - Secreto Wrangler: `SUPABASE_ANON_KEY` (validación JWT de usuario autenticado antes de subir)
 - **Cloudflare SEO / Open Graph Router (`workers/seo-og-router/worker.js`):**
-  - Reescribe y enriquece metadatos Open Graph / Twitter con `HTMLRewriter` (eliminando `<title>` y `og:*` previos para cero duplicados, escapando atributos con `escapeAttr()` y usando fallbacks oficiales en Cloudflare R2):
+  - Reescribe y enriquece metadatos Open Graph / Twitter con `HTMLRewriter` (eliminando `<title>` y `og:*` previos para cero duplicados, escapando atributos con `escapeAttr()`, limpiando `&nbsp;`/entidades HTML en descripciones, soportando `SITE_ORIGIN` configurable y usando fallbacks oficiales en Cloudflare R2):
     - `/l/<slug|id>` → `/sala-publica.html` (consulta híbrida `sessions.id` / `sessions.slug` con `session_title`)
     - `/p/<slug>` → `/site.html` (`projects.microsite_content` con soporte de claves anidadas `seo.imageUrl` / `cover.imageUrl` / `cover.headline`)
     - `/e/<slug>` → `/evento.html` (`events.main_content` con `seo.imageUrl` / `cover_url`)

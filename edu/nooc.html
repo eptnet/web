@@ -5,50 +5,82 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Aula Virtual | EPT Edu</title>
     <link rel="icon" type="image/png" href="https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png">
-    
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet">
+
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/ept-design-system.css">
     <link rel="stylesheet" href="/edu/css/nooc.css">
 </head>
 <body class="nooc-classroom-body">
-    <canvas id="edu-canvas"></canvas>
+    <script>
+        (function () {
+            const saved = localStorage.getItem('theme');
+            const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (saved === 'dark' || (!saved && prefersDark)) {
+                document.body.classList.add('dark-theme');
+            }
+        })();
+    </script>
 
     <div class="nooc-layout">
-        
+
         <div class="mobile-top-bar">
-            <button class="hamburger-btn" onclick="NoocRoom.toggleMobileMenu()"><i class="fa-solid fa-bars"></i></button>
-            <div class="nav-brand" style="margin:0;"><img src="https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png" alt="Logo"> EPT <span class="accent-text">EDU</span></div>
+            <button type="button" class="hamburger-btn" onclick="NoocRoom.toggleMobileMenu()" aria-label="Abrir menú del curso">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+            <div class="nav-brand mobile-brand">
+                <img src="https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png" alt="Logo Epistecnología">
+                <span>EPT <span class="accent-text">EDU</span></span>
+            </div>
+            <button type="button" id="btn-nooc-theme-mobile" class="theme-toggle-btn" title="Cambiar tema claro / oscuro" aria-label="Cambiar tema claro u oscuro">
+                <i class="fa-solid fa-moon"></i>
+            </button>
         </div>
 
         <div id="mobile-overlay" class="mobile-overlay" onclick="NoocRoom.toggleMobileMenu()"></div>
 
-        <aside class="nooc-sidebar-nav" id="sidebar-nav">
-            <div class="nav-brand desktop-brand">
-                <img src="https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png" alt="Logo">
-                <span>EPT <span class="accent-text">EDU</span></span>
+        <aside class="nooc-sidebar-nav" id="sidebar-nav" aria-label="Navegación del curso">
+            <div class="sidebar-top-row desktop-brand">
+                <div class="nav-brand">
+                    <img src="https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png" alt="Logo Epistecnología">
+                    <span>EPT <span class="accent-text">EDU</span></span>
+                </div>
+                <button type="button" id="btn-nooc-theme-toggle" class="theme-toggle-btn" title="Cambiar tema claro / oscuro" aria-label="Cambiar tema claro u oscuro">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
             </div>
-            
+
             <nav class="course-menu">
-                <button id="btn-nav-inicio" class="menu-item active-main" onclick="NoocRoom.showView('start')"><i class="fa-solid fa-house"></i> Inicio</button>
-                <button id="btn-nav-feed" class="menu-item" onclick="NoocRoom.showView('feed')"><i class="fa-solid fa-users-rays"></i> Comunidad</button>
-                
+                <button type="button" id="btn-nav-inicio" class="menu-item active-main" onclick="NoocRoom.showView('start')">
+                    <i class="fa-solid fa-house"></i> Inicio
+                </button>
+                <button type="button" id="btn-nav-feed" class="menu-item" onclick="NoocRoom.showView('feed')">
+                    <i class="fa-solid fa-users-rays"></i> Comunidad
+                </button>
+
                 <div class="menu-divider">Plan de Estudios</div>
-                
-                <div id="modules-nav-list">
-                    </div>
+
+                <div id="modules-nav-list"></div>
 
                 <div class="menu-divider">Finalización</div>
-                <button id="btn-nav-cert" class="menu-item" onclick="NoocRoom.showView('cert')"><i class="fa-solid fa-certificate"></i> Certificación</button>
+                <button type="button" id="btn-nav-cert" class="menu-item" onclick="NoocRoom.showView('cert')">
+                    <i class="fa-solid fa-certificate"></i> Certificación
+                </button>
             </nav>
-            <a href="/edu" class="btn-exit"><i class="fa-solid fa-arrow-left"></i> Salir al Campus</a>
+
+            <a href="/edu/" class="btn-exit">
+                <i class="fa-solid fa-arrow-left"></i> Salir al Campus
+            </a>
         </aside>
 
         <main class="nooc-main-stage">
-            <div id="content-display" class="content-container">
-                </div>
+            <div id="content-display" class="content-container"></div>
         </main>
 
-        <aside class="nooc-sidebar-status">
+        <aside class="nooc-sidebar-status" aria-label="Progreso del estudiante">
             <div class="status-card profile-xp">
                 <div class="avatar-sm" id="user-avatar-placeholder">
                     <i class="fa-solid fa-user-astronaut"></i>
@@ -69,28 +101,30 @@
             </div>
 
             <div class="status-card online-users">
-                <h5><i class="fa-solid fa-circle-dot" style="color: #10b981;"></i> Investigadores en línea</h5>
-                <div class="user-stack" id="active-users-list">
-                    </div>
+                <h5><i class="fa-solid fa-circle-dot online-dot"></i> Investigadores en línea</h5>
+                <div class="user-stack" id="active-users-list"></div>
             </div>
 
             <div id="extra-widget-container"></div>
         </aside>
     </div>
 
-    <div id="lesson-modal" class="lesson-modal">
+    <div id="lesson-modal" class="lesson-modal" role="dialog" aria-modal="true" aria-label="Sala de Estudio">
         <div class="modal-body">
             <div class="modal-top-bar">
-                <span style="font-weight:bold; color:var(--color-text-secondary);"><i class="fa-solid fa-book-open"></i> Sala de Estudio</span>
-                <button class="btn-close-modal" id="close-modal-btn" title="Cerrar lección"><i class="fa-solid fa-xmark"></i></button>
+                <span class="modal-top-label"><i class="fa-solid fa-book-open"></i> Sala de Estudio</span>
+                <button type="button" class="btn-close-modal" id="close-modal-btn" title="Cerrar lección" aria-label="Cerrar lección">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
             </div>
-            
-            <div class="modal-content-scroll" id="lesson-modal-content">
-                </div>
-            
+
+            <div class="modal-content-scroll" id="lesson-modal-content"></div>
+
             <div class="modal-footer-bar">
-                <p style="margin:0; font-size:0.85rem; opacity:0.6;">Asegúrate de revisar todo el material antes de continuar.</p>
-                <button class="btn-action" onclick="NoocRoom.closeLessonModal()" style="margin:0;"><i class="fa-solid fa-check-double"></i> Completar Lección (+20 XP)</button>
+                <p class="modal-footer-note">Asegúrate de revisar todo el material antes de continuar.</p>
+                <button type="button" class="btn-action" onclick="NoocRoom.closeLessonModal()">
+                    <i class="fa-solid fa-check-double"></i> Completar Lección (+20 XP)
+                </button>
             </div>
         </div>
     </div>

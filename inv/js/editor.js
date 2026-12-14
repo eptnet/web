@@ -69,7 +69,7 @@ const StudioApp = {
         // Cargamos Perfil y Credenciales de Bluesky al mismo tiempo
         const [profileRes, credsRes] = await Promise.all([
             this.supabase.from('profiles').select('*').eq('id', this.userId).single(),
-            this.supabase.from('bsky_credentials').select('*').eq('user_id', this.userId).single()
+            this.supabase.from('bsky_credentials').select('*').eq('user_id', this.userId).maybeSingle()
         ]);
         
         this.currentUserProfile = profileRes.data;

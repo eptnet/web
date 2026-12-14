@@ -50,6 +50,7 @@
     --ept-shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
     --ept-shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
     --ept-shadow-md: 0 10px 28px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04);
+    --ept-shadow-lg: 0 20px 44px rgba(20, 20, 19, 0.14);
     --ept-focus-ring: 0 0 0 3px rgba(183, 42, 30, 0.18);
 
     --ept-space-1: 4px;
@@ -61,6 +62,11 @@
     --ept-space-8: 32px;
 
     --ept-transition: 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    --ept-transition-fast: var(--ept-transition);
+    --ept-text-primary: var(--ept-text);
+    --ept-radius-full: var(--ept-radius-pill);
+    --color-primary: var(--ept-text);
+    --color-secondary: var(--ept-text-muted);
 
     /* Dimensiones oficiales del Workspace Shell (1:1 con Dashboard) */
     --ept-ws-sidebar-w: 264px;
@@ -97,6 +103,7 @@ body.dark-theme {
     --ept-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.25);
     --ept-shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.28);
     --ept-shadow-md: 0 14px 36px rgba(0, 0, 0, 0.45);
+    --ept-shadow-lg: 0 20px 44px rgba(0, 0, 0, 0.55);
     --ept-focus-ring: 0 0 0 3px rgba(224, 70, 56, 0.28);
 }
 

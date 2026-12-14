@@ -97,13 +97,13 @@
         // Conexión Supabase
         const SUPABASE_URL = 'https://seyknzlheaxmwztkfxmk.supabase.co';
         const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNleWtuemxoZWF4bXd6dGtmeG1rIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDkyNjc5MTQsImV4cCI6MjA2NDg0MzkxNH0.waUUTIWH_p6wqlYVmh40s4ztG84KBPM_Ut4OFF6WC4E';
-        const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        const supabaseClient = window.supabaseClient || (window.supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY));
         const sessionId = new URLSearchParams(window.location.search).get('id');
 
         if (sessionId) initStage();
 
         async function initStage() {
-            const { data: session } = await supabaseClient.from('sessions').select('active_layout, mixer_slots').eq('id', sessionId).single();
+            const { data: session } = await supabaseClient.from('sessions').select('active_layout, mixer_slots').eq('id', sessionId).maybeSingle();
             if (session) applyStageData(session);
             
             supabaseClient.channel('stage_' + sessionId)

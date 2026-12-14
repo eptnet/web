@@ -37,7 +37,7 @@ const LiveBarManager = {
             .eq('status', 'EN VIVO')
             .eq('is_archived', false)
             .limit(1)
-            .single();
+            .maybeSingle();
 
         if (data && !error) {
             this.showBar(data);

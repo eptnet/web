@@ -44,7 +44,7 @@ const ComunidadApp = {
         this.user = session.user;
         const [profileResponse, credsResponse] = await Promise.all([
             this.supabase.from('profiles').select('*').eq('id', this.user.id).single(),
-            this.supabase.from('bsky_credentials').select('*').eq('user_id', this.user.id).single()
+            this.supabase.from('bsky_credentials').select('*').eq('user_id', this.user.id).maybeSingle()
         ]);
 
         this.userProfile = profileResponse.data;

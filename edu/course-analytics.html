@@ -5,73 +5,340 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Analíticas del Curso | EPT Edu</title>
     <link rel="icon" type="image/png" href="https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet">
+
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/inv/css/ept-workspace-tokens.css">
+
     <style>
-        body { background-color: #070a13; color: white; margin: 0; font-family: sans-serif; }
-        .nav-header { padding: 20px; background: rgba(0,0,0,0.5); border-bottom: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-between; align-items: center; }
-        .bento-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; padding: 20px; max-width: 1200px; margin: 0 auto; }
-        .bento-card { background: rgba(20,25,40,0.7); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 20px; }
-        .stat-value { font-size: 2.5rem; font-weight: 900; margin: 10px 0; color: #38bdf8; }
-        
-        .student-table { width: 100%; border-collapse: collapse; margin-top: 15px; }
-        .student-table th, .student-table td { padding: 12px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.05); }
-        .student-table th { color: #a0aab5; font-size: 0.85rem; text-transform: uppercase; }
-        .student-row:hover { background: rgba(255,255,255,0.02); }
-        
-        .progress-bar-bg { width: 100px; height: 8px; background: rgba(255,255,255,0.1); border-radius: 4px; overflow: hidden; }
-        .progress-bar-fill { height: 100%; background: linear-gradient(90deg, #b72a1e, #ff3e3e); }
-        
-        .btn-edit { background: #b72a1e; color: white; padding: 8px 16px; border: none; border-radius: 20px; cursor: pointer; font-weight: bold; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
-        .btn-edit:hover { background: #ff3e3e; }
+        *, *::before, *::after { box-sizing: border-box; }
+
+        html,
+        body.analytics-body {
+            background-color: var(--ept-bg, #faf8f5);
+            color: var(--ept-text, #141413);
+            margin: 0;
+            padding: 0;
+            max-width: 100%;
+            overflow-x: clip;
+            font-family: var(--ept-font-sans, 'Inter', sans-serif);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .analytics-publish-bar {
+            position: sticky;
+            top: var(--ept-ws-topbar-h, 64px);
+            z-index: 960;
+            background: color-mix(in srgb, var(--ept-surface, #ffffff) 94%, transparent);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--ept-border, #e5e0d8);
+            padding: 0.85rem clamp(1rem, 2.5vw, 2rem);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .analytics-eyebrow {
+            display: block;
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--ept-accent, #b72a1e);
+            margin-bottom: 0.15rem;
+        }
+
+        #course-title {
+            margin: 0;
+            font-family: var(--ept-font-serif, Georgia, serif);
+            font-size: clamp(1.2rem, 2.4vw, 1.55rem);
+            font-weight: 700;
+            color: var(--ept-text, #141413);
+            line-height: 1.25;
+        }
+
+        .analytics-container {
+            max-width: 1260px;
+            margin: 0 auto;
+            padding: 1.35rem clamp(0.9rem, 2.2vw, 1.75rem) 3rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1rem;
+        }
+
+        .bento-card {
+            background: var(--ept-surface, #ffffff);
+            border: 1px solid var(--ept-border, #e5e0d8);
+            border-radius: var(--ept-radius-md, 12px);
+            padding: 1.25rem;
+            box-shadow: var(--ept-shadow-sm);
+        }
+
+        .metric-label {
+            margin: 0;
+            color: var(--ept-text-muted, #6e6b65);
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+        }
+
+        .stat-value {
+            font-family: var(--ept-font-serif, Georgia, serif);
+            font-size: 2.35rem;
+            font-weight: 700;
+            margin: 0.55rem 0 0.25rem;
+            color: var(--ept-info, #0284c7);
+            line-height: 1.1;
+        }
+
+        .stat-value--success { color: var(--ept-success, #059669); }
+        .stat-value--warning { color: var(--ept-warning, #d97706); }
+
+        .forum-link {
+            color: var(--ept-info, #0284c7);
+            font-size: 0.82rem;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .forum-link:hover { text-decoration: underline; }
+
+        .cafe-card {
+            border-color: color-mix(in srgb, #7c3aed 40%, var(--ept-border, #e5e0d8));
+            background: color-mix(in srgb, #7c3aed 4%, var(--ept-surface, #ffffff));
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 0.85rem;
+        }
+
+        .cafe-warning {
+            margin: 0.5rem 0 0;
+            font-size: 0.78rem;
+            line-height: 1.45;
+            color: var(--ept-warning, #d97706);
+            font-weight: 600;
+        }
+
+        .cafe-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .btn-edit,
+        .btn-cafe {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            padding: 0.58rem 1rem;
+            border-radius: var(--ept-radius-sm, 8px);
+            font-family: inherit;
+            font-size: 0.84rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            border: 1px solid transparent;
+            transition: background-color var(--ept-transition), border-color var(--ept-transition), color var(--ept-transition);
+        }
+
+        .btn-edit {
+            background: var(--ept-accent, #b72a1e);
+            color: #ffffff;
+        }
+
+        .btn-edit:hover { background: var(--ept-accent-hover, #962218); }
+
+        .btn-cafe--guest {
+            background: var(--ept-info-soft, rgba(2, 132, 199, 0.1));
+            border-color: color-mix(in srgb, var(--ept-info, #0284c7) 40%, transparent);
+            color: var(--ept-info, #0284c7);
+        }
+
+        .btn-cafe--director {
+            background: rgba(124, 58, 237, 0.12);
+            border-color: rgba(124, 58, 237, 0.35);
+            color: #7c3aed;
+        }
+
+        body.dark-theme .btn-cafe--director { color: #c4b5fd; }
+
+        .table-card-title {
+            margin: 0 0 1rem;
+            font-family: var(--ept-font-serif, Georgia, serif);
+            font-size: 1.25rem;
+            color: var(--ept-text, #141413);
+        }
+
+        .table-scroll {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .student-table {
+            width: 100%;
+            min-width: 620px;
+            border-collapse: collapse;
+        }
+
+        .student-table th,
+        .student-table td {
+            padding: 0.85rem 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid var(--ept-border, #e5e0d8);
+            vertical-align: middle;
+        }
+
+        .student-table th {
+            color: var(--ept-text-muted, #6e6b65);
+            font-size: 0.76rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            background: var(--ept-surface-subtle, #f3f0ea);
+        }
+
+        .student-row:hover {
+            background: var(--ept-surface-subtle, #f3f0ea);
+        }
+
+        .student-identity {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+        }
+
+        .student-avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 1px solid var(--ept-border, #e5e0d8);
+            flex-shrink: 0;
+        }
+
+        .student-handle { color: var(--ept-info, #0284c7); font-size: 0.84rem; font-weight: 600; }
+        .student-orcid { color: var(--ept-orcid, #7da21b); font-size: 0.8rem; margin-top: 2px; font-weight: 600; }
+        .student-date { font-size: 0.84rem; color: var(--ept-text-muted, #6e6b65); }
+
+        .progress-wrap {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+        }
+
+        .progress-bar-bg {
+            width: 108px;
+            height: 8px;
+            background: var(--ept-surface-subtle, #f3f0ea);
+            border: 1px solid var(--ept-border, #e5e0d8);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--ept-accent, #b72a1e), #ef4444);
+        }
+
+        .progress-pct {
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: var(--ept-text, #141413);
+        }
+
+        .btn-contact-student {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.35rem 0.7rem;
+            border-radius: var(--ept-radius-pill, 9999px);
+            border: 1px solid var(--ept-info, #0284c7);
+            color: var(--ept-info, #0284c7);
+            text-decoration: none;
+            font-size: 0.76rem;
+            font-weight: 600;
+        }
+
+        .btn-contact-student:hover {
+            background: var(--ept-info-soft, rgba(2, 132, 199, 0.12));
+        }
+
+        .table-empty-cell {
+            text-align: center !important;
+            padding: 2rem !important;
+            color: var(--ept-text-muted, #6e6b65);
+        }
     </style>
 </head>
-<body>
+<body class="analytics-body" data-workspace-mode="drawer">
 
-    <div class="nav-header">
+    <div class="analytics-publish-bar">
         <div>
-            <a href="/edu/" style="color: #a0aab5; text-decoration: none; font-size: 0.9rem;"><i class="fa-solid fa-arrow-left"></i> Volver al Campus</a>
-            <h1 id="course-title" style="margin: 5px 0 0 0; font-size: 1.5rem;">Cargando Analíticas...</h1>
+            <span class="analytics-eyebrow">Campus EDU · Expediente Docente</span>
+            <h1 id="course-title">Cargando Analíticas...</h1>
         </div>
         <div>
-            <button id="btn-edit-course" class="btn-edit"><i class="fa-solid fa-pen-to-square"></i> Editar Curso</button>
-        </div>
-    </div>
-
-    <div class="bento-grid">
-        <div class="bento-card">
-            <h3 style="margin:0; color:#a0aab5; font-size:0.9rem; text-transform:uppercase;"><i class="fa-solid fa-users"></i> Total Matriculados</h3>
-            <div id="stat-students" class="stat-value">0</div>
-        </div>
-        <div class="bento-card">
-            <h3 style="margin:0; color:#a0aab5; font-size:0.9rem; text-transform:uppercase;"><i class="fa-solid fa-check-double"></i> Progreso Promedio</h3>
-            <div id="stat-progress" class="stat-value" style="color: #10b981;">0%</div>
-        </div>
-        <div class="bento-card">
-            <h3 style="margin:0; color:#a0aab5; font-size:0.9rem; text-transform:uppercase;"><i class="fa-brands fa-bluesky"></i> Interacciones Foro</h3>
-            <div id="stat-comments" class="stat-value" style="color: #f59e0b;">...</div>
-            <a href="#" id="link-course-forum" target="_blank" style="color:#a0aab5; font-size:0.8rem;">Ver debate en Bluesky</a>
-        </div>
-        <div class="bento-card" style="border: 1px solid #8b5cf6; background: rgba(139, 92, 246, 0.05); display: flex; flex-direction: column; justify-content: space-between;">
-        <div>
-            <h3 style="margin:0; color:#a0aab5; font-size:0.9rem; text-transform:uppercase;"><i class="fa-solid fa-mug-hot"></i> Cafetería Virtual</h3>
-            <p style="margin: 10px 0 0 0; font-size: 0.75rem; color: #f59e0b;"><i class="fa-solid fa-triangle-exclamation"></i> Límite recomendado: 50 participantes simultáneos (Red Meshcast).</p>
-        </div>
-        <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 15px;">
-            <button id="btn-cafe-asistente" class="btn-edit" style="background: rgba(56, 189, 248, 0.1); border: 1px solid #38bdf8; color: #38bdf8; justify-content: center; padding: 6px 12px; font-size: 0.8rem;">
-                <i class="fa-solid fa-user-group"></i> Entrar como Asistente
-            </button>
-            <button id="btn-cafe-director" class="btn-edit" style="background: rgba(139, 92, 246, 0.1); border: 1px solid #8b5cf6; color: #8b5cf6; justify-content: center; padding: 6px 12px; font-size: 0.8rem;">
-                <i class="fa-solid fa-tower-broadcast"></i> Modo Director (Moderar)
+            <button type="button" id="btn-edit-course" class="btn-edit">
+                <i class="fa-solid fa-pen-to-square"></i> Editar Curso
             </button>
         </div>
     </div>
-    </div>
 
-    <div class="bento-grid" style="grid-template-columns: 1fr;">
+    <main class="analytics-container">
+        <div class="bento-grid">
+            <div class="bento-card">
+                <h3 class="metric-label"><i class="fa-solid fa-users"></i> Total Matriculados</h3>
+                <div id="stat-students" class="stat-value">0</div>
+            </div>
+
+            <div class="bento-card">
+                <h3 class="metric-label"><i class="fa-solid fa-check-double"></i> Progreso Promedio</h3>
+                <div id="stat-progress" class="stat-value stat-value--success">0%</div>
+            </div>
+
+            <div class="bento-card">
+                <h3 class="metric-label"><i class="fa-brands fa-bluesky"></i> Interacciones Foro</h3>
+                <div id="stat-comments" class="stat-value stat-value--warning">...</div>
+                <a href="#" id="link-course-forum" target="_blank" rel="noopener noreferrer" class="forum-link">Ver debate en Bluesky</a>
+            </div>
+
+            <div class="bento-card cafe-card">
+                <div>
+                    <h3 class="metric-label"><i class="fa-solid fa-mug-hot"></i> Cafetería Virtual</h3>
+                    <p class="cafe-warning"><i class="fa-solid fa-triangle-exclamation"></i> Límite recomendado: 50 participantes simultáneos (Red Meshcast).</p>
+                </div>
+                <div class="cafe-actions">
+                    <button type="button" id="btn-cafe-asistente" class="btn-cafe btn-cafe--guest">
+                        <i class="fa-solid fa-user-group"></i> Entrar como Asistente
+                    </button>
+                    <button type="button" id="btn-cafe-director" class="btn-cafe btn-cafe--director">
+                        <i class="fa-solid fa-tower-broadcast"></i> Modo Director (Moderar)
+                    </button>
+                </div>
+            </div>
+        </div>
+
         <div class="bento-card">
-            <h2 style="margin:0 0 15px 0;">Expediente de Alumnos</h2>
-            <div style="overflow-x: auto;">
+            <h2 class="table-card-title">Expediente de Alumnos</h2>
+            <div class="table-scroll">
                 <table class="student-table">
                     <thead>
                         <tr>
@@ -83,15 +350,16 @@
                         </tr>
                     </thead>
                     <tbody id="students-tbody">
-                        <tr><td colspan="5" style="text-align: center; padding: 30px;"><i class="fa-solid fa-spinner fa-spin"></i> Recopilando datos...</td></tr>
+                        <tr><td colspan="5" class="table-empty-cell"><i class="fa-solid fa-spinner fa-spin"></i> Recopilando datos...</td></tr>
                     </tbody>
                 </table>
             </div>
         </div>
-    </div>
+    </main>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="/js/main.js"></script>
+    <script src="/inv/js/workspace-nav.js"></script>
     <script src="/edu/js/course-analytics.js"></script>
 </body>
 </html>

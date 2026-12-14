@@ -1028,7 +1028,7 @@ const PublicRoomApp = {
         let bskyHandle = '';
 
         if (authSession) {
-            const { data: bskyCreds } = await this.supabase.from('bsky_credentials').select('handle').eq('user_id', authSession.user.id).single();
+            const { data: bskyCreds } = await this.supabase.from('bsky_credentials').select('handle').eq('user_id', authSession.user.id).maybeSingle();
             if (bskyCreds) {
                 hasBskyCreds = true;
                 bskyHandle = bskyCreds.handle;

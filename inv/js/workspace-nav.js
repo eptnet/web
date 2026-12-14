@@ -24,10 +24,11 @@
         '/inv/microsite-editor.html':  { key: 'microsite-editor',  title: 'Editor de Microsite',   mode: 'drawer',   darkOnly: false, ctaHref: '/inv/dashboard.html', ctaLabel: 'Volver al Dashboard', ctaIcon: 'fa-solid fa-arrow-left' },
         '/inv/event-editor.html':      { key: 'event-editor',      title: 'Editor de Evento',      mode: 'drawer',   darkOnly: false, ctaHref: '/inv/dashboard.html?section=events-section', ctaLabel: 'Volver a Eventos', ctaIcon: 'fa-solid fa-arrow-left' },
         '/inv/configurar-sesion.html': { key: 'configurar-sesion', title: 'Configurar Sesión Live', mode: 'drawer',  darkOnly: false, ctaHref: '/inv/dashboard.html?section=studio-section', ctaLabel: 'Volver a Sesiones', ctaIcon: 'fa-solid fa-arrow-left' },
-        '/inv/gen-imagen.html':        { key: 'gen-imagen',        title: 'Estudio Visual IA',     mode: 'drawer',   darkOnly: true,  ctaHref: '/inv/dashboard.html', ctaLabel: 'Volver al Dashboard', ctaIcon: 'fa-solid fa-arrow-left' },
+        '/inv/gen-imagen.html':        { key: 'gen-imagen',        title: 'Estudio Visual IA',     mode: 'drawer',   darkOnly: false, ctaHref: '/inv/dashboard.html', ctaLabel: 'Volver al Dashboard', ctaIcon: 'fa-solid fa-arrow-left' },
         '/inv/podcast-studio.html':    { key: 'podcast-studio',    title: 'Estudio de Podcast',    mode: 'drawer',   darkOnly: false, ctaHref: '/inv/dashboard.html', ctaLabel: 'Volver al Dashboard', ctaIcon: 'fa-solid fa-arrow-left' },
         '/inv/sala-de-control.html':   { key: 'sala-de-control',   title: 'Sala de Control Live',  mode: 'drawer',   darkOnly: false, defaultTheme: 'dark', themeStorageKey: 'ept_control_room_theme', ctaHref: '/inv/dashboard.html?section=studio-section', ctaLabel: 'Volver a Sesiones', ctaIcon: 'fa-solid fa-arrow-left' },
         '/edu/nooc-editor.html':       { key: 'nooc-editor',       title: 'Constructor de NOOC',   mode: 'drawer',   darkOnly: false, ctaHref: '/inv/dashboard.html?section=courses-section', ctaLabel: 'Volver a Cursos', ctaIcon: 'fa-solid fa-arrow-left' },
+        '/edu/course-analytics.html':  { key: 'course-analytics',  title: 'Analíticas del Curso',  mode: 'drawer',   darkOnly: false, ctaHref: '/inv/dashboard.html?section=courses-section', ctaLabel: 'Volver a Cursos', ctaIcon: 'fa-solid fa-arrow-left' },
     };
 
     const SIDEBAR_GROUPS = [
