@@ -62,9 +62,11 @@ const App = {
             const adminGroup = document.getElementById('sidebar-admin-group');
             const commLink = document.querySelector('.nav-link[data-section="community-section"]');
             const contLink = document.querySelector('.nav-link[data-section="content-section"]');
+            const editLink = document.querySelector('.nav-link[data-section="editorial-section"]');
             if (adminGroup) adminGroup.style.display = 'none';
             if (commLink) commLink.style.display = 'none';
             if (contLink) contLink.style.display = 'none';
+            if (editLink) editLink.style.display = 'none';
         }
         // -----------------------------------------------
 

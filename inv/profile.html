@@ -88,6 +88,11 @@
                 <i class="fa-solid fa-chart-line"></i>
                 <span>Actividad y Analítica</span>
             </button>
+            <button type="button" class="profile-tab-link" data-tab="tab-bandeja">
+                <i class="fa-solid fa-inbox"></i>
+                <span>Bandeja</span>
+                <span id="profile-inbox-badge" class="inbox-count-badge" style="display:none;">0</span>
+            </button>
             <button type="button" class="profile-tab-link" data-tab="tab-invitados">
                 <i class="fa-solid fa-user-plus"></i>
                 <span>Invitaciones</span>
@@ -445,6 +450,19 @@
                             </div>
                         </div>
 
+                        <div class="form-grid-2">
+                            <div class="form-group">
+                                <label for="zenodo-source-doi">DOI de la Investigación Original (Opcional)</label>
+                                <input type="text" id="zenodo-source-doi" placeholder="Ej: 10.1038/s41586-024-...">
+                                <p class="form-hint">Si divulgas un paper o estudio previo con DOI, vincúlalo como obra fuente.</p>
+                            </div>
+                            <div class="form-group">
+                                <label for="zenodo-source-url">URL de la Publicación Original (Opcional)</label>
+                                <input type="url" id="zenodo-source-url" placeholder="https://repositorio.edu/...">
+                                <p class="form-hint">Enlace al artículo o tesis base si no tiene DOI.</p>
+                            </div>
+                        </div>
+
                         <div class="doi-submit-row">
                             <button type="submit" class="btn btn-primary">
                                 <i class="fa-solid fa-fingerprint"></i> Publicar y Generar EPT DOI
@@ -514,6 +532,33 @@
                         </ul>
                     </section>
                 </div>
+
+                <section class="bento-box" style="margin-top: 1.25rem;">
+                    <div class="bento-box-header">
+                        <h3><i class="fa-solid fa-fingerprint" style="color: var(--ept-accent);"></i> Mis Publicaciones DOI / Revista Epistecnología</h3>
+                        <a href="/inv/editor.html" class="btn btn-secondary btn-sm"><i class="fa-solid fa-pen-nib"></i> Redactar nuevo</a>
+                    </div>
+                    <ul id="manage-doi-list" class="manage-list">
+                        <li class="manage-empty">Cargando publicaciones DOI...</li>
+                    </ul>
+                </section>
+            </div>
+
+            <!-- =========================================================
+                 TAB 4B: BANDEJA DE ENTRADA DE AUTORES
+                 ========================================================= -->
+            <div id="tab-bandeja" class="profile-tab-content">
+                <div class="section-banner-header">
+                    <div>
+                        <span class="section-kicker">Comunicados Oficiales</span>
+                        <h2 class="section-title">Bandeja Editorial de Autores</h2>
+                    </div>
+                </div>
+                <section class="bento-box">
+                    <div id="author-inbox-container">
+                        <p class="form-hint">Cargando mensajes...</p>
+                    </div>
+                </section>
             </div>
 
             <!-- =========================================================
@@ -801,6 +846,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="/js/main.js"></script>
     <script src="/js/r2-uploader.js"></script>
+    <script src="/inv/js/author-inbox.js"></script>
     <script src="/inv/js/workspace-nav.js"></script>
     <script type="module" src="/inv/js/profile.js"></script>
 

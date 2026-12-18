@@ -92,6 +92,9 @@
                     <a href="#" class="nav-link admin-only" data-section="content-section" title="Gestión de Contenido">
                         <i class="fa-solid fa-photo-film"></i><span class="link-text">Contenido Admin</span>
                     </a>
+                    <a href="#" class="nav-link admin-only" data-section="editorial-section" title="Mesa Editorial DOI">
+                        <i class="fa-solid fa-fingerprint"></i><span class="link-text">Mesa Editorial DOI</span>
+                    </a>
                 </div>
             </nav>
 
@@ -134,6 +137,7 @@
                 <div id="courses-section" class="content-section"></div>
                 <div id="content-section" class="content-section"></div>
                 <div id="community-section" class="content-section"></div>
+                <div id="editorial-section" class="content-section"></div>
             </div>
         </main>
     </div>
@@ -489,6 +493,232 @@
         </div>
     </template>
 
+    <template id="template-editorial-section">
+        <div class="page-header-row">
+            <div class="page-header">
+                <h2><i class="fa-solid fa-fingerprint"></i> Mesa Editorial DOI &amp; Zenodo</h2>
+                <p>Revisa solicitudes de Editor.js, registra artículos de Substack con PDF, genera invitaciones <code>/i/&lt;token&gt;</code> y emite DOI oficial en Zenodo (CERN).</p>
+            </div>
+            <div class="page-actions">
+                <a href="/doi" target="_blank" rel="noopener noreferrer" class="btn-secondary">
+                    <i class="fa-solid fa-globe"></i> Ver Catálogo /doi
+                </a>
+            </div>
+        </div>
+
+        <div class="editorial-subtabs">
+            <button type="button" class="editorial-subtab-btn active" data-ed-tab="ed-tab-queue">
+                <i class="fa-solid fa-inbox"></i> Cola Editorial
+            </button>
+            <button type="button" class="editorial-subtab-btn" data-ed-tab="ed-tab-create">
+                <i class="fa-solid fa-plus-circle"></i> Nueva Ficha / Substack → PDF
+            </button>
+            <button type="button" class="editorial-subtab-btn" data-ed-tab="ed-tab-sync">
+                <i class="fa-solid fa-rotate"></i> Sincronizar Zenodo
+            </button>
+            <button type="button" class="editorial-subtab-btn" data-ed-tab="ed-tab-inbox">
+                <i class="fa-solid fa-paper-plane"></i> Bandeja de Autores
+            </button>
+        </div>
+
+        <div id="ed-tab-queue" class="editorial-subtab-panel active">
+            <div class="editorial-filter-row">
+                <button type="button" class="editorial-filter-pill active" data-status="all">Todas</button>
+                <button type="button" class="editorial-filter-pill" data-status="pending_review">En revisión</button>
+                <button type="button" class="editorial-filter-pill" data-status="author_confirmed">Autor confirmado</button>
+                <button type="button" class="editorial-filter-pill" data-status="published">Publicadas</button>
+            </div>
+            <div id="editorial-queue-list" class="editorial-queue-grid"></div>
+        </div>
+
+        <div id="ed-tab-create" class="editorial-subtab-panel">
+            <form id="ed-bidirectional-form" class="ept-bento-card editorial-form-card">
+                <input type="hidden" id="ed-pub-id">
+                <div class="ed-form-grid-2">
+                    <div class="form-group">
+                        <label for="ed-pub-title">Título del artículo *</label>
+                        <input type="text" id="ed-pub-title" class="form-input" required placeholder="Título editorial completo">
+                    </div>
+                    <div class="form-group">
+                        <label for="ed-pub-slug">Slug URL (/doi/slug) *</label>
+                        <input type="text" id="ed-pub-slug" class="form-input" required placeholder="titulo-del-articulo">
+                    </div>
+                </div>
+
+                <div class="ed-form-grid-3">
+                    <div class="form-group">
+                        <label for="ed-pub-origin">Origen</label>
+                        <select id="ed-pub-origin" class="form-input">
+                            <option value="substack_pdf">Revista Substack + PDF</option>
+                            <option value="platform_editor">Editor Plataforma</option>
+                            <option value="profile_direct">Depósito Directo</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="ed-pub-type">Formato</label>
+                        <select id="ed-pub-type" class="form-input">
+                            <option value="article">Artículo de divulgación</option>
+                            <option value="divulgation">Ensayo / Divulgación</option>
+                            <option value="report">Informe</option>
+                            <option value="presentation">Ponencia</option>
+                            <option value="other">Otro</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="ed-pub-license">Licencia Creative Commons</label>
+                        <select id="ed-pub-license" class="form-input">
+                            <option value="cc-by-4.0">CC BY 4.0 (Recomendada)</option>
+                            <option value="cc-by-sa-4.0">CC BY-SA 4.0</option>
+                            <option value="cc-by-nc-4.0">CC BY-NC 4.0</option>
+                            <option value="cc-zero">CC0 1.0</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="ed-pub-summary">Resumen / Abstract *</label>
+                    <textarea id="ed-pub-summary" class="form-input" rows="3" required placeholder="Resumen descriptivo que aparecerá en /doi y metadatos Scholar..."></textarea>
+                </div>
+
+                <div class="ed-form-grid-2">
+                    <div class="form-group">
+                        <label for="ed-pub-substack-url">Enlace en Substack (Opcional)</label>
+                        <input type="url" id="ed-pub-substack-url" class="form-input" placeholder="https://publicaciones.epistecnologia.com/p/...">
+                    </div>
+                    <div class="form-group">
+                        <label for="ed-pub-cover-url">Portada (Cloudflare R2, opcional)</label>
+                        <div class="admin-upload-row">
+                            <input type="url" id="ed-pub-cover-url" class="form-input" placeholder="https://cdn.img.epistecnologia.com/...">
+                            <input type="file" id="ed-pub-cover-file" accept="image/jpeg,image/png,image/webp" style="display:none;">
+                            <button type="button" id="ed-pub-cover-upload-btn" class="btn-secondary"><i class="fa-solid fa-cloud-arrow-up"></i> Subir R2</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ed-form-grid-2">
+                    <div class="form-group">
+                        <label for="ed-pub-author-name">Autor Principal *</label>
+                        <input type="text" id="ed-pub-author-name" class="form-input" required placeholder="Nombre completo">
+                    </div>
+                    <div class="form-group">
+                        <label for="ed-pub-author-email">Correo del Autor (para reclamo y aviso)</label>
+                        <input type="email" id="ed-pub-author-email" class="form-input" placeholder="autor@universidad.edu">
+                    </div>
+                </div>
+
+                <div class="ed-form-grid-2">
+                    <div class="form-group">
+                        <label for="ed-pub-author-aff">Afiliación / Institución</label>
+                        <input type="text" id="ed-pub-author-aff" class="form-input" placeholder="Universidad / Centro">
+                    </div>
+                    <div class="form-group">
+                        <label for="ed-pub-author-orcid">ORCID del Autor (Opcional)</label>
+                        <input type="text" id="ed-pub-author-orcid" class="form-input" placeholder="0000-0000-0000-0000">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="ed-pub-coauthors">Coautores adicionales (Opcional, uno por línea: Nombre | Afiliación | ORCID)</label>
+                    <textarea id="ed-pub-coauthors" class="form-input" rows="2" placeholder="María López | UNMSM | 0000-0002-1825-0097"></textarea>
+                </div>
+
+                <div class="ed-form-grid-3">
+                    <div class="form-group">
+                        <label for="ed-pub-source-doi">DOI investigación original (Opcional)</label>
+                        <input type="text" id="ed-pub-source-doi" class="form-input" placeholder="10.xxxx/...">
+                    </div>
+                    <div class="form-group">
+                        <label for="ed-pub-source-url">URL fuente original (Opcional)</label>
+                        <input type="url" id="ed-pub-source-url" class="form-input" placeholder="https://...">
+                    </div>
+                    <div class="form-group">
+                        <label for="ed-pub-keywords">Palabras clave (comas)</label>
+                        <input type="text" id="ed-pub-keywords" class="form-input" placeholder="ciencia, divulgación, tecnología">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="ed-pub-pdf-file">Archivo PDF para Zenodo (máx. 50 MB, bucket temporal <code>zenodo-uploads</code>)</label>
+                    <input type="file" id="ed-pub-pdf-file" accept="application/pdf" class="form-input">
+                    <small id="ed-pub-pdf-status" class="ed-form-hint"></small>
+                </div>
+
+                <div class="ed-form-actions">
+                    <button type="button" id="ed-form-reset-btn" class="btn-secondary">Limpiar</button>
+                    <button type="submit" id="ed-pub-save-btn" class="btn-primary"><i class="fa-solid fa-floppy-disk"></i> Guardar Ficha Editorial</button>
+                </div>
+            </form>
+        </div>
+
+        <div id="ed-tab-sync" class="editorial-subtab-panel">
+            <div class="ept-bento-card editorial-sync-card">
+                <h3><i class="fa-solid fa-landmark"></i> Importar Archivo Histórico desde Zenodo</h3>
+                <p>Consulta la comunidad oficial <code>epistecnologia</code> en Zenodo (CERN) e importa o vincula automáticamente todas las publicaciones que aún no existan en la base local.</p>
+                <button type="button" id="ed-sync-zenodo-btn" class="btn-primary">
+                    <i class="fa-solid fa-rotate"></i> Sincronizar Comunidad Zenodo
+                </button>
+                <p id="ed-sync-zenodo-result" class="ed-sync-result"></p>
+            </div>
+        </div>
+
+        <div id="ed-tab-inbox" class="editorial-subtab-panel">
+            <form id="ed-inbox-compose-form" class="ept-bento-card editorial-form-card">
+                <h3><i class="fa-solid fa-envelope-open-text"></i> Enviar Notificación a Bandeja Exclusiva de Autores</h3>
+                <div class="ed-form-grid-2">
+                    <div class="form-group">
+                        <label for="ed-inbox-scope">Alcance</label>
+                        <select id="ed-inbox-scope" class="form-input">
+                            <option value="direct">Autor específico</option>
+                            <option value="global">Anuncio global para todos los autores</option>
+                        </select>
+                    </div>
+                    <div class="form-group" id="ed-inbox-recipient-wrap">
+                        <label for="ed-inbox-recipient">Investigador destinatario</label>
+                        <select id="ed-inbox-recipient" class="form-input"></select>
+                    </div>
+                </div>
+
+                <div class="ed-form-grid-2">
+                    <div class="form-group">
+                        <label for="ed-inbox-category">Categoría</label>
+                        <select id="ed-inbox-category" class="form-input">
+                            <option value="editorial">Aviso Editorial</option>
+                            <option value="announcement">Anuncio General</option>
+                            <option value="doi_issued">Emisión DOI</option>
+                            <option value="system">Sistema</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="ed-inbox-title">Asunto *</label>
+                        <input type="text" id="ed-inbox-title" class="form-input" required placeholder="Ej: Nueva convocatoria Revista Epistecnología">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="ed-inbox-body">Mensaje *</label>
+                    <textarea id="ed-inbox-body" class="form-input" rows="4" required placeholder="Redacta el comunicado para el autor o la comunidad de autores..."></textarea>
+                </div>
+
+                <div class="ed-form-grid-2">
+                    <div class="form-group">
+                        <label for="ed-inbox-action-label">Texto del botón (Opcional)</label>
+                        <input type="text" id="ed-inbox-action-label" class="form-input" placeholder="Ej: Ver artículo / Ir a perfil">
+                    </div>
+                    <div class="form-group">
+                        <label for="ed-inbox-action-url">Enlace del botón (Opcional)</label>
+                        <input type="text" id="ed-inbox-action-url" class="form-input" placeholder="/doi/slug o https://...">
+                    </div>
+                </div>
+
+                <div class="ed-form-actions">
+                    <button type="submit" id="ed-inbox-send-btn" class="btn-primary">
+                        <i class="fa-solid fa-paper-plane"></i> Enviar Mensaje a Bandeja
+                    </button>
+                </div>
+            </form>
+        </div>
+    </template>
+
     <template id="bsky-connect-template">
         <div style="text-align: center; padding: 10px;">
             <i class="fa-brands fa-bluesky" style="font-size: 3rem; color: #0085ff; margin-bottom: 15px;"></i>
@@ -538,8 +768,10 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
     <script src="/js/main.js"></script>
     <script src="/js/r2-uploader.js"></script>
+    <script src="/inv/js/author-inbox.js"></script>
     <script src="/inv/js/workspace-nav.js"></script>
     <script type="module" src="/inv/js/dashboard-main.js"></script>
 </body>

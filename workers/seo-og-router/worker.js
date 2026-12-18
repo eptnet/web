@@ -3,10 +3,12 @@
 // Epistecnología (epistecnologia.com)
 //
 // Rutas gestionadas:
-//   - /l/<slug|id>  -> /sala-publica.html (Ágora / Sesiones Live)
-//   - /p/<slug>     -> /site.html         (Microsites de Proyectos)
-//   - /e/<slug>     -> /evento.html       (Eventos y Congresos)
-//   - /@<username>  -> /404.html          (Perfiles Públicos de Investigadores)
+//   - /l/<slug|id>  -> /sala-publica.html    (Ágora / Sesiones Live)
+//   - /p/<slug>     -> /site.html            (Microsites de Proyectos)
+//   - /e/<slug>     -> /evento.html          (Eventos y Congresos)
+//   - /@<username>  -> /404.html             (Perfiles Públicos de Investigadores)
+//   - /doi/<slug>   -> /doi-articulo.html    (Fichas DOI y metadatos Google Scholar)
+//   - /i/<token>    -> /invitacion-doi.html  (Invitaciones temporales de autores)
 //
 // Listo para copiar y pegar en Cloudflare Workers Dashboard (Module Syntax).
 // Variables opcionales en Workers Settings: SUPABASE_URL, SUPABASE_ANON_KEY, SITE_ORIGIN
@@ -23,6 +25,7 @@ const R2_FALLBACKS = {
     project: 'https://cdn.img.epistecnologia.com/assets/covers/portada-ept-web.jpg',
     event: 'https://cdn.img.epistecnologia.com/assets/covers/eptlive-rrss.jpg',
     profile: 'https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png',
+    doi: 'https://cdn.img.epistecnologia.com/assets/covers/portada-ept-web.jpg',
 };
 
 function escapeAttr(val) {
@@ -74,7 +77,7 @@ async function querySupabaseFirst(env, restPath) {
     return Array.isArray(rows) && rows.length > 0 ? rows[0] : null;
 }
 
-function buildMetaBlock({ title, description, image, url, type = 'website', twitterCard = 'summary_large_image' }) {
+function buildMetaBlock({ title, description, image, url, type = 'website', twitterCard = 'summary_large_image', extraHeadHtml = '' }) {
     const safeTitle = escapeAttr(title);
     const safeDesc = escapeAttr(description);
     const safeImg = escapeAttr(image);
@@ -96,19 +99,20 @@ function buildMetaBlock({ title, description, image, url, type = 'website', twit
     <meta name="twitter:title" content="${safeTitle}">
     <meta name="twitter:description" content="${safeDesc}">
     <meta name="twitter:image" content="${safeImg}">
+    ${extraHeadHtml}
     `;
 }
 
-async function serveRewrittenHtml(originUrl, targetPath, meta) {
+async function serveRewrittenHtml(originUrl, targetPath, meta, { cacheControl = 'public, max-age=120, s-maxage=300', removeCitationTags = false } = {}) {
     const templateUrl = new URL(targetPath, originUrl);
     const originRes = await fetch(templateUrl.toString(), {
         headers: { Accept: 'text/html' },
     });
 
-    // Forzamos HTTP 200 (crítico al servir /404.html para /@username ante bots OG)
+    // Forzamos HTTP 200 (crítico al servir /404.html o rutas dinámicas ante bots OG)
     const headers = new Headers(originRes.headers);
     headers.set('Content-Type', 'text/html; charset=utf-8');
-    headers.set('Cache-Control', 'public, max-age=120, s-maxage=300');
+    headers.set('Cache-Control', cacheControl);
 
     const baseResponse = new Response(originRes.body, {
         status: 200,
@@ -117,9 +121,12 @@ async function serveRewrittenHtml(originUrl, targetPath, meta) {
     });
 
     const metaHtml = buildMetaBlock(meta);
+    const removeSelector = removeCitationTags
+        ? 'title, meta[name="description"], meta[property^="og:"], meta[name^="twitter:"], link[rel="canonical"], meta[name^="citation_"], script[type="application/ld+json"]'
+        : 'title, meta[name="description"], meta[property^="og:"], meta[name^="twitter:"], link[rel="canonical"]';
 
     return new HTMLRewriter()
-        .on('title, meta[name="description"], meta[property^="og:"], meta[name^="twitter:"], link[rel="canonical"]', {
+        .on(removeSelector, {
             element(el) {
                 el.remove();
             },
@@ -323,6 +330,148 @@ export default {
             }
 
             return serveRewrittenHtml(url.origin, '/404.html', meta);
+        }
+
+        // ---------------------------------------------------------------------
+        // 5. FICHAS DOI Y METADATOS GOOGLE SCHOLAR: /doi/<slug>
+        // ---------------------------------------------------------------------
+        if (path.startsWith('/doi/')) {
+            const slug = safeSegment(path.slice(5).split('/')[0]);
+            if (!slug) return fetch(request);
+
+            let meta = {
+                title: 'Publicación con DOI — Epistecnología',
+                description: 'Epistecnología — Revista de divulgación científica y cultural (ISSN 3119-7108 · Depósito Legal N° 2025-10424).',
+                image: R2_FALLBACKS.doi,
+                url: `${siteOrigin}/doi/${encodeURIComponent(slug)}`,
+                type: 'article',
+                extraHeadHtml: '',
+            };
+
+            try {
+                const pub = await querySupabaseFirst(
+                    env,
+                    `doi_publications?slug=eq.${encodeURIComponent(slug)}&status=eq.published&select=slug,title,summary,cover_url,doi,zenodo_pdf_url,published_at,publication_year,authors,primary_author_name,license,keywords`
+                );
+
+                if (pub) {
+                    const canonicalUrl = `${siteOrigin}/doi/${encodeURIComponent(pub.slug || slug)}`;
+                    const authorsList = Array.isArray(pub.authors) && pub.authors.length > 0
+                        ? pub.authors.map((a) => (typeof a === 'string' ? a : a?.name)).filter(Boolean)
+                        : (pub.primary_author_name ? [pub.primary_author_name] : ['Epistecnología']);
+                    const pubDate = pub.published_at
+                        ? String(pub.published_at).slice(0, 10)
+                        : (pub.publication_year ? `${pub.publication_year}/01/01` : '');
+                    const desc = stripHtmlAndTruncate(
+                        pub.summary || `Artículo divulgativo en Epistecnología (ISSN 3119-7108). DOI: ${pub.doi || 'En emisión'}.`,
+                        200
+                    );
+                    const scholarTags = [
+                        `<meta name="citation_title" content="${escapeAttr(pub.title || 'Publicación Epistecnología')}">`,
+                        ...authorsList.map((name) => `<meta name="citation_author" content="${escapeAttr(name)}">`),
+                        pub.doi ? `<meta name="citation_doi" content="${escapeAttr(pub.doi)}">` : '',
+                        `<meta name="citation_journal_title" content="Epistecnología — Revista de divulgación científica y cultural">`,
+                        `<meta name="citation_issn" content="3119-7108">`,
+                        pubDate ? `<meta name="citation_publication_date" content="${escapeAttr(pubDate.replace(/-/g, '/'))}">` : '',
+                        pub.zenodo_pdf_url ? `<meta name="citation_pdf_url" content="${escapeAttr(pub.zenodo_pdf_url)}">` : '',
+                        `<meta name="citation_public_url" content="${escapeAttr(canonicalUrl)}">`,
+                    ].filter(Boolean).join('\n    ');
+
+                    const jsonLdObj = {
+                        '@context': 'https://schema.org',
+                        '@type': 'ScholarlyArticle',
+                        headline: pub.title || 'Publicación Epistecnología',
+                        description: desc,
+                        image: pub.cover_url || R2_FALLBACKS.doi,
+                        url: canonicalUrl,
+                        sameAs: pub.doi ? `https://doi.org/${pub.doi}` : canonicalUrl,
+                        identifier: pub.doi || pub.slug,
+                        datePublished: pubDate || undefined,
+                        inLanguage: 'es',
+                        author: authorsList.map((name) => ({ '@type': 'Person', name })),
+                        isPartOf: {
+                            '@type': 'Periodical',
+                            name: 'Epistecnología — Revista de divulgación científica y cultural',
+                            issn: '3119-7108',
+                        },
+                        publisher: {
+                            '@type': 'Organization',
+                            name: 'Epistecnología',
+                            url: siteOrigin,
+                        },
+                    };
+                    const safeJsonLd = JSON.stringify(jsonLdObj).replace(/</g, '\\u003c');
+
+                    meta = {
+                        title: `${pub.title || 'Publicación'} | Revista Epistecnología`,
+                        description: desc,
+                        image: pub.cover_url || R2_FALLBACKS.doi,
+                        url: canonicalUrl,
+                        type: 'article',
+                        extraHeadHtml: `${scholarTags}\n    <script type="application/ld+json">${safeJsonLd}</script>`,
+                    };
+                }
+            } catch (err) {
+                console.error('[seo-og-router] Error /doi/:', err);
+            }
+
+            return serveRewrittenHtml(url.origin, '/doi-articulo.html', meta, { removeCitationTags: true });
+        }
+
+        // ---------------------------------------------------------------------
+        // 6. INVITACIONES TEMPORALES DE AUTORES: /i/<token>
+        // ---------------------------------------------------------------------
+        if (path.startsWith('/i/')) {
+            const token = safeSegment(path.slice(3).split('/')[0]);
+            if (!token) return fetch(request);
+
+            let meta = {
+                title: 'Confirmación de Autoría y DOI Oficial | Epistecnología',
+                description: 'Confirma tus datos y licencia para emitir tu DOI oficial sin costo vía Zenodo (CERN) · ISSN 3119-7108 · Depósito Legal N° 2025-10424.',
+                image: R2_FALLBACKS.doi,
+                url: `${siteOrigin}/i/${encodeURIComponent(token)}`,
+                type: 'website',
+                extraHeadHtml: '<meta name="robots" content="noindex, nofollow">',
+            };
+
+            try {
+                const supabaseUrl = env?.SUPABASE_URL || DEFAULT_SUPABASE_URL;
+                const supabaseKey = env?.SUPABASE_ANON_KEY || DEFAULT_SUPABASE_ANON_KEY;
+                const fnRes = await fetch(`${supabaseUrl}/functions/v1/doi-invitation-api`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        apikey: supabaseKey,
+                        Authorization: `Bearer ${supabaseKey}`,
+                    },
+                    body: JSON.stringify({ action: 'get', token }),
+                });
+                if (fnRes.ok) {
+                    const data = await fnRes.json();
+                    const pub = data?.publication;
+                    const inv = data?.invitation;
+                    if (pub) {
+                        const authorHint = inv?.author_name ? `${inv.author_name}, confirma ` : 'Confirma ';
+                        meta = {
+                            title: `Invitación editorial: ${pub.title || 'Tu artículo en Epistecnología'}`,
+                            description: stripHtmlAndTruncate(
+                                `${authorHint}tu autoría para preservar tu artículo con DOI oficial en Zenodo (CERN) · ISSN 3119-7108. ${pub.summary || ''}`,
+                                200
+                            ),
+                            image: pub.cover_url || R2_FALLBACKS.doi,
+                            url: `${siteOrigin}/i/${encodeURIComponent(token)}`,
+                            type: 'article',
+                            extraHeadHtml: '<meta name="robots" content="noindex, nofollow">',
+                        };
+                    }
+                }
+            } catch (err) {
+                console.error('[seo-og-router] Error /i/:', err);
+            }
+
+            return serveRewrittenHtml(url.origin, '/invitacion-doi.html', meta, {
+                cacheControl: 'private, no-store, max-age=0',
+            });
         }
 
         // Resto de rutas: flujo normal de Cloudflare Pages

@@ -189,9 +189,12 @@
                     </div>
                 </div>
 
-                <div class="distribution-actions" style="margin-top: auto;">
-                    <button id="save-draft-btn" class="btn-secondary w-100 mb-2"><i class="fa-regular fa-floppy-disk"></i> Guardar Borrador</button>
+                <div class="distribution-actions" style="margin-top: auto; display: flex; flex-direction: column; gap: 0.55rem;">
+                    <button id="save-draft-btn" class="btn-secondary w-100"><i class="fa-regular fa-floppy-disk"></i> Guardar Borrador</button>
                     <button id="publish-btn" class="btn-publish w-100"><i class="fa-solid fa-paper-plane"></i> Publicar Ahora</button>
+                    <button type="button" id="request-doi-review-btn" class="btn-secondary w-100" style="border-color: var(--ept-accent); color: var(--ept-accent);">
+                        <i class="fa-solid fa-fingerprint"></i> Solicitar publicación y DOI oficial
+                    </button>
                 </div>
             </div>
         </aside>
@@ -212,6 +215,73 @@
                 </div>
             </div>
         </section>
+
+        <div id="doi-review-modal" style="display:none; position:fixed; inset:0; background:rgba(15,16,18,0.72); z-index:9998; justify-content:center; align-items:center; padding:16px; backdrop-filter:blur(4px);">
+            <div style="width:100%; max-width:600px; max-height:90vh; overflow-y:auto; background:var(--ept-surface, var(--color-surface, #fff)); color:var(--ept-text, var(--color-text-primary, #141413)); border:1px solid var(--ept-border-strong, var(--color-border)); border-radius:16px; padding:1.5rem; box-shadow:0 24px 48px rgba(0,0,0,0.35);">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:1rem; padding-bottom:0.85rem; border-bottom:1px solid var(--ept-border, var(--color-border));">
+                    <div>
+                        <h3 style="margin:0 0 4px; font-family:var(--ept-font-serif, Georgia, serif); font-size:1.3rem;">Solicitar Publicación y DOI Oficial</h3>
+                        <p style="margin:0; font-size:0.84rem; color:var(--ept-text-secondary, var(--color-text-secondary));">ISSN 3119-7108 (En línea) · Depósito Legal N° 2025-10424 · Preservación en Zenodo (CERN) e indexación OpenAIRE sin costo.</p>
+                    </div>
+                    <button type="button" id="doi-req-close-btn" style="background:none; border:none; font-size:1.5rem; color:var(--ept-text-muted); cursor:pointer; line-height:1;" aria-label="Cerrar">&times;</button>
+                </div>
+
+                <form id="doi-review-form" style="display:flex; flex-direction:column; gap:1rem;">
+                    <div class="form-group">
+                        <label for="doi-req-summary">Resumen / Abstract Editorial *</label>
+                        <textarea id="doi-req-summary" class="form-control" rows="4" required placeholder="Resume el aporte científico o cultural de este artículo..."></textarea>
+                    </div>
+
+                    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:0.85rem;">
+                        <div class="form-group">
+                            <label for="doi-req-license">Licencia Creative Commons *</label>
+                            <select id="doi-req-license" class="form-control">
+                                <option value="cc-by-4.0" selected>CC BY 4.0 (Recomendada)</option>
+                                <option value="cc-by-sa-4.0">CC BY-SA 4.0</option>
+                                <option value="cc-by-nc-4.0">CC BY-NC 4.0</option>
+                                <option value="cc-zero">CC0 1.0 Dominio Público</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="doi-req-keywords">Palabras clave (comas)</label>
+                            <input type="text" id="doi-req-keywords" class="form-control" placeholder="divulgación, ciencia abierta...">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="doi-req-cover-url">Portada del artículo (Cloudflare R2, opcional)</label>
+                        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                            <input type="url" id="doi-req-cover-url" class="form-control" style="flex:1; min-width:200px;" placeholder="https://cdn.img.epistecnologia.com/...">
+                            <input type="file" id="doi-req-cover-file" accept="image/jpeg,image/png,image/webp" style="display:none;">
+                            <button type="button" id="doi-req-cover-upload-btn" class="btn-secondary"><i class="fa-solid fa-cloud-arrow-up"></i> Subir</button>
+                        </div>
+                    </div>
+
+                    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:0.85rem;">
+                        <div class="form-group">
+                            <label for="doi-req-source-doi">DOI investigación original (Opcional)</label>
+                            <input type="text" id="doi-req-source-doi" class="form-control" placeholder="10.xxxx/...">
+                        </div>
+                        <div class="form-group">
+                            <label for="doi-req-source-url">URL fuente original (Opcional)</label>
+                            <input type="url" id="doi-req-source-url" class="form-control" placeholder="https://...">
+                        </div>
+                    </div>
+
+                    <label style="display:flex; align-items:flex-start; gap:8px; font-size:0.82rem; color:var(--ept-text-secondary); cursor:pointer;">
+                        <input type="checkbox" id="doi-req-consent" required style="margin-top:3px;">
+                        <span>Confirmo que soy autor(a) o coautor(a) autorizado(a) del manuscrito, acepto su publicación en acceso abierto bajo la licencia seleccionada y asumo responsabilidad por su contenido.</span>
+                    </label>
+
+                    <div id="doi-req-feedback" style="font-size:0.85rem; min-height:1.2em;"></div>
+
+                    <div style="display:flex; justify-content:flex-end; gap:0.65rem; flex-wrap:wrap;">
+                        <button type="button" id="doi-req-cancel-btn" class="btn-secondary">Cancelar</button>
+                        <button type="submit" id="doi-req-submit-btn" class="btn-primary"><i class="fa-solid fa-paper-plane"></i> Enviar a Revisión Editorial</button>
+                    </div>
+                </form>
+            </div>
+        </div>
 
         <div id="lightbox-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); z-index:9999; justify-content:center; align-items:center; flex-direction:column;">
             <span onclick="document.getElementById('lightbox-modal').style.display='none'" style="position:absolute; top:20px; right:30px; color:white; font-size:40px; cursor:pointer;">&times;</span>

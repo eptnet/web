@@ -184,6 +184,19 @@ const StudioApp = {
         document.getElementById('ai-generate-image-btn')?.addEventListener('click', () => this.callImageAI());
         document.getElementById('save-draft-btn')?.addEventListener('click', () => this.saveDraft(false));
         document.getElementById('publish-btn')?.addEventListener('click', () => this.handlePublish());
+        document.getElementById('request-doi-review-btn')?.addEventListener('click', () => this.openDoiReviewModal());
+        document.getElementById('doi-req-close-btn')?.addEventListener('click', () => this.closeDoiReviewModal());
+        document.getElementById('doi-req-cancel-btn')?.addEventListener('click', () => this.closeDoiReviewModal());
+        document.getElementById('doi-review-form')?.addEventListener('submit', (e) => this.submitDoiReview(e));
+        if (window.R2Uploader) {
+            window.R2Uploader.bindInputUploader({
+                fileInput: document.getElementById('doi-req-cover-file'),
+                urlInput: document.getElementById('doi-req-cover-url'),
+                triggerBtn: document.getElementById('doi-req-cover-upload-btn'),
+                folder: 'covers',
+                supabase: this.supabase,
+            });
+        }
 
         document.getElementById('active-project-select')?.addEventListener('change', (e) => {
             if(e.target.value) this.setProjectFocus(e.target.value);
@@ -865,6 +878,175 @@ const StudioApp = {
         } finally {
             publishButton.disabled = false;
             publishButton.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Publicar Ahora';
+        }
+    },
+
+    slugifyTitle(raw) {
+        const base = String(raw || 'articulo')
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-+|-+$/g, '')
+            .slice(0, 68);
+        return base || 'articulo-ept';
+    },
+
+    async openDoiReviewModal() {
+        if (!this.currentPost.projectId) {
+            alert('Selecciona primero un Proyecto Activo en la barra superior.');
+            return;
+        }
+        const title = document.getElementById('post-title')?.value.trim() || '';
+        if (!title) {
+            alert('Escribe un título para tu artículo antes de solicitar publicación y DOI.');
+            return;
+        }
+
+        const editorData = await this.editorInstance.save();
+        if (!editorData?.blocks?.length) {
+            alert('Redacta el contenido de tu artículo en el editor antes de enviarlo a revisión.');
+            return;
+        }
+
+        await this.saveDraft(true);
+
+        const modal = document.getElementById('doi-review-modal');
+        const summaryInput = document.getElementById('doi-req-summary');
+        const sourceDoiInput = document.getElementById('doi-req-source-doi');
+        const feedbackEl = document.getElementById('doi-req-feedback');
+        if (feedbackEl) feedbackEl.textContent = '';
+
+        if (summaryInput && !summaryInput.value.trim()) {
+            const firstTexts = editorData.blocks
+                .filter((b) => b.type === 'paragraph' && b.data?.text)
+                .slice(0, 2)
+                .map((b) => String(b.data.text).replace(/<[^>]*>/g, '').trim())
+                .filter(Boolean);
+            summaryInput.value = firstTexts.join(' ').slice(0, 420);
+        }
+
+        const projSelect = document.getElementById('active-project-select');
+        const projDoi = projSelect?.options[projSelect.selectedIndex]?.dataset?.doi || '';
+        if (sourceDoiInput && !sourceDoiInput.value.trim() && projDoi && projDoi !== 'null') {
+            sourceDoiInput.value = projDoi;
+        }
+
+        if (modal) modal.style.display = 'flex';
+    },
+
+    closeDoiReviewModal() {
+        const modal = document.getElementById('doi-review-modal');
+        if (modal) modal.style.display = 'none';
+    },
+
+    async submitDoiReview(e) {
+        e.preventDefault();
+        const btn = document.getElementById('doi-req-submit-btn');
+        const feedback = document.getElementById('doi-req-feedback');
+        const title = document.getElementById('post-title')?.value.trim() || 'Artículo de Divulgación';
+        const summary = document.getElementById('doi-req-summary')?.value.trim() || '';
+        const license = document.getElementById('doi-req-license')?.value || 'cc-by-4.0';
+        const keywordsRaw = document.getElementById('doi-req-keywords')?.value || '';
+        const coverUrl = document.getElementById('doi-req-cover-url')?.value.trim() || null;
+        const sourceDoi = document.getElementById('doi-req-source-doi')?.value.trim() || null;
+        const sourceUrl = document.getElementById('doi-req-source-url')?.value.trim() || null;
+        const consent = document.getElementById('doi-req-consent')?.checked;
+
+        if (!consent || !summary) {
+            if (feedback) {
+                feedback.style.color = '#dc2626';
+                feedback.textContent = 'Completa el resumen editorial y acepta la confirmación de autoría.';
+            }
+            return;
+        }
+
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Enviando...';
+        if (feedback) feedback.textContent = '';
+
+        try {
+            const editorData = await this.editorInstance.save();
+            const keywords = keywordsRaw.split(',').map((k) => k.trim()).filter(Boolean);
+            const authorOrcid = String(this.currentUserProfile?.orcid || '').replace(/^https?:\/\/orcid\.org\//i, '').trim() || null;
+            const authorName = this.currentUserProfile?.display_name || 'Investigador';
+
+            // Buscar si ya existe una ficha para este source_post_id
+            let existingPub = null;
+            if (this.currentPost.id) {
+                const { data: found } = await this.supabase
+                    .from('doi_publications')
+                    .select('id, slug, status')
+                    .eq('source_post_id', this.currentPost.id)
+                    .maybeSingle();
+                existingPub = found;
+            }
+
+            const slug = existingPub?.slug || `${this.slugifyTitle(title)}-${Date.now().toString(36).slice(-4)}`;
+            const payload = {
+                slug,
+                origin: 'platform_editor',
+                status: existingPub?.status === 'published' ? 'published' : 'pending_review',
+                title,
+                summary,
+                body_content: editorData,
+                cover_url: coverUrl,
+                publication_type: 'article',
+                keywords,
+                license,
+                authors: [{
+                    name: authorName,
+                    orcid: authorOrcid,
+                    user_id: this.userId,
+                    username: this.currentUserProfile?.username || '',
+                }],
+                primary_author_user_id: this.userId,
+                primary_author_name: authorName,
+                primary_author_orcid: authorOrcid,
+                source_doi: sourceDoi,
+                source_url: sourceUrl,
+                submitted_by: this.userId,
+                project_id: this.currentPost.projectId || null,
+                source_post_id: this.currentPost.id || null,
+            };
+
+            if (existingPub?.id) {
+                const { error: upErr } = await this.supabase
+                    .from('doi_publications')
+                    .update(payload)
+                    .eq('id', existingPub.id);
+                if (upErr) throw upErr;
+            } else {
+                const { error: insErr } = await this.supabase
+                    .from('doi_publications')
+                    .insert(payload);
+                if (insErr) throw insErr;
+            }
+
+            if (this.currentPost.id) {
+                await this.supabase
+                    .from('posts')
+                    .update({
+                        editorial_status: existingPub?.status === 'published' ? 'published' : 'pending_review',
+                        editorial_summary: summary,
+                        source_doi: sourceDoi,
+                        source_url: sourceUrl,
+                        license,
+                    })
+                    .eq('id', this.currentPost.id);
+            }
+
+            this.closeDoiReviewModal();
+            alert('✅ Tu artículo fue enviado a la Mesa Editorial para revisión y emisión de DOI oficial en Zenodo (CERN). Puedes seguir el estado desde Mi Perfil → Actividad y Analítica.');
+        } catch (err) {
+            console.error('Error enviando solicitud DOI:', err);
+            if (feedback) {
+                feedback.style.color = '#dc2626';
+                feedback.textContent = err?.message || 'No se pudo enviar la solicitud.';
+            }
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Enviar a Revisión Editorial';
         }
     }
 };

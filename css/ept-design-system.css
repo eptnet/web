@@ -791,6 +791,107 @@ body.ept-public-page img {
     color: var(--ept-accent);
 }
 
+.ept-public-page .login-provider-btn--orcid {
+    border-color: rgba(125, 162, 27, 0.45);
+}
+
+.ept-public-page .login-provider-btn--orcid i {
+    color: var(--ept-orcid);
+}
+
+.ept-auth-divider {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 1rem 0 0.85rem;
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--ept-text-muted);
+}
+
+.ept-auth-divider::before,
+.ept-auth-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--ept-border);
+}
+
+.ept-auth-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.35rem;
+    padding: 0.25rem;
+    border-radius: var(--ept-radius-sm);
+    background: var(--ept-surface-subtle);
+    margin-bottom: 0.85rem;
+}
+
+.ept-auth-tab {
+    border: none;
+    background: transparent;
+    color: var(--ept-text-secondary);
+    font-family: var(--ept-font-sans);
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 0.42rem 0.35rem;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.ept-auth-tab.is-active {
+    background: var(--ept-surface);
+    color: var(--ept-text);
+    box-shadow: var(--ept-shadow-xs);
+}
+
+.ept-auth-email-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+}
+
+.ept-auth-email-form input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0.66rem 0.85rem;
+    border-radius: var(--ept-radius-sm);
+    border: 1px solid var(--ept-border-strong);
+    background: var(--ept-bg);
+    color: var(--ept-text);
+    font-family: var(--ept-font-sans);
+    font-size: 0.88rem;
+}
+
+.ept-auth-forgot-link {
+    background: none;
+    border: none;
+    padding: 0;
+    font-size: 0.78rem;
+    color: var(--ept-accent);
+    font-weight: 600;
+    cursor: pointer;
+    align-self: flex-end;
+}
+
+.ept-auth-feedback {
+    font-size: 0.82rem;
+    line-height: 1.45;
+    min-height: 1.1em;
+    color: var(--ept-text-secondary);
+}
+
+.ept-auth-feedback.is-error {
+    color: var(--ept-danger);
+    font-weight: 600;
+}
+
+.ept-auth-feedback.is-ok {
+    color: var(--ept-success);
+    font-weight: 600;
+}
+
 #global-toast {
     position: fixed;
     top: auto !important;

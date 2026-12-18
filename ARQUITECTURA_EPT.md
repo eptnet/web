@@ -3,7 +3,7 @@
 > **Mapa vivo de producción** basado en auditoría directa de la rama `main`.  
 > **Proyecto Supabase:** `seyknzlheaxmwztkfxmk` (`https://seyknzlheaxmwztkfxmk.supabase.co`)  
 > **CDN Multimedia (Cloudflare R2):** `https://cdn.img.epistecnologia.com` (bucket `img-ept-cdn`, Worker `epistecnologia-r2-uploader`)  
-> **Service Worker oficial:** `/sw.js` (`ept-cache-v4-integral`)
+> **Service Worker oficial:** `/sw.js` (`ept-cache-v5-doi-orcid`)
 
 ---
 
@@ -20,14 +20,17 @@
 | `edu/index.html` | `/css/ept-design-system.css` | `/js/main.js`, `/js/ept-radio-player.js`, `/edu/js/campus.js` | — | Catálogo público de nano-cursos NOOC, matrícula, expediente del estudiante y puente OAuth Bluesky. |
 | `servicios.html` | `/css/ept-design-system.css` | `/js/main.js`, `/js/ept-radio-player.js` | — | Oferta institucional de servicios editoriales, producción multimedia y contacto directo. |
 | `app.html` | `/css/ept-design-system.css` | `/js/main.js`, `/js/ept-radio-player.js` | `/sw.js` | Hub PWA adaptativo (Modo Investigador con 6 accesos rápidos, `/@username` + ORCID/Bluesky; Modo Visitante táctil 2×2 + artículos `knowledge_base`; selector de inicio `ept_pwa_start_view` con escape `?hub=1`). |
+| `doi.html` | `/css/ept-design-system.css`, `/css/doi.css` | `/js/main.js`, `/js/ept-radio-player.js`, `/js/applive.js`, `/js/doi.js` | `/sw.js` | Catálogo público oficial DOI (`/doi`), búsqueda y filtros por formato/origen/año, sellos institucionales (`ISSN 3119-7108`, `Depósito Legal N° 2025-10424`, Zenodo/CERN, OpenAIRE). |
+| `doi-articulo.html` | `/css/ept-design-system.css`, `/css/doi-articulo.css` | `/js/main.js`, `/js/ept-radio-player.js`, `/js/applive.js`, `/js/doi-articulo.js` | `/sw.js` | Ficha editorial y SEO (`/doi/<slug>`): renderizado Editor.js o PDF Zenodo, citas APA 7 y BibTeX 1-clic, investigación fuente (`source_doi`/`source_url`), licencia CC y metadatos `citation_*` / `ScholarlyArticle`. |
+| `invitacion-doi.html` | `/css/ept-design-system.css`, `/css/invitacion-doi.css` | `/js/main.js`, `/js/invitacion-doi.js` | — | Landing temporal `/i/<token>` (`noindex`): previsualización de obra, confirmación de firma/ORCID ISO 7064 + licencia CC, timeline 3 pasos y reclamo automático de autoría tras acceso. |
 
 ### 1.2 Workspace del Investigador (Workspace Shell Unificado: `/inv/js/workspace-nav.js`)
 
 | Archivo HTML | Modo Shell | CSS Principal | JS Asociado | Flujos críticos que protege |
 | :--- | :--- | :--- | :--- | :--- |
-| `inv/dashboard.html` | `expanded` *(nativo)* | `/css/style.css`, `/inv/css/ept-workspace-tokens.css`, `/inv/css/dashboard.css` | `/js/main.js`, `/js/r2-uploader.js`, `/inv/js/workspace-nav.js`, `/inv/js/dashboard-main.js` *(y managers del dashboard)* | Panel central de proyectos, selección de proyecto activo, estado ORCID/Bluesky, secciones de Sesiones Live, Eventos, Cursos NOOC y herramientas Admin. |
-| `inv/profile.html` | `expanded` | `/inv/css/ept-workspace-tokens.css`, `/inv/css/profile.css` | `/js/main.js`, `/js/r2-uploader.js`, `/inv/js/workspace-nav.js`, `/inv/js/profile.js` | Edición de perfil público (`/@username`), avatar en R2, **Smart Sync ORCID**, publicación **EPT DOI / Zenodo** (`zenodo-uploads` + respaldo >50 MB), conexión **Bluesky OAuth** (`<template id="bsky-connect-template">`), invitaciones y gestión de proyectos. |
-| `inv/editor.html` | `drawer` | `/inv/css/ept-workspace-tokens.css`, `/inv/css/dashboard.css`, `/inv/css/editor.css` | `/js/r2-uploader.js`, `/inv/js/workspace-nav.js`, `/inv/js/editor.js` | Estudio de Creación de artículos y publicaciones sociales, bloqueador `isProgrammaticChange`, asistencia IA (`generate-text`/`generate-image`), envío editorial (solo revista) y bot/hilos Bluesky. |
+| `inv/dashboard.html` | `expanded` *(nativo)* | `/css/style.css`, `/inv/css/ept-workspace-tokens.css`, `/inv/css/dashboard.css` | `/js/main.js`, `/js/r2-uploader.js`, `/inv/js/author-inbox.js`, `/inv/js/workspace-nav.js`, `/inv/js/dashboard-main.js`, `/inv/js/manager-editorial.js`, `/inv/js/editorial-pdf.js` | Panel central de proyectos, selección de proyecto activo, estado ORCID/Bluesky, Sesiones Live, Eventos, Cursos NOOC y herramientas Admin (**Mesa Editorial DOI**, Comunidad, Contenido). |
+| `inv/profile.html` | `expanded` | `/inv/css/ept-workspace-tokens.css`, `/inv/css/profile.css` | `/js/main.js`, `/js/r2-uploader.js`, `/inv/js/author-inbox.js`, `/inv/js/workspace-nav.js`, `/inv/js/profile.js` | Edición de perfil público (`/@username`), avatar en R2, **Smart Sync ORCID** (auto-sync tras vínculo), publicación **EPT DOI / Zenodo** (`zenodo-uploads`, `source_doi`/`source_url`), **Bluesky OAuth**, **Bandeja de Autores**, actividad DOI e invitaciones. |
+| `inv/editor.html` | `drawer` | `/inv/css/ept-workspace-tokens.css`, `/inv/css/dashboard.css`, `/inv/css/editor.css` | `/js/r2-uploader.js`, `/inv/js/workspace-nav.js`, `/inv/js/editor.js` | Estudio de Creación de artículos y publicaciones sociales, bloqueador `isProgrammaticChange`, solicitud directa de publicación y DOI oficial (`doi_publications`), asistencia IA y bot/hilos Bluesky. |
 | `inv/microsite-editor.html` | `drawer` | `/inv/css/ept-workspace-tokens.css`, `/inv/css/style-editor.css` | `/js/r2-uploader.js`, `/inv/js/workspace-nav.js`, `/inv/js/quill-helper.js`, `/inv/js/microsite-editor.js` | Constructor guiado en 4 pasos de microsites (`projects.microsite_content`, `slug`, `template_style`, `color_palette`), Quill v2, imágenes en R2 y asistencia IA. |
 | `inv/event-editor.html` | `drawer` | `/inv/css/ept-workspace-tokens.css`, `/inv/css/event-editor.css` | `/js/r2-uploader.js`, `/inv/js/workspace-nav.js`, `/inv/js/quill-helper.js`, `/inv/js/event-editor.js` | Constructor guiado en 4 pasos de congresos/eventos (`events`, `event_editions`, `sessions`), 3 instancias Quill v2, ponentes y portadas en R2 (`folder: 'events'`). |
 | `inv/configurar-sesion.html` | `drawer` | `/inv/css/ept-workspace-tokens.css`, `/inv/css/configurar-sesion.css` | `/js/r2-uploader.js`, `/inv/js/workspace-nav.js`, `/inv/js/configurar-sesion.js` | Programación editorial claro/oscuro de sesiones en vivo, slugs `/l/<slug>`, YouTube Live (`create-youtube-live`), hilo automático Bluesky (`create-session-and-bsky-thread`) y portadas IA/R2. |
@@ -84,13 +87,16 @@
 | `update-viewer-count` | `sessions` | — | Actualiza contador de audiencia en sala pública (`--no-verify-jwt` para espectadores anónimos). |
 | `report-session` | `profiles`, `sessions` | `RESEND_API_KEY` | Frontend (`sala-publica.js`). Envía reporte de moderación de sesión por correo. |
 
-### 2.3 Identidad Académica ORCID y Preservación DOI (3 funciones)
+### 2.3 Identidad Académica ORCID, Auth y Preservación DOI (6 funciones)
 
 | Función | Tablas / Buckets | Secretos adicionales | Invocación / Cron / JWT |
 | :--- | :--- | :--- | :--- |
-| `verificar-orcid-code` | — | `ORCID_CLIENT_ID`, `ORCID_CLIENT_SECRET` | Intercambio OAuth ORCID desde `inv/profile.html`. |
+| `verificar-orcid-code` | — | `ORCID_CLIENT_ID`, `ORCID_CLIENT_SECRET` | Intercambio OAuth ORCID desde `inv/profile.html` (orígenes `epistecnologia.com`, `localhost:8788`, `127.0.0.1:8788`, `127.0.0.1:5500`). |
+| `orcid-auth-login` | `profiles`, `doi_author_invitations` | `ORCID_CLIENT_ID`, `ORCID_CLIENT_SECRET` | **Pública (`--no-verify-jwt`).** Inicia sesión o crea cuenta vía ORCID OAuth + `verifyOtp(magiclink)` con prueba HMAC-SHA256 si falta correo público. |
 | `get-orcid-works` | — | — | Frontend (`inv/js/profile.js`). Consulta obras públicas para Smart Sync ORCID. |
-| `create-zenodo-doi` | Tabla `projects`, Bucket privado `zenodo-uploads` | `ZENODO_API_TOKEN` | Frontend (`inv/js/profile.js`). Publicación y emisión de DOI oficial en Zenodo/CERN (JWT). |
+| `create-zenodo-doi` | `projects`, `doi_publications`, `doi_author_invitations`, `posts`, `author_inbox_messages`, Bucket `zenodo-uploads` | `ZENODO_API_TOKEN`, `RESEND_API_KEY` *(opcional)* | Frontend (`profile.js`, `manager-editorial.js`). Emite DOI oficial en Zenodo/CERN, admite `sourceDoi`/`sourceUrl`, aprobación admin y notificación automática en Bandeja (JWT). |
+| `sync-zenodo-community` | `doi_publications`, `profiles` | `ZENODO_API_TOKEN` *(opcional)* | Admin (`manager-editorial.js`). Importa registros de la comunidad `epistecnologia` en Zenodo (JWT admin). |
+| `doi-invitation-api` | `doi_author_invitations`, `doi_publications`, `profiles`, Bucket `zenodo-uploads` | `RESEND_API_KEY` | **Pública (`--no-verify-jwt`).** `get` / `confirm` (checksum ORCID ISO 7064) por token secreto; `send_email` validado por JWT admin. |
 
 ### 2.4 IA Generativa y Sincronización Editorial (4 funciones)
 
@@ -134,8 +140,12 @@
     - `/p/<slug>` → `/site.html` (`projects.microsite_content` con soporte de claves anidadas `seo.imageUrl` / `cover.imageUrl` / `cover.headline`)
     - `/e/<slug>` → `/evento.html` (`events.main_content` con `seo.imageUrl` / `cover_url`)
     - `/@<username>` → `/404.html` (HTTP 200 garantizado para bots sociales)
+    - `/doi/<slug>` → `/doi-articulo.html` (metadatos OG, Google Scholar `citation_*` y JSON-LD `ScholarlyArticle`)
+    - `/i/<token>` → `/invitacion-doi.html` (meta OG vía `doi-invitation-api` + `<meta name="robots" content="noindex, nofollow">` y `Cache-Control: private, no-store`)
+- **Tablas nuevas del sistema DOI y Bandeja de Autores (`feat/revista-doi-orcid-v2`):**
+  - `public.doi_publications`, `public.doi_author_invitations`, `public.author_inbox_messages`, `public.author_inbox_reads`, y RPC `public.claim_pending_author_records(p_token)`.
 - **Slugs de Sesiones (`public.sessions.slug`):** columna `slug text` con restricción de formato no-numérico e índice único parcial (`sessions_slug_unique_idx`), retrocompatible con `/l/<id>` y `/live.html?sesion=<id|slug>`.
-- **Redirecciones estáticas (`_redirects`):** `/yt`, `/revista`, `/suscribete`, `/in` (301 permanentes).
+- **Redirecciones estáticas (`_redirects`):** `/yt`, `/revista`, `/hemeroteca`, `/suscribete`, `/in` (301 permanentes) + reescrituras SPA `/doi`, `/doi/*`, `/i/*` (200).
 - **Cabeceras de seguridad:** políticas COOP/COEP gestionadas en Cloudflare Transform Rules (en sintonía con `credentialless="true"` en embeds).
 
 ---

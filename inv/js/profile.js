@@ -24,7 +24,32 @@ const ProfileApp = {
         this.applyTheme();
     },
 
+    escapeHtml(val) {
+        return String(val ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    },
+
     async handleUserSession() {
+        const pendingOrcidState = new URLSearchParams(window.location.search).get('state') || '';
+        if (window.__eptOrcidLoginInProgress || pendingOrcidState.startsWith('orcid_login:')) {
+            await new Promise((resolve) => {
+                if (!window.__eptOrcidLoginInProgress) {
+                    resolve();
+                    return;
+                }
+                const done = () => {
+                    window.removeEventListener('eptOrcidLoginDone', done);
+                    resolve();
+                };
+                window.addEventListener('eptOrcidLoginDone', done, { once: true });
+                setTimeout(done, 15000);
+            });
+        }
+
         const { data: { session } } = await this.supabase.auth.getSession();
         if (!session) {
             window.location.href = '/';
@@ -40,10 +65,15 @@ const ProfileApp = {
             return;
         }
         this.currentUserProfile = userProfile;
+        if (typeof window.runAuthorClaimCheck === 'function') {
+            await window.runAuthorClaimCheck(this.user);
+        }
+        this.showRecentClaimFeedback();
         // --- this.checkOnboarding(userProfile); ---
         this.checkSupportBanner();
         this.renderGamification(userProfile);
         this.loadManagementData(this.user.id);
+        window.AuthorInbox?.getUnreadCount(this.supabase, this.user.id);
         
         const urlParams = new URLSearchParams(window.location.search);
         const profileIdFromUrl = urlParams.get('id');
@@ -53,6 +83,26 @@ const ProfileApp = {
         
         this.addEventListeners();
         this.setupTabNavigation();
+
+        if (sessionStorage.getItem('ept_auto_sync_orcid') === '1' && userProfile?.orcid) {
+            sessionStorage.removeItem('ept_auto_sync_orcid');
+            this.handleSyncWorks({ silent: true });
+        }
+    },
+
+    showRecentClaimFeedback() {
+        const rawClaim = sessionStorage.getItem('ept_recent_claim');
+        if (!rawClaim) return;
+        sessionStorage.removeItem('ept_recent_claim');
+        try {
+            const claim = JSON.parse(rawClaim);
+            const count = Number(claim?.claimed_publications || claim?.claimed_invitations || 0);
+            if (count > 0 && window.showToast) {
+                window.showToast(`🎉 ¡Autoría vinculada! Reclamaste ${count} publicación(es) en Epistecnología DOI.`, 6500);
+            }
+        } catch {
+            // Ignorar JSON inválido
+        }
     },
 
     setupTabNavigation() {
@@ -71,6 +121,9 @@ const ProfileApp = {
                 this.renderInvitationsList();
             } else if (tabId === 'tab-identidad') { // Si se hace clic en ID Académico
                 this.loadAndRenderWorks(); // Cargamos y dibujamos los trabajos
+            } else if (tabId === 'tab-bandeja') {
+                const container = document.getElementById('author-inbox-container');
+                window.AuthorInbox?.renderInbox(container, this.supabase, this.user.id);
             }
         };
 
@@ -97,6 +150,8 @@ const ProfileApp = {
             'orcid': 'tab-identidad',
             'perfil': 'tab-perfil',
             'actividad': 'tab-gestion',
+            'bandeja': 'tab-bandeja',
+            'inbox': 'tab-bandeja',
             'membresias': 'tab-membresias',
             'servicios': 'tab-servicios',
         };
@@ -599,8 +654,13 @@ const ProfileApp = {
                     .eq('id', this.user.id);
 
                 if (updateError) throw updateError;
+
+                const pendingToken = sessionStorage.getItem('pending_doi_token') || null;
+                await this.supabase.rpc('claim_pending_author_records', { p_token: pendingToken }).catch(() => {});
+                if (pendingToken) sessionStorage.removeItem('pending_doi_token');
+                sessionStorage.setItem('ept_auto_sync_orcid', '1');
                 
-                alert("¡Cuenta de ORCID conectada con éxito! Tu rol ha sido actualizado a Investigador.");
+                if (window.showToast) window.showToast('¡ORCID conectado! Sincronizando tus obras...');
                 location.reload();
                 
             } catch(error) {
@@ -616,11 +676,13 @@ const ProfileApp = {
         else { alert("Cuenta de ORCID desconectada."); location.reload(); }
     },
 
-    async handleSyncWorks() {
+    async handleSyncWorks(opts = {}) {
+        const silent = Boolean(opts?.silent);
         const syncButton = document.getElementById('sync-orcid-works-btn');
-        if (!syncButton) return;
-        syncButton.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Sincronizando...';
-        syncButton.disabled = true;
+        if (syncButton) {
+            syncButton.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Sincronizando...';
+            syncButton.disabled = true;
+        }
 
         try {
             const { data: existingProjects, error: existingError } = await this.supabase
@@ -664,19 +726,26 @@ const ProfileApp = {
                 if (saveError) throw saveError;
                 
                 // --- LÓGICA MEJORADA: Actualizamos la UI sin recargar la página ---
-                alert(`Sincronización completada. Se encontraron y guardaron ${data.works?.length || 0} publicaciones.`);
+                const msg = `Sincronización ORCID completada (${data.works?.length || 0} obras).`;
+                if (silent && window.showToast) window.showToast(`✅ ${msg}`);
+                else alert(msg);
                 this.userWorks = null; // Forzamos a que se recarguen los datos en la siguiente llamada
                 await this.loadAndRenderWorks(); // Volvemos a cargar y dibujar la lista
 
             } else {
-                alert(`Sincronización completada. No se encontraron nuevas publicaciones en ORCID.`);
+                const emptyMsg = 'Sincronización completada. No se encontraron nuevas publicaciones en ORCID.';
+                if (silent && window.showToast) window.showToast(emptyMsg);
+                else alert(emptyMsg);
             }
 
         } catch (error) {
-            alert("Error al sincronizar las publicaciones: " + error.message);
+            if (silent && window.showToast) window.showToast(`Aviso ORCID: ${error.message}`);
+            else alert("Error al sincronizar las publicaciones: " + error.message);
         } finally {
-            syncButton.innerHTML = '<i class="fa-solid fa-sync"></i> Sincronizar desde ORCID';
-            syncButton.disabled = false;
+            if (syncButton) {
+                syncButton.innerHTML = '<i class="fa-solid fa-sync"></i> Sincronizar desde ORCID';
+                syncButton.disabled = false;
+            }
         }
     },
 
@@ -781,13 +850,21 @@ const ProfileApp = {
 
             // --- PASO 2: Recolectar todos los metadatos del formulario ---
             messageEl.textContent = 'Paso 2/3: Recopilando metadatos...';
+            const rawAuthors = document.getElementById('zenodo-authors').value || '';
+            const parsedAuthors = rawAuthors
+                .split(/[;\n]+/)
+                .map(name => name.trim())
+                .filter(Boolean);
+
             const metadata = {
                 title: document.getElementById('zenodo-title').value,
-                authors: document.getElementById('zenodo-authors').value.split('\n').map(name => name.trim()).filter(Boolean),
+                authors: parsedAuthors.length > 0 ? parsedAuthors : [this.currentUserProfile?.display_name || 'Autor'],
                 affiliations: document.getElementById('zenodo-affiliations').value,
                 description: document.getElementById('zenodo-description').value,
                 keywords: document.getElementById('zenodo-keywords').value.split(',').map(kw => kw.trim()).filter(Boolean),
                 relatedLink: document.getElementById('zenodo-related-link').value,
+                sourceDoi: document.getElementById('zenodo-source-doi')?.value.trim() || '',
+                sourceUrl: document.getElementById('zenodo-source-url')?.value.trim() || '',
                 license: document.getElementById('zenodo-license').value
             };
 
@@ -798,8 +875,11 @@ const ProfileApp = {
             });
 
             if (functionError) throw functionError;
-            
-            messageEl.textContent = `¡Éxito! Tu publicación tiene el DOI: ${data.doi}`;
+
+            const safeSlugUrl = data?.slug ? `/doi/${encodeURIComponent(data.slug)}` : '';
+            messageEl.innerHTML = safeSlugUrl
+                ? `¡Éxito! DOI generado: <strong>${this.escapeHtml ? this.escapeHtml(data.doi) : data.doi}</strong> · <a href="${safeSlugUrl}" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;">Ver ficha en /doi</a>`
+                : `¡Éxito! Tu publicación tiene el DOI: ${data.doi}`;
             messageEl.style.color = '#28a745';
             form.reset(); // Limpiamos el formulario
 
@@ -862,7 +942,7 @@ const ProfileApp = {
         const code = urlParams.get('code');
         const state = urlParams.get('state');
 
-        if (code && state) {
+        if (code && state && !state.startsWith('orcid_login:')) {
             window.history.replaceState({}, document.title, window.location.pathname);
             if (window.showToast) window.showToast("⏳ Finalizando conexión con Bluesky...");
 
@@ -1285,6 +1365,42 @@ const ProfileApp = {
                         </li>`;
                     }).join('');
                 } else { eventList.innerHTML = '<li style="text-align: center; color: #888; padding: 20px;">Sin eventos.</li>'; }
+
+                // 6. Lista Publicaciones DOI / Revista
+                const doiListEl = document.getElementById('manage-doi-list');
+                if (doiListEl) {
+                    const { data: doiPubs } = await this.supabase
+                        .from('doi_publications')
+                        .select('id, slug, title, status, doi, zenodo_url, created_at')
+                        .or(`primary_author_user_id.eq.${userId},submitted_by.eq.${userId}`)
+                        .order('created_at', { ascending: false });
+
+                    if (doiPubs && doiPubs.length > 0) {
+                        doiListEl.innerHTML = doiPubs.map((pub) => {
+                            const isPublished = pub.status === 'published' && pub.doi;
+                            const badge = isPublished
+                                ? `<span class="badge-status badge-published">DOI asignado</span>`
+                                : `<span class="badge-status badge-draft">En revisión / Esperando emisión de DOI</span>`;
+                            const date = new Date(pub.created_at).toLocaleDateString('es-ES', { month: 'short', day: 'numeric', year: 'numeric' });
+                            const doiLink = pub.doi ? `<a href="https://doi.org/${encodeURIComponent(pub.doi).replace(/%2F/g, '/')}" target="_blank" rel="noopener noreferrer" style="font-size:0.8rem;font-weight:600;color:var(--ept-accent);">${this.escapeHtml(pub.doi)}</a>` : '';
+                            const fichaHref = `/doi/${encodeURIComponent(pub.slug || pub.id)}`;
+                            return `
+                                <li class="manage-item">
+                                    <div class="manage-item-info">
+                                        <p class="manage-item-title" title="${this.escapeHtml(pub.title)}">${this.escapeHtml(pub.title)}</p>
+                                        <p class="manage-item-meta">${badge} <span>${date}</span> ${doiLink}</p>
+                                    </div>
+                                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                                        <a href="${fichaHref}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">Ver ficha</a>
+                                        ${pub.zenodo_url ? `<a href="${this.escapeHtml(pub.zenodo_url)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">Zenodo</a>` : ''}
+                                    </div>
+                                </li>
+                            `;
+                        }).join('');
+                    } else {
+                        doiListEl.innerHTML = '<li style="text-align:center; color:#888; padding:20px;">Aún no tienes publicaciones en el flujo editorial DOI.</li>';
+                    }
+                }
             } catch (error) { console.error("Error cargando el Centro de Mando:", error); }
         },
 };

@@ -9,6 +9,8 @@ export const Navigation = {
             'cursos': 'courses-section',
             'comunidad': 'community-section',
             'contenido': 'content-section',
+            'editorial': 'editorial-section',
+            'doi': 'editorial-section',
             'home': 'home-section',
         };
         const target = aliases[raw] || raw;
@@ -19,6 +21,7 @@ export const Navigation = {
             'courses-section',
             'community-section',
             'content-section',
+            'editorial-section',
         ]);
         return validSections.has(target) ? target : 'home-section';
     },
@@ -115,6 +118,13 @@ export const Navigation = {
                 const { CommunityManager } = await import('./manager-comunidad.js');
                 CommunityManager.init(window.App.supabase, window.App.userProfile);
                 CommunityManager.loadUsers(); // Cargamos la tabla al entrar
+            }
+        } else if (sectionId === 'editorial-section') {
+            if (window.App.isAdmin || window.App.userProfile.role === 'admin' || window.App.userProfile.is_admin === true) {
+                const { EditorialManager } = await import('./manager-editorial.js');
+                EditorialManager.init();
+            } else {
+                document.getElementById('editorial-section').innerHTML = '<h2><i class="fas fa-lock"></i> Acceso Denegado</h2><p>Esta sección solo está disponible para editores administradores.</p>';
             }
         }
     }

@@ -3,6 +3,8 @@ import { serve } from 'https://deno.land/std@0.177.0/http/server.ts'
 // Lista de orígenes permitidos para mayor seguridad
 const allowedOrigins = [
   'http://127.0.0.1:5500',
+  'http://localhost:8788',
+  'http://127.0.0.1:8788',
   'https://epistecnologia.com'
 ];
 

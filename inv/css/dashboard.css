@@ -1856,3 +1856,199 @@ body.dashboard-body {
         margin-left: 0 !important;
     }
 }
+
+/* =============================================================================
+ * 8. MESA EDITORIAL DOI (Admin)
+ * ============================================================================= */
+.editorial-subtabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.25rem;
+    padding-bottom: 0.85rem;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.editorial-subtab-btn {
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-text-secondary);
+    padding: 0.52rem 0.95rem;
+    border-radius: var(--ept-radius-pill, 9999px);
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    transition: all 0.16s ease;
+}
+
+.editorial-subtab-btn.active {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: #ffffff;
+}
+
+.editorial-subtab-panel {
+    display: none;
+}
+
+.editorial-subtab-panel.active {
+    display: block;
+}
+
+.editorial-filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-bottom: 1rem;
+}
+
+.editorial-filter-pill {
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-text-secondary);
+    padding: 0.35rem 0.8rem;
+    border-radius: var(--ept-radius-pill, 9999px);
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.editorial-filter-pill.active {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+    background: var(--ept-accent-soft);
+}
+
+.editorial-queue-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+}
+
+.ed-pub-card {
+    padding: 1.2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+}
+
+.ed-pub-card__top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.ed-pub-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    align-items: center;
+}
+
+.ed-pub-date {
+    font-size: 0.78rem;
+    color: var(--color-text-secondary);
+}
+
+.ed-pub-title {
+    margin: 0;
+    font-family: var(--ept-font-serif, Georgia, serif);
+    font-size: 1.15rem;
+    color: var(--color-text-primary);
+}
+
+.ed-pub-meta,
+.ed-pub-summary {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--color-text-secondary);
+    line-height: 1.48;
+}
+
+.ed-invite-strip {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.6rem 0.8rem;
+    border-radius: 8px;
+    background: var(--ept-surface-subtle);
+    border: 1px solid var(--color-border);
+    font-size: 0.8rem;
+}
+
+.ed-invite-actions,
+.ed-pub-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.btn-xs {
+    padding: 0.28rem 0.6rem !important;
+    font-size: 0.75rem !important;
+}
+
+.editorial-form-card,
+.editorial-sync-card {
+    padding: 1.4rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.ed-form-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.9rem;
+}
+
+.ed-form-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.9rem;
+}
+
+.ed-form-hint {
+    display: block;
+    margin-top: 0.35rem;
+    font-size: 0.78rem;
+    color: var(--color-text-secondary);
+}
+
+.ed-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+}
+
+.ed-sync-result {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--color-text-primary);
+}
+
+.ed-empty,
+.ed-loading {
+    padding: 2rem;
+    text-align: center;
+    color: var(--color-text-secondary);
+    background: var(--color-surface);
+    border: 1px dashed var(--color-border);
+    border-radius: 12px;
+}
+
+@media (max-width: 768px) {
+    .ed-form-grid-2,
+    .ed-form-grid-3 {
+        grid-template-columns: 1fr;
+    }
+}

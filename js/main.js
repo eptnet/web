@@ -166,10 +166,175 @@ document.addEventListener('DOMContentLoaded', () => {
                 authSection.innerHTML = `
                     <a href="#" data-provider="google" class="mobile-more-menu__item login-provider-btn"><i class="fa-brands fa-google"></i><span>Iniciar con Google</span></a>
                     <a href="#" data-provider="github" class="mobile-more-menu__item login-provider-btn"><i class="fa-brands fa-github"></i><span>Iniciar con GitHub</span></a>
+                    <a href="#" data-provider="orcid" class="mobile-more-menu__item login-provider-btn"><i class="fa-brands fa-orcid" style="color: var(--ept-orcid);"></i><span>Iniciar con ORCID</span></a>
+                    <a href="#" class="mobile-more-menu__item trigger-login-modal"><i class="fa-regular fa-envelope"></i><span>Acceder con correo</span></a>
                     <hr>
                 `;
             }
         };
+
+        // --- Modal de Acceso Unificado (Google, GitHub, ORCID y Correo) ---
+        const upgradeLoginModal = () => {
+            const modalBody = document.querySelector('#login-modal-overlay .modal-content');
+            if (!modalBody || modalBody.dataset.eptAuthUpgraded === 'true') return;
+            modalBody.dataset.eptAuthUpgraded = 'true';
+
+            modalBody.innerHTML = `
+                <p>Usa tu cuenta preferida para continuar. Al iniciar sesión podrás acceder a tu panel de investigador, validar tu ORCID y reclamar tus publicaciones DOI.</p>
+                <div class="login-options">
+                    <a href="#" class="login-provider-btn" data-provider="google">
+                        <i class="fa-brands fa-google"></i> Continuar con Google
+                    </a>
+                    <a href="#" class="login-provider-btn" data-provider="github">
+                        <i class="fa-brands fa-github"></i> Continuar con GitHub
+                    </a>
+                    <a href="#" class="login-provider-btn login-provider-btn--orcid" data-provider="orcid">
+                        <i class="fa-brands fa-orcid"></i> Continuar con ORCID
+                    </a>
+                </div>
+
+                <div class="ept-auth-divider">o accede con tu correo</div>
+
+                <div class="ept-auth-tabs" role="tablist">
+                    <button type="button" class="ept-auth-tab is-active" data-auth-mode="signin">Iniciar sesión</button>
+                    <button type="button" class="ept-auth-tab" data-auth-mode="signup">Crear cuenta</button>
+                    <button type="button" class="ept-auth-tab" data-auth-mode="magic">Enlace mágico</button>
+                </div>
+
+                <form id="ept-email-auth-form" class="ept-auth-email-form">
+                    <input type="text" id="ept-auth-name" placeholder="Nombre completo" style="display:none;">
+                    <input type="email" id="ept-auth-email" required placeholder="tu-correo@universidad.edu" autocomplete="email">
+                    <input type="password" id="ept-auth-password" placeholder="Contraseña (mín. 6 caracteres)" autocomplete="current-password">
+                    <button type="button" id="ept-auth-forgot-btn" class="ept-auth-forgot-link">¿Olvidaste tu contraseña?</button>
+                    <div id="ept-auth-feedback" class="ept-auth-feedback"></div>
+                    <button type="submit" id="ept-auth-submit-btn" class="ept-btn ept-btn--primary" style="width:100%;">Iniciar sesión</button>
+                </form>
+            `;
+
+            let authMode = 'signin';
+            const form = modalBody.querySelector('#ept-email-auth-form');
+            const nameInput = modalBody.querySelector('#ept-auth-name');
+            const emailInput = modalBody.querySelector('#ept-auth-email');
+            const passInput = modalBody.querySelector('#ept-auth-password');
+            const forgotBtn = modalBody.querySelector('#ept-auth-forgot-btn');
+            const submitBtn = modalBody.querySelector('#ept-auth-submit-btn');
+            const feedbackEl = modalBody.querySelector('#ept-auth-feedback');
+
+            const setFeedback = (msg, kind = '') => {
+                if (!feedbackEl) return;
+                feedbackEl.className = `ept-auth-feedback${kind ? ` ${kind}` : ''}`;
+                feedbackEl.textContent = msg || '';
+            };
+
+            modalBody.querySelectorAll('.ept-auth-tab').forEach((tab) => {
+                tab.addEventListener('click', () => {
+                    modalBody.querySelectorAll('.ept-auth-tab').forEach((t) => t.classList.remove('is-active'));
+                    tab.classList.add('is-active');
+                    authMode = tab.dataset.authMode || 'signin';
+                    setFeedback('');
+
+                    if (authMode === 'signup') {
+                        nameInput.style.display = 'block';
+                        passInput.style.display = 'block';
+                        passInput.required = true;
+                        passInput.autocomplete = 'new-password';
+                        forgotBtn.style.display = 'none';
+                        submitBtn.textContent = 'Crear cuenta';
+                    } else if (authMode === 'magic') {
+                        nameInput.style.display = 'none';
+                        passInput.style.display = 'none';
+                        passInput.required = false;
+                        forgotBtn.style.display = 'none';
+                        submitBtn.textContent = 'Enviar enlace mágico';
+                    } else {
+                        nameInput.style.display = 'none';
+                        passInput.style.display = 'block';
+                        passInput.required = true;
+                        passInput.autocomplete = 'current-password';
+                        forgotBtn.style.display = 'inline-block';
+                        submitBtn.textContent = 'Iniciar sesión';
+                    }
+                });
+            });
+
+            forgotBtn?.addEventListener('click', async () => {
+                const email = emailInput?.value.trim() || '';
+                if (!email) {
+                    setFeedback('Escribe primero tu correo para enviarte el enlace de recuperación.', 'is-error');
+                    return;
+                }
+                setFeedback('Enviando correo de recuperación...');
+                try {
+                    const { error } = await window.supabaseClient.auth.resetPasswordForEmail(email, {
+                        redirectTo: `${window.location.origin}/inv/profile.html`,
+                    });
+                    if (error) throw error;
+                    setFeedback('✅ Revisa tu correo para restablecer tu contraseña.', 'is-ok');
+                } catch (err) {
+                    setFeedback(err?.message || 'No se pudo enviar el correo de recuperación.', 'is-error');
+                }
+            });
+
+            form?.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const email = emailInput?.value.trim() || '';
+                const password = passInput?.value || '';
+                const fullName = nameInput?.value.trim() || '';
+                if (!email) return;
+
+                submitBtn.disabled = true;
+                const origLabel = submitBtn.textContent;
+                submitBtn.textContent = 'Procesando...';
+                setFeedback('');
+
+                try {
+                    const redirectTo = window.location.pathname.startsWith('/i/')
+                        ? window.location.href
+                        : `${window.location.origin}/inv/profile.html`;
+
+                    if (authMode === 'signup') {
+                        if (password.length < 6) throw new Error('La contraseña debe tener al menos 6 caracteres.');
+                        const { data, error } = await window.supabaseClient.auth.signUp({
+                            email,
+                            password,
+                            options: {
+                                emailRedirectTo: redirectTo,
+                                data: fullName ? { full_name: fullName } : undefined,
+                            },
+                        });
+                        if (error) throw error;
+                        if (data?.session) {
+                            setFeedback('✅ ¡Cuenta creada! Iniciando sesión...', 'is-ok');
+                            setTimeout(() => { window.location.href = '/inv/profile.html'; }, 500);
+                        } else {
+                            setFeedback('✅ Revisa tu bandeja de entrada para confirmar tu correo.', 'is-ok');
+                        }
+                    } else if (authMode === 'magic') {
+                        const { error } = await window.supabaseClient.auth.signInWithOtp({
+                            email,
+                            options: { emailRedirectTo: redirectTo },
+                        });
+                        if (error) throw error;
+                        setFeedback('✅ Te enviamos un enlace mágico a tu correo.', 'is-ok');
+                    } else {
+                        const { error } = await window.supabaseClient.auth.signInWithPassword({ email, password });
+                        if (error) throw error;
+                        setFeedback('✅ Sesión iniciada. Redirigiendo...', 'is-ok');
+                        document.getElementById('login-modal-overlay')?.classList.remove('is-visible');
+                        if (!window.location.pathname.startsWith('/inv/')) {
+                            window.location.href = '/inv/profile.html';
+                        }
+                    }
+                } catch (err) {
+                    setFeedback(err?.message || 'No se pudo completar el acceso.', 'is-error');
+                } finally {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = origLabel;
+                }
+            });
+        };
+
+        upgradeLoginModal();
 
         // Helper seguro para abrir el modal de acceso (sin depender de #login-modal-trigger)
         const openLoginModal = () => {
@@ -308,8 +473,152 @@ document.addEventListener('DOMContentLoaded', () => {
         };
         
         const handleOAuthLogin = async (provider) => {
+            if (provider === 'orcid') {
+                const ORCID_CLIENT_ID = 'APP-U2XLNHUBU73BN0VY';
+                const nonce = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()));
+                const state = `orcid_login:${nonce}`;
+                sessionStorage.setItem('orcid_login_state', state);
+                if (!window.location.pathname.startsWith('/inv/')) {
+                    sessionStorage.setItem('orcid_login_return_to', window.location.href);
+                }
+                const redirectUri = `${window.location.origin}/inv/profile.html`;
+                const authUrl = `https://orcid.org/oauth/authorize?client_id=${ORCID_CLIENT_ID}&response_type=code&scope=/authenticate&redirect_uri=${encodeURIComponent(redirectUri)}&state=${encodeURIComponent(state)}`;
+                window.location.href = authUrl;
+                return;
+            }
             const redirectTo = `${window.location.origin}/inv/profile.html`;
             await window.supabaseClient.auth.signInWithOAuth({ provider, options: { redirectTo } });
+        };
+        window.startAuthProvider = handleOAuthLogin;
+
+        const runAuthorClaimCheck = async (user) => {
+            if (!user?.id || !window.supabaseClient) return null;
+            const pendingToken = sessionStorage.getItem('pending_doi_token') || null;
+            const sessionFlag = `ept_claim_checked_${user.id}`;
+            if (!pendingToken && sessionStorage.getItem(sessionFlag)) return null;
+
+            try {
+                const { data, error } = await window.supabaseClient.rpc('claim_pending_author_records', {
+                    p_token: pendingToken,
+                });
+                if (error) return null;
+                sessionStorage.setItem(sessionFlag, '1');
+                if (pendingToken) sessionStorage.removeItem('pending_doi_token');
+
+                const pubCount = Number(data?.claimed_publications || 0);
+                const invCount = Number(data?.claimed_invitations || 0);
+                if (pubCount > 0 || invCount > 0) {
+                    sessionStorage.setItem('ept_recent_claim', JSON.stringify(data));
+                    if (window.showToast) {
+                        window.showToast(`🎉 Se vincularon ${pubCount || invCount} publicación(es) DOI a tu perfil de investigador.`, 6000);
+                    }
+                }
+                return data;
+            } catch (err) {
+                console.warn('[main.js] No se pudo verificar reclamo de autoría:', err);
+                return null;
+            }
+        };
+        window.runAuthorClaimCheck = runAuthorClaimCheck;
+
+        const promptOrcidEmailCompletion = (orcid, name, proof) => {
+            return new Promise((resolve) => {
+                const backdrop = document.createElement('div');
+                backdrop.style.cssText = 'position:fixed;inset:0;z-index:2200;background:rgba(15,16,18,0.72);display:flex;align-items:center;justify-content:center;padding:16px;';
+                backdrop.innerHTML = `
+                    <div style="width:100%;max-width:440px;background:var(--ept-surface,#fff);color:var(--ept-text,#141413);border:1px solid var(--ept-border-strong,#ccc);border-radius:16px;padding:1.4rem;box-shadow:0 20px 44px rgba(0,0,0,0.35);">
+                        <h3 style="margin:0 0 0.45rem;font-family:var(--ept-font-serif,Georgia,serif);">Completa tu acceso con ORCID</h3>
+                        <p style="margin:0 0 1rem;font-size:0.88rem;color:var(--ept-text-secondary,#4a4845);">
+                            Tu ORCID <strong>${orcid}</strong> no tiene un correo público visible. Ingresa el correo con el que deseas activar tu cuenta en Epistecnología.
+                        </p>
+                        <form id="orcid-email-prompt-form" style="display:flex;flex-direction:column;gap:0.75rem;">
+                            <input type="email" id="orcid-email-override-input" required placeholder="tu-correo@universidad.edu" style="padding:0.7rem 0.85rem;border:1px solid var(--ept-border-strong,#ccc);border-radius:8px;background:var(--ept-bg,#faf8f5);color:var(--ept-text,#141413);font-size:0.92rem;">
+                            <div id="orcid-email-prompt-err" style="font-size:0.82rem;color:#dc2626;"></div>
+                            <button type="submit" id="orcid-email-prompt-btn" class="ept-btn ept-btn--primary" style="width:100%;">Continuar con ORCID</button>
+                        </form>
+                    </div>
+                `;
+                document.body.appendChild(backdrop);
+
+                const form = backdrop.querySelector('#orcid-email-prompt-form');
+                form?.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const email = backdrop.querySelector('#orcid-email-override-input')?.value.trim();
+                    const errEl = backdrop.querySelector('#orcid-email-prompt-err');
+                    const btn = backdrop.querySelector('#orcid-email-prompt-btn');
+                    if (!email) return;
+                    btn.disabled = true;
+                    btn.textContent = 'Validando...';
+                    try {
+                        const { data, error } = await window.supabaseClient.functions.invoke('orcid-auth-login', {
+                            body: {
+                                orcid_session_proof: proof,
+                                email_override: email,
+                                pending_doi_token: sessionStorage.getItem('pending_doi_token') || null,
+                            },
+                        });
+                        if (error || data?.error || !data?.hashed_token) {
+                            throw new Error(data?.error || error?.message || 'No se pudo completar el acceso.');
+                        }
+                        backdrop.remove();
+                        resolve(data);
+                    } catch (err) {
+                        if (errEl) errEl.textContent = err?.message || 'Error al continuar.';
+                        btn.disabled = false;
+                        btn.textContent = 'Continuar con ORCID';
+                    }
+                });
+            });
+        };
+
+        const handleOrcidLoginCallback = async () => {
+            const params = new URLSearchParams(window.location.search);
+            const code = params.get('code');
+            const state = params.get('state') || '';
+            if (!code || !state.startsWith('orcid_login:')) return false;
+
+            window.__eptOrcidLoginInProgress = true;
+            window.history.replaceState({}, document.title, window.location.pathname);
+            if (window.showToast) window.showToast('⏳ Validando acceso con ORCID...');
+
+            try {
+                const { data, error } = await window.supabaseClient.functions.invoke('orcid-auth-login', {
+                    body: {
+                        authorization_code: code,
+                        redirect_uri: `${window.location.origin}${window.location.pathname}`,
+                        pending_doi_token: sessionStorage.getItem('pending_doi_token') || null,
+                    },
+                });
+                if (error || data?.error) throw new Error(data?.error || error?.message || 'Error autenticando con ORCID.');
+
+                let finalData = data;
+                if (data?.needs_email && data?.orcid_session_proof) {
+                    finalData = await promptOrcidEmailCompletion(data.orcid, data.name, data.orcid_session_proof);
+                }
+
+                if (!finalData?.hashed_token) throw new Error('No se recibió token de sesión de ORCID.');
+
+                const { data: verifyData, error: verifyErr } = await window.supabaseClient.auth.verifyOtp({
+                    token_hash: finalData.hashed_token,
+                    type: 'magiclink',
+                });
+                if (verifyErr) throw verifyErr;
+
+                const userObj = verifyData?.user || verifyData?.session?.user;
+                if (userObj) await runAuthorClaimCheck(userObj);
+                sessionStorage.removeItem('orcid_login_state');
+                sessionStorage.setItem('ept_auto_sync_orcid', '1');
+                if (window.showToast) window.showToast('✅ Sesión iniciada con ORCID.');
+                window.dispatchEvent(new CustomEvent('eptOrcidLoginDone', { detail: { ok: true } }));
+                return true;
+            } catch (err) {
+                console.error('[main.js] Error en callback orcid_login:', err);
+                if (window.showToast) window.showToast(`❌ ${err?.message || 'No se pudo iniciar sesión con ORCID.'}`, 6000);
+                window.dispatchEvent(new CustomEvent('eptOrcidLoginDone', { detail: { ok: false, error: err?.message } }));
+                return false;
+            } finally {
+                window.__eptOrcidLoginInProgress = false;
+            }
         };
 
         // --- Asignación de eventos ---
@@ -374,11 +683,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // --- Inicialización ---
         applyTheme(localStorage.getItem('theme') || 'light');
-        if (liveIconDesktop) liveIconDesktop.classList.add("is-live"); 
+        if (liveIconDesktop) liveIconDesktop.classList.add("is-live");
+
+        // Lanzamos el callback ORCID login antes de escuchar redirecciones
+        const orcidLoginPromise = handleOrcidLoginCallback();
 
         window.supabaseClient.auth.onAuthStateChange(async (_event, session) => {
              if (session?.user) {
                 showUserUI(session.user);
+                await runAuthorClaimCheck(session.user);
 
                 const pendingToken = sessionStorage.getItem('invitation_token');
                 if (pendingToken) {
@@ -393,15 +706,24 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             } else {
                 showGuestUI();
-                if (window.location.pathname.startsWith('/inv/')) {
-                    window.location.href = '/';
+                if (window.location.pathname.startsWith('/inv/') && !window.__eptOrcidLoginInProgress) {
+                    const pendingOrcidCallback = new URLSearchParams(window.location.search).get('state')?.startsWith('orcid_login:');
+                    if (!pendingOrcidCallback) {
+                        window.location.href = '/';
+                    }
                 }
             }
         });
 
         (async () => {
+            await orcidLoginPromise;
             const { data: { session } } = await window.supabaseClient.auth.getSession();
-            session?.user ? showUserUI(session.user) : showGuestUI();
+            if (session?.user) {
+                showUserUI(session.user);
+                await runAuthorClaimCheck(session.user);
+            } else {
+                showGuestUI();
+            }
             checkForUnreadNotifications();
         })();
 

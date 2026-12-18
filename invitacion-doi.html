@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Confirmación de Autoría y DOI Oficial | Epistecnología</title>
+    <meta name="theme-color" content="#b72a1e">
+
+    <link rel="icon" type="image/png" href="https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+
+    <link rel="stylesheet" href="/css/ept-design-system.css">
+    <link rel="stylesheet" href="/css/invitacion-doi.css">
+</head>
+<body class="ept-public-page inv-doi-body">
+
+    <header class="inv-header">
+        <div class="ept-container inv-header__inner">
+            <a href="/" class="ept-brand">
+                <img src="https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png" alt="Epistecnología">
+                <span class="ept-brand-wordmark">Epistecnología</span>
+            </a>
+
+            <div class="inv-header__actions">
+                <a href="/doi" class="inv-header-link">Catálogo DOI</a>
+                <button type="button" class="ept-icon-btn" id="theme-switcher-desktop" title="Cambiar tema claro / oscuro" aria-label="Cambiar tema">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <div id="global-toast" class="toast-hidden"></div>
+
+    <main class="inv-main">
+        <div class="ept-container inv-container">
+
+            <section id="inv-loading" class="inv-state-card">
+                <i class="fa-solid fa-spinner fa-spin"></i>
+                <p>Cargando invitación editorial oficial...</p>
+            </section>
+
+            <section id="inv-error" class="inv-state-card" style="display: none;">
+                <i class="fa-solid fa-link-slash"></i>
+                <h1>Invitación no disponible</h1>
+                <p id="inv-error-msg">El enlace ha expirado o no corresponde a una invitación válida.</p>
+                <a href="/doi" class="ept-btn ept-btn--primary">Explorar Epistecnología DOI</a>
+            </section>
+
+            <div id="inv-shell" class="inv-shell" style="display: none;">
+
+                <!-- Saludo + Sello Institucional -->
+                <section class="inv-hero-card">
+                    <span class="inv-kicker"><i class="fa-solid fa-award"></i> Mesa Editorial · Emisión DOI Sin Costo</span>
+                    <h1 id="inv-greeting-title">Hola, Autor/a</h1>
+                    <p class="inv-hero-lead">
+                        Tu artículo está preparado para su preservación permanente y emisión de <strong>DOI oficial sin costo</strong> en la comunidad de <strong>Epistecnología</strong> dentro de <strong>Zenodo (CERN)</strong>, con indexación en <strong>OpenAIRE</strong> para perdurar abierto por generaciones.
+                    </p>
+
+                    <div class="inv-authority-grid">
+                        <div class="inv-authority-item">
+                            <strong>Revista</strong>
+                            <span>Epistecnología — Revista de divulgación científica y cultural</span>
+                        </div>
+                        <div class="inv-authority-item">
+                            <strong>ISSN (En línea)</strong>
+                            <span>3119-7108</span>
+                        </div>
+                        <div class="inv-authority-item">
+                            <strong>Depósito Legal N°</strong>
+                            <span>2025-10424 (Biblioteca Nacional del Perú)</span>
+                        </div>
+                        <div class="inv-authority-item">
+                            <strong>Preservación</strong>
+                            <span>Zenodo (CERN) · OpenAIRE · Acceso Abierto</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Tarjeta clicable del artículo -->
+                <section class="inv-article-preview-card" aria-label="Vista previa del artículo">
+                    <a id="inv-article-cover-link" href="#" class="inv-preview-media">
+                        <img id="inv-article-cover" src="https://cdn.img.epistecnologia.com/assets/covers/portada-ept-web.jpg" alt="Portada del artículo">
+                        <span class="inv-preview-media__cta"><i class="fa-solid fa-eye"></i> Leer artículo / vista previa</span>
+                    </a>
+
+                    <div class="inv-preview-copy">
+                        <span class="inv-preview-tag" id="inv-origin-tag">Artículo en revisión editorial</span>
+                        <h2 id="inv-article-title">Título del artículo</h2>
+                        <p id="inv-article-summary"></p>
+
+                        <div class="inv-preview-links">
+                            <button type="button" id="inv-open-article-btn" class="ept-btn ept-btn--secondary ept-btn--sm">
+                                <i class="fa-solid fa-book-open"></i> Abrir artículo completo
+                            </button>
+                            <span class="inv-future-slug">
+                                <i class="fa-solid fa-link"></i> Enlace futuro: <strong id="inv-future-doi-url">/doi/...</strong>
+                            </span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Estado final si ya fue reclamado -->
+                <section id="inv-claimed-card" class="inv-claimed-card" style="display: none;">
+                    <div class="inv-claimed-badge"><i class="fa-solid fa-circle-check"></i> Proceso completado</div>
+                    <h2>¡Tu autoría y perfil ya están vinculados!</h2>
+                    <p>Tu obra y tu ficha académica ya forman parte del ecosistema Epistecnología.</p>
+                    <div class="inv-claimed-actions">
+                        <a id="inv-claimed-profile-link" href="/inv/profile.html" class="ept-btn ept-btn--primary">
+                            <i class="fa-solid fa-user"></i> Ver mi perfil público
+                        </a>
+                        <a id="inv-claimed-doi-link" href="/doi" class="ept-btn ept-btn--secondary">
+                            <i class="fa-solid fa-fingerprint"></i> Ver ficha DOI
+                        </a>
+                    </div>
+                </section>
+
+                <!-- Timeline interactivo de 3 pasos -->
+                <section id="inv-timeline" class="inv-timeline" aria-label="Pasos para completar tu publicación con DOI">
+
+                    <!-- PASO 1: CONFIRMACIÓN -->
+                    <article id="inv-step-1" class="inv-step is-active">
+                        <div class="inv-step-head">
+                            <span class="inv-step-num" id="inv-step1-num">1</span>
+                            <div>
+                                <h3>Confirma tu firma, afiliación, ORCID y licencia</h3>
+                                <p>Verifica cómo aparecerá tu crédito académico en Zenodo, Google Scholar y Epistecnología.</p>
+                            </div>
+                        </div>
+
+                        <form id="inv-confirm-form" class="inv-confirm-form">
+                            <div class="inv-form-grid-2">
+                                <div class="inv-field">
+                                    <label for="inv-author-name">Nombre y firma académica *</label>
+                                    <input type="text" id="inv-author-name" required placeholder="Nombre y Apellidos">
+                                    <small class="inv-hint">Te recomendamos usar la misma firma con la que figuras en ORCID.</small>
+                                </div>
+                                <div class="inv-field">
+                                    <label for="inv-author-affiliation">Afiliación / Institución (Opcional)</label>
+                                    <input type="text" id="inv-author-affiliation" placeholder="Universidad, centro o divulgación independiente">
+                                </div>
+                            </div>
+
+                            <div class="inv-form-grid-2">
+                                <div class="inv-field">
+                                    <label for="inv-author-orcid">ORCID iD (Opcional, formato 0000-0000-0000-0000)</label>
+                                    <div class="inv-orcid-input-row">
+                                        <input type="text" id="inv-author-orcid" placeholder="0000-0002-1825-0097" maxlength="37">
+                                        <button type="button" id="inv-verify-orcid-btn" class="ept-btn ept-btn--secondary ept-btn--sm">
+                                            <i class="fa-brands fa-orcid" style="color: var(--ept-orcid);"></i> Validar ORCID
+                                        </button>
+                                    </div>
+                                    <small id="inv-orcid-status" class="inv-hint">
+                                        <a href="https://orcid.org/register" target="_blank" rel="noopener noreferrer">¿No tienes ORCID? Créalo gratis aquí en 2 minutos</a>
+                                    </small>
+                                </div>
+
+                                <div class="inv-field">
+                                    <label for="inv-consent-license">Licencia Creative Commons *</label>
+                                    <select id="inv-consent-license" required>
+                                        <option value="cc-by-4.0">CC BY 4.0 — Atribución Internacional (Recomendada)</option>
+                                        <option value="cc-by-sa-4.0">CC BY-SA 4.0 — Atribución-CompartirIgual</option>
+                                        <option value="cc-by-nc-4.0">CC BY-NC 4.0 — Atribución-NoComercial</option>
+                                        <option value="cc-zero">CC0 1.0 — Dominio Público</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <label class="inv-consent-box">
+                                <input type="checkbox" id="inv-consent-checkbox" required>
+                                <span>
+                                    Autorizo a <strong>Epistecnología</strong> a preservar y publicar mi artículo en acceso abierto con DOI en <strong>Zenodo (CERN)</strong> bajo la licencia Creative Commons seleccionada. Entiendo que el contenido y opiniones del texto son responsabilidad exclusiva de sus autores.
+                                </span>
+                            </label>
+
+                            <div id="inv-confirm-feedback" class="inv-feedback"></div>
+
+                            <div class="inv-step-actions">
+                                <button type="submit" id="inv-confirm-submit-btn" class="ept-btn ept-btn--primary">
+                                    <i class="fa-solid fa-check"></i> Confirmar Autoría y Licencia
+                                </button>
+                            </div>
+                        </form>
+                    </article>
+
+                    <!-- PASO 2: EMISIÓN DE DOI -->
+                    <article id="inv-step-2" class="inv-step">
+                        <div class="inv-step-head">
+                            <span class="inv-step-num" id="inv-step2-num">2</span>
+                            <div>
+                                <h3>Emisión oficial del DOI por nuestro equipo editorial</h3>
+                                <p id="inv-step2-desc">Una vez confirmados tus datos, el equipo editorial generará tu registro permanente en Zenodo (CERN).</p>
+                            </div>
+                        </div>
+
+                        <div id="inv-step2-body" class="inv-step2-body"></div>
+                    </article>
+
+                    <!-- PASO 3: ACTIVACIÓN DE PERFIL -->
+                    <article id="inv-step-3" class="inv-step">
+                        <div class="inv-step-head">
+                            <span class="inv-step-num" id="inv-step3-num">3</span>
+                            <div>
+                                <h3>Activa tu perfil de investigador en Epistecnología</h3>
+                                <p>Reclama automáticamente esta publicación y desbloquea todas las herramientas gratuitas de la plataforma.</p>
+                            </div>
+                        </div>
+
+                        <ul class="inv-benefits-list">
+                            <li><i class="fa-solid fa-check"></i> Tu vitrina académica permanente <code>epistecnologia.com/@usuario</code>.</li>
+                            <li><i class="fa-solid fa-check"></i> Sincronización automática con ORCID (Smart Sync), microsites, eventos y cursos NOOC.</li>
+                            <li><i class="fa-solid fa-check"></i> Bandeja de entrada editorial directa y acceso a la Comunidad científica.</li>
+                        </ul>
+
+                        <div id="inv-auth-cta-grid" class="inv-auth-cta-grid">
+                            <button type="button" class="ept-btn ept-btn--primary inv-auth-trigger" data-auth-provider="orcid">
+                                <i class="fa-brands fa-orcid"></i> Continuar con ORCID
+                            </button>
+                            <button type="button" class="ept-btn ept-btn--secondary inv-auth-trigger" data-auth-provider="google">
+                                <i class="fa-brands fa-google"></i> Continuar con Google
+                            </button>
+                            <button type="button" class="ept-btn ept-btn--secondary inv-auth-trigger" data-auth-provider="github">
+                                <i class="fa-brands fa-github"></i> Continuar con GitHub
+                            </button>
+                            <button type="button" class="ept-btn ept-btn--secondary" id="inv-open-email-auth-btn">
+                                <i class="fa-regular fa-envelope"></i> Acceder con correo
+                            </button>
+                        </div>
+                    </article>
+
+                </section>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal de lectura previa para artículos nacidos en Editor.js -->
+    <div id="inv-reader-modal" class="inv-modal-backdrop" style="display: none;">
+        <div class="inv-modal-dialog">
+            <div class="inv-modal-head">
+                <h3 id="inv-reader-title">Vista previa del artículo</h3>
+                <button type="button" id="inv-reader-close" class="modal-close-btn" aria-label="Cerrar">&times;</button>
+            </div>
+            <div id="inv-reader-body" class="inv-modal-body"></div>
+        </div>
+    </div>
+
+    <!-- Modal de Acceso unificado reutilizado por main.js -->
+    <div id="login-modal-overlay" class="modal-overlay">
+        <div class="modal login-modal">
+            <header class="modal-header">
+                <h2>Accede a Epistecnología</h2>
+                <button id="login-modal-close-btn" class="modal-close-btn" aria-label="Cerrar">&times;</button>
+            </header>
+            <main class="modal-content">
+                <p>Usa tu cuenta preferida para reclamar tu autoría y activar tu perfil de investigador.</p>
+                <div class="login-options">
+                    <a href="#" class="login-provider-btn" data-provider="google">
+                        <i class="fa-brands fa-google"></i> Continuar con Google
+                    </a>
+                    <a href="#" class="login-provider-btn" data-provider="github">
+                        <i class="fa-brands fa-github"></i> Continuar con GitHub
+                    </a>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="/js/main.js"></script>
+    <script src="/js/invitacion-doi.js"></script>
+</body>
+</html>

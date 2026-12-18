@@ -1,12 +1,12 @@
 // =============================================================================
 // Service Worker — Epistecnología PWA (/sw.js)
-// - Versión: ept-cache-v4-integral (purga inmediata de cachés anteriores)
+// - Versión: ept-cache-v5-doi-orcid (purga inmediata de cachés anteriores)
 // - Estrategia Network-First para documentos HTML, CSS y JS del mismo origen
-// - Nunca cachea Supabase, APIs externas, OAuth ni peticiones no-GET
+// - Nunca cachea Supabase, APIs externas, OAuth, invitaciones /i/* ni peticiones no-GET
 // - Cero interceptores legados de proxy de imágenes externas
 // =============================================================================
 
-const CACHE_NAME = 'ept-cache-v4-integral';
+const CACHE_NAME = 'ept-cache-v5-doi-orcid';
 
 // 1. Instalación: activación inmediata sin esperar cierre de pestañas previas
 self.addEventListener('install', () => {
@@ -45,7 +45,8 @@ function shouldBypassCache(request) {
         url.searchParams.has('state') ||
         url.searchParams.has('access_token') ||
         url.pathname.startsWith('/api/') ||
-        url.pathname.startsWith('/functions/')
+        url.pathname.startsWith('/functions/') ||
+        url.pathname.startsWith('/i/')
     ) {
         return true;
     }

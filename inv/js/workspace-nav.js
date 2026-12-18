@@ -36,7 +36,7 @@
             label: 'Mi Espacio',
             items: [
                 { key: 'dashboard', label: 'Dashboard',           href: '/inv/dashboard.html',                        icon: 'fa-solid fa-table-columns' },
-                { key: 'profile',   label: 'Mi Perfil',           href: '/inv/profile.html',                          icon: 'fa-solid fa-id-card' },
+                { key: 'profile',   label: 'Mi Perfil',           href: '/inv/profile.html',                          icon: 'fa-solid fa-id-card', badgeAttr: 'data-ws-inbox-badge="true"' },
                 { key: 'studio',    label: 'Sesiones Live',       href: '/inv/dashboard.html?section=studio-section', icon: 'fa-solid fa-podcast' },
                 { key: 'events',    label: 'Eventos',             href: '/inv/dashboard.html?section=events-section', icon: 'fa-solid fa-calendar-day' },
                 { key: 'courses',   label: 'Cursos NOOC',         href: '/inv/dashboard.html?section=courses-section', icon: 'fa-solid fa-graduation-cap' },
@@ -64,6 +64,7 @@
             adminOnly: true,
             id: 'ept-ws-admin-group',
             items: [
+                { key: 'admin-editorial', label: 'Mesa Editorial DOI', href: '/inv/dashboard.html?section=editorial-section', icon: 'fa-solid fa-fingerprint' },
                 { key: 'admin-community', label: 'Comunidad Admin', href: '/inv/dashboard.html?section=community-section', icon: 'fa-solid fa-users-gear' },
                 { key: 'admin-content',   label: 'Contenido Admin', href: '/inv/dashboard.html?section=content-section',   icon: 'fa-solid fa-photo-film' },
             ],
@@ -183,6 +184,10 @@
             if (adminGroup) {
                 adminGroup.style.display = isAdmin ? 'flex' : 'none';
             }
+
+            if (global.AuthorInbox && typeof global.AuthorInbox.getUnreadCount === 'function') {
+                global.AuthorInbox.getUnreadCount(supabase, session.user.id);
+            }
         } catch (err) {
             console.warn('[WorkspaceNav] No se pudo hidratar usuario:', err);
         }
@@ -212,10 +217,11 @@
                 const activeClass = isActive ? ' is-active' : '';
                 const targetAttrs = item.external ? ' target="_blank" rel="noopener noreferrer"' : '';
                 const publicAttr = item.isPublicLink ? ' data-ws-public-link="true"' : '';
+                const badgeHtml = item.badgeAttr ? ` <span class="ept-badge ept-badge--accent" ${item.badgeAttr} style="display:none;margin-left:auto;font-size:0.7rem;padding:1px 6px;">0</span>` : '';
                 return `
                     <a href="${item.href}" class="ept-ws-link${activeClass}" title="${item.label}"${targetAttrs}${publicAttr}>
                         <i class="${item.icon}"></i>
-                        <span>${item.label}</span>
+                        <span>${item.label}</span>${badgeHtml}
                     </a>
                 `;
             }).join('');
