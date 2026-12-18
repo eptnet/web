@@ -1,12 +1,12 @@
 // =============================================================================
 // Service Worker — Epistecnología PWA (/sw.js)
-// - Versión: ept-cache-v5-doi-orcid (purga inmediata de cachés anteriores)
+// - Versión: ept-cache-v6-doi-theme-fix (purga inmediata de cachés anteriores)
 // - Estrategia Network-First para documentos HTML, CSS y JS del mismo origen
 // - Nunca cachea Supabase, APIs externas, OAuth, invitaciones /i/* ni peticiones no-GET
 // - Cero interceptores legados de proxy de imágenes externas
 // =============================================================================
 
-const CACHE_NAME = 'ept-cache-v5-doi-orcid';
+const CACHE_NAME = 'ept-cache-v6-doi-theme-fix';
 
 // 1. Instalación: activación inmediata sin esperar cierre de pestañas previas
 self.addEventListener('install', () => {

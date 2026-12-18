@@ -47,7 +47,9 @@ const NoocRoom = {
 
         const toggle = () => {
             const nextDark = !document.body.classList.contains('dark-theme');
+            document.documentElement.classList.toggle('dark-theme', nextDark);
             document.body.classList.toggle('dark-theme', nextDark);
+            document.documentElement.setAttribute('data-theme', nextDark ? 'dark' : 'light');
             localStorage.setItem('theme', nextDark ? 'dark' : 'light');
             syncIcons();
         };

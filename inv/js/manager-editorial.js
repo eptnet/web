@@ -203,7 +203,10 @@ export const EditorialManager = {
             const authorLabel = pub.primary_author_name || 'Sin autor principal';
             const orcidLabel = pub.primary_author_orcid ? ` · ORCID ${pub.primary_author_orcid}` : '';
             const hasPdf = Boolean(pub.pdf_storage_path || pub.origin === 'platform_editor');
-            const detailUrl = `/doi/${encodeURIComponent(pub.slug || pub.id)}`;
+            const isStaticLocalPort = (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost') && window.location.port === '5500';
+            const detailUrl = isStaticLocalPort
+                ? `/doi-articulo.html?slug=${encodeURIComponent(pub.slug || pub.id)}`
+                : `/doi/${encodeURIComponent(pub.slug || pub.id)}`;
 
             let inviteHtml = '';
             if (inv) {

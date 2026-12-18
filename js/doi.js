@@ -15,7 +15,7 @@
 
     const ORIGIN_LABELS = {
         platform_editor: 'Revista Plataforma',
-        substack_pdf: 'Revista Substack',
+        substack_pdf: 'Edición en Revista',
         profile_direct: 'Depósito Directo',
         zenodo_sync: 'Archivo Zenodo',
     };
@@ -56,6 +56,32 @@
             .normalize('NFD')
             .replace(/[\u0300-\u036f]/g, '')
             .toLowerCase();
+    }
+
+    function getCoverToneIndex(seed) {
+        const str = String(seed || 'ept-doi');
+        let hash = 2166136261;
+        for (let i = 0; i < str.length; i += 1) {
+            hash ^= str.charCodeAt(i);
+            hash = Math.imul(hash, 16777619);
+        }
+        return (hash >>> 0) % 6;
+    }
+
+    function getCoverFormatLabel(pub) {
+        const assetUrl = String(pub?.zenodo_pdf_url || '').split('?')[0].toLowerCase();
+        if (/\.(mp3|wav|ogg|m4a)$/.test(assetUrl)) return 'Audio';
+        return TYPE_LABELS[pub?.publication_type] || 'Artículo';
+    }
+
+    function buildEditorialCoverInnerHtml(badgeLabel, title) {
+        return `
+            <div class="ept-editorial-cover__top">
+                <span class="ept-editorial-cover__badge">${escapeHtml(badgeLabel || 'Artículo')}</span>
+                <span class="ept-editorial-cover__stamp">Epistecnología · DOI</span>
+            </div>
+            <span class="ept-editorial-cover__title">${escapeHtml(title || 'Publicación')}</span>
+        `;
     }
 
     function extractAuthors(pub) {
@@ -145,8 +171,11 @@
 
         if (emptyEl) emptyEl.style.display = 'none';
 
+        const isStaticLocalPort = (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost') && window.location.port === '5500';
+
         grid.innerHTML = filtered.map((pub) => {
-            const detailUrl = `/doi/${encodeURIComponent(pub.slug || pub.id)}`;
+            const key = encodeURIComponent(pub.slug || pub.id);
+            const detailUrl = isStaticLocalPort ? `/doi-articulo.html?slug=${key}` : `/doi/${key}`;
             const safeCover = safeHttpUrl(pub.cover_url);
             const typeLabel = TYPE_LABELS[pub.publication_type] || 'Artículo';
             const originLabel = ORIGIN_LABELS[pub.origin] || 'Revista';
@@ -166,12 +195,11 @@
                 ? `<a class="doi-orcid-mini" href="${escapeAttr(orcidUrl)}" target="_blank" rel="noopener noreferrer" title="Perfil ORCID verificado"><i class="fa-brands fa-orcid"></i></a>`
                 : '';
 
+            const toneIdx = getCoverToneIndex(pub.slug || pub.id || pub.title);
+            const coverBadge = getCoverFormatLabel(pub);
             const mediaHtml = safeCover
-                ? `<a href="${escapeAttr(detailUrl)}"><img src="${escapeAttr(safeCover)}" alt="${escapeAttr(pub.title || 'Publicación DOI')}" loading="lazy"></a>`
-                : `<a href="${escapeAttr(detailUrl)}" class="doi-card-fallback">
-                        <span class="doi-card-fallback__issn">ISSN 3119-7108 · ${escapeHtml(originLabel)}</span>
-                        <span class="doi-card-fallback__title">${escapeHtml(pub.title || 'Publicación')}</span>
-                   </a>`;
+                ? `<a href="${escapeAttr(detailUrl)}" class="doi-card-media-link" data-cover-tone="${toneIdx}" data-cover-badge="${escapeAttr(coverBadge)}" data-cover-title="${escapeAttr(pub.title || 'Publicación')}"><img src="${escapeAttr(safeCover)}" alt="${escapeAttr(pub.title || 'Publicación DOI')}" loading="lazy"></a>`
+                : `<a href="${escapeAttr(detailUrl)}" class="ept-editorial-cover ept-cover-tone-${toneIdx}">${buildEditorialCoverInnerHtml(coverBadge, pub.title)}</a>`;
 
             const doiUrl = pub.doi ? `https://doi.org/${encodeURIComponent(pub.doi).replace(/%2F/g, '/')}` : '';
 
@@ -272,6 +300,19 @@
             if (year) year.value = 'all';
             renderCatalog();
         });
+
+        document.getElementById('doi-catalog-grid')?.addEventListener('error', (event) => {
+            const img = event.target;
+            if (!img || img.tagName !== 'IMG') return;
+            const link = img.closest('.doi-card-media-link');
+            if (!link) return;
+            const toneIdx = Number(link.dataset.coverTone) || 0;
+            link.className = `ept-editorial-cover ept-cover-tone-${toneIdx}`;
+            link.innerHTML = buildEditorialCoverInnerHtml(
+                link.dataset.coverBadge || 'Artículo',
+                link.dataset.coverTitle || 'Publicación'
+            );
+        }, true);
     }
 
     let initialized = false;

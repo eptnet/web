@@ -115,13 +115,17 @@
 
     function applyWorkspaceTheme(theme, forceDarkOnly) {
         if (forceDarkOnly) {
+            document.documentElement.classList.add('dark-theme');
             document.body.classList.add('dark-theme');
+            document.documentElement.setAttribute('data-theme', 'dark');
             syncThemeIcons(true);
             document.dispatchEvent(new CustomEvent('ept-theme-changed', { detail: { theme: 'dark' } }));
             return;
         }
         const isDark = theme === 'dark';
+        document.documentElement.classList.toggle('dark-theme', isDark);
         document.body.classList.toggle('dark-theme', isDark);
+        document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
         syncThemeIcons(isDark);
         document.dispatchEvent(new CustomEvent('ept-theme-changed', { detail: { theme: isDark ? 'dark' : 'light' } }));
     }

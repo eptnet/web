@@ -15,7 +15,7 @@
 
     const ORIGIN_LABELS = {
         platform_editor: 'Revista Plataforma',
-        substack_pdf: 'Revista Substack + PDF',
+        substack_pdf: 'Edición en Revista + PDF',
         profile_direct: 'Depósito Directo de Autor',
         zenodo_sync: 'Archivo Comunidad Zenodo',
     };
@@ -71,6 +71,43 @@
         return '';
     }
 
+    function getCoverToneIndex(seed) {
+        const str = String(seed || 'ept-doi');
+        let hash = 2166136261;
+        for (let i = 0; i < str.length; i += 1) {
+            hash ^= str.charCodeAt(i);
+            hash = Math.imul(hash, 16777619);
+        }
+        return (hash >>> 0) % 6;
+    }
+
+    function getCoverFormatLabel(pub) {
+        const assetUrl = String(pub?.zenodo_pdf_url || pub?.preview_pdf_url || '').split('?')[0].toLowerCase();
+        if (/\.(mp3|wav|ogg|m4a)$/.test(assetUrl)) return 'Audio';
+        return TYPE_LABELS[pub?.publication_type] || 'Artículo';
+    }
+
+    function renderFallbackCover(coverFig, coverImg, pub) {
+        if (!coverFig || !coverImg) return;
+        coverImg.style.display = 'none';
+        coverImg.removeAttribute('src');
+        coverFig.querySelectorAll('.ept-editorial-cover').forEach((el) => el.remove());
+
+        const toneIdx = getCoverToneIndex(pub?.slug || pub?.id || pub?.title);
+        const badgeLabel = getCoverFormatLabel(pub);
+        const banner = document.createElement('div');
+        banner.className = `ept-editorial-cover ept-editorial-cover--hero ept-cover-tone-${toneIdx}`;
+        banner.innerHTML = `
+            <div class="ept-editorial-cover__top">
+                <span class="ept-editorial-cover__badge">${escapeHtml(badgeLabel)}</span>
+                <span class="ept-editorial-cover__stamp">Epistecnología · DOI</span>
+            </div>
+            <span class="ept-editorial-cover__title">${escapeHtml(pub?.title || 'Publicación')}</span>
+        `;
+        coverFig.appendChild(banner);
+        coverFig.style.display = 'block';
+    }
+
     function sanitizeInlineHtml(rawHtml) {
         const temp = document.createElement('div');
         temp.innerHTML = String(rawHtml ?? '');
@@ -111,7 +148,7 @@
 
     function resolveIdentifier() {
         const params = new URLSearchParams(window.location.search);
-        const qSlug = (params.get('slug') || '').trim();
+        const qSlug = (params.get('slug') || '').replace(/^\/+|\/+$/g, '').trim();
         const qId = (params.get('id') || '').trim();
         const qDoi = (params.get('doi') || '').trim();
         if (qId) return { kind: 'id', value: qId };
@@ -120,7 +157,14 @@
 
         const path = window.location.pathname.replace(/\/+$/, '');
         if (path.startsWith('/doi/')) {
-            const raw = decodeURIComponent(path.slice(5));
+            let raw = path.slice(5);
+            try {
+                raw = decodeURIComponent(raw);
+            } catch {
+                // Conservamos raw si ya venía sin codificar
+            }
+            raw = raw.replace(/^\/+|\/+$/g, '').trim();
+            if (!raw) return null;
             if (/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(raw)) {
                 return { kind: 'id', value: raw };
             }
@@ -303,7 +347,16 @@
             else if (identifier.kind === 'doi') query = query.eq('doi', identifier.value);
             else query = query.eq('slug', identifier.value);
 
-            const { data: pub, error } = await query.maybeSingle();
+            let { data: pub, error } = await query.maybeSingle();
+            if ((!pub || error) && identifier.kind === 'slug' && identifier.value !== identifier.value.toLowerCase()) {
+                const retry = await supabase
+                    .from('doi_publications')
+                    .select('*')
+                    .eq('slug', identifier.value.toLowerCase())
+                    .maybeSingle();
+                pub = retry.data;
+                error = retry.error;
+            }
             if (error || !pub) throw error || new Error('No encontrado');
 
             state.pub = pub;
@@ -421,9 +474,14 @@
         const coverFig = document.getElementById('doi-cover-figure');
         const coverImg = document.getElementById('doi-cover-img');
         if (coverUrl && coverFig && coverImg) {
-            coverImg.src = coverUrl;
+            coverFig.querySelectorAll('.ept-editorial-cover').forEach((el) => el.remove());
+            coverImg.style.display = 'block';
             coverImg.alt = pub.title || 'Portada de la publicación';
+            coverImg.addEventListener('error', () => renderFallbackCover(coverFig, coverImg, pub), { once: true });
+            coverImg.src = coverUrl;
             coverFig.style.display = 'block';
+        } else if (coverFig && coverImg) {
+            renderFallbackCover(coverFig, coverImg, pub);
         }
 
         const srcDoi = (pub.source_doi || '').trim();
@@ -451,27 +509,65 @@
             if (renderedBlocks) {
                 bodySection.innerHTML = renderedBlocks;
             } else if (pdfUrl) {
-                bodySection.innerHTML = `
-                    <div class="doi-pdf-card">
-                        <div class="doi-pdf-card__head">
-                            <strong><i class="fa-solid fa-file-pdf" style="color: var(--ept-accent);"></i> Documento preservado en Zenodo (CERN)</strong>
-                            <a href="${escapeAttr(pdfUrl)}" target="_blank" rel="noopener noreferrer" class="ept-btn ept-btn--secondary ept-btn--sm">
-                                Abrir PDF en pestaña nueva <i class="fa-solid fa-arrow-up-right-from-square"></i>
-                            </a>
+                const cleanAssetPath = pdfUrl.split('?')[0].toLowerCase();
+                if (/\.(mp3|wav|ogg|m4a)$/.test(cleanAssetPath)) {
+                    bodySection.innerHTML = `
+                        <div class="doi-pdf-card">
+                            <div class="doi-pdf-card__head">
+                                <strong><i class="fa-solid fa-headphones" style="color: var(--ept-accent);"></i> Archivo de audio preservado en Zenodo (CERN)</strong>
+                                <a href="${escapeAttr(pdfUrl)}" target="_blank" rel="noopener noreferrer" class="ept-btn ept-btn--primary ept-btn--sm">
+                                    Descargar audio <i class="fa-solid fa-download"></i>
+                                </a>
+                            </div>
+                            <audio controls preload="metadata" style="width:100%;margin-top:0.5rem;" src="${escapeAttr(pdfUrl)}"></audio>
                         </div>
-                        <iframe class="doi-pdf-frame" credentialless="true" src="${escapeAttr(pdfUrl)}" title="Documento PDF de ${escapeAttr(pub.title || 'la publicación')}"></iframe>
-                    </div>
-                `;
+                    `;
+                } else if (/\.(jpg|jpeg|png|webp)$/.test(cleanAssetPath)) {
+                    const inlineImgUrl = pdfUrl.replace(/\?download=1$/, '');
+                    bodySection.innerHTML = `
+                        <div class="doi-pdf-card">
+                            <div class="doi-pdf-card__head">
+                                <strong><i class="fa-regular fa-image" style="color: var(--ept-accent);"></i> Lámina o recurso visual en Zenodo (CERN)</strong>
+                                <a href="${escapeAttr(pdfUrl)}" target="_blank" rel="noopener noreferrer" class="ept-btn ept-btn--primary ept-btn--sm">
+                                    Descargar imagen <i class="fa-solid fa-download"></i>
+                                </a>
+                            </div>
+                            <img src="${escapeAttr(inlineImgUrl)}" alt="${escapeAttr(pub.title || 'Recurso visual')}" loading="lazy" style="width:100%;max-height:560px;object-fit:contain;border-radius:8px;border:1px solid var(--ept-border);">
+                        </div>
+                    `;
+                } else {
+                    const previewUrl = (() => {
+                        const m = pdfUrl.match(/zenodo\.org\/records\/(\d+)\/files\/([^?]+)/i);
+                        return m ? `https://zenodo.org/records/${m[1]}/preview/${m[2]}?include_deleted=0` : '';
+                    })();
+                    bodySection.innerHTML = `
+                        <div class="doi-pdf-card">
+                            <div class="doi-pdf-card__head">
+                                <strong><i class="fa-solid fa-file-pdf" style="color: var(--ept-accent);"></i> Documento preservado en Zenodo (CERN)</strong>
+                                <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                                    <a href="${escapeAttr(pdfUrl)}" target="_blank" rel="noopener noreferrer" class="ept-btn ept-btn--primary ept-btn--sm">
+                                        Descargar PDF <i class="fa-solid fa-download"></i>
+                                    </a>
+                                    ${zenodoUrl ? `<a href="${escapeAttr(zenodoUrl)}" target="_blank" rel="noopener noreferrer" class="ept-btn ept-btn--secondary ept-btn--sm">Abrir en Zenodo <i class="fa-solid fa-arrow-up-right-from-square"></i></a>` : ''}
+                                </div>
+                            </div>
+                            ${previewUrl
+                                ? `<iframe class="doi-pdf-frame" credentialless="true" src="${escapeAttr(previewUrl)}" title="Vista previa de ${escapeAttr(pub.title || 'la publicación')}"></iframe>`
+                                : `<p style="margin:0;color:var(--ept-text-secondary);">El archivo completo está disponible para descarga abierta y permanente directamente desde el repositorio oficial de Zenodo (CERN).</p>`
+                            }
+                        </div>
+                    `;
+                }
             } else if (substackUrl) {
                 bodySection.innerHTML = `
                     <div class="doi-pdf-card">
                         <div class="doi-pdf-card__head">
                             <strong><i class="fa-solid fa-newspaper" style="color: var(--ept-accent);"></i> Ediciones en Revista Epistecnología</strong>
                             <a href="${escapeAttr(substackUrl)}" target="_blank" rel="noopener noreferrer" class="ept-btn ept-btn--primary ept-btn--sm">
-                                Leer publicación completa en Substack <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                                Leer publicación completa en la Revista <i class="fa-solid fa-arrow-up-right-from-square"></i>
                             </a>
                         </div>
-                        <p style="margin: 0; color: var(--ept-text-secondary);">Este artículo fue publicado originalmente en nuestra edición digital en Substack y está registrado en Epistecnología para citación permanente.</p>
+                        <p style="margin: 0; color: var(--ept-text-secondary);">Este artículo fue publicado originalmente en nuestra Revista digital y está registrado en Epistecnología para citación permanente.</p>
                     </div>
                 `;
             }

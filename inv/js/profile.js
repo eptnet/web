@@ -352,12 +352,12 @@ const ProfileApp = {
                     { url: profile.youtube_url, icon: 'fa-youtube', color: '#FF0000', name: 'YouTube' },
                     { url: profile.substack_url, icon: 'fa-substack', color: '#FF6521', name: 'Substack', isSvg: true },
                     { url: profile.bsky_url, icon: 'fa-bluesky', color: '#007dff', name: 'Bluesky' },
-                    { url: profile.website_url, icon: 'fa-globe', color: '#333333', name: 'Sitio Web' },
-                    { url: profile.x_url, icon: 'fa-x-twitter', color: '#000000', name: 'X' },
+                    { url: profile.website_url, icon: 'fa-globe', color: 'var(--ept-text-primary)', name: 'Sitio Web' },
+                    { url: profile.x_url, icon: 'fa-x-twitter', color: 'var(--ept-text-primary)', name: 'X' },
                     { url: profile.linkedin_url, icon: 'fa-linkedin', color: '#0A66C2', name: 'LinkedIn' },
                     { url: profile.instagram_url, icon: 'fa-instagram', color: '#E4405F', name: 'Instagram' },
                     { url: profile.facebook_url, icon: 'fa-facebook', color: '#1877F2', name: 'Facebook' },
-                    { url: profile.tiktok_url, icon: 'fa-tiktok', color: '#000000', name: 'TikTok' }
+                    { url: profile.tiktok_url, icon: 'fa-tiktok', color: 'var(--ept-text-primary)', name: 'TikTok' }
                 ];
 
                 const activePlatformsHTML = platforms.filter(p => p.url).map(p => {
@@ -1045,16 +1045,22 @@ const ProfileApp = {
     },
 
     applyTheme() {
-        const theme = localStorage.getItem('theme') || 'light';
-        document.body.classList.toggle("dark-theme", theme === "dark");
-        
-        // Buscamos ambos iconos, el de escritorio y el de móvil
+        const saved = localStorage.getItem('theme');
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const theme = saved || (prefersDark ? 'dark' : 'light');
+        const isDark = theme === 'dark';
+        document.documentElement.classList.toggle('dark-theme', isDark);
+        document.body.classList.toggle('dark-theme', isDark);
+        document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+
+        const iconClass = isDark ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
         const desktopIcon = document.querySelector('#theme-switcher-desktop i');
         const mobileIcon = document.querySelector('#theme-switcher-mobile i');
-        const iconClass = theme === "dark" ? "fa-solid fa-sun" : "fa-solid fa-moon";
+        const wsIcon = document.querySelector('#ept-ws-theme-btn i');
 
-        if(desktopIcon) desktopIcon.className = iconClass;
-        if(mobileIcon) mobileIcon.className = iconClass;
+        if (desktopIcon) desktopIcon.className = iconClass;
+        if (mobileIcon) mobileIcon.className = iconClass;
+        if (wsIcon) wsIcon.className = `ept-ws-theme-icon ${iconClass}`;
     },
 
     async renderCommunityFeed() {
@@ -1316,7 +1322,7 @@ const ProfileApp = {
                             <button class="btn-delete" onclick="deleteManagementItem('projects', '${p.id}')" title="Eliminar"><i class="fa-solid fa-trash"></i></button>
                         </li>`;
                     }).join('');
-                } else { projList.innerHTML = '<li style="text-align: center; color: #888; padding: 20px;">Sin proyectos.</li>'; }
+                } else { projList.innerHTML = '<li style="text-align: center; color: var(--ept-text-muted); padding: 20px;">Sin proyectos.</li>'; }
 
                 // 4. Lista Artículos (Posts) - NUEVA SECCIÓN
                 const postList = document.getElementById('manage-posts-list');
@@ -1333,18 +1339,18 @@ const ProfileApp = {
                                 <p class="manage-item-meta">${badge} <span>${date}</span></p>
                             </div>
                             <div style="display:flex; gap: 8px;">
-                                <button onclick="window.location.href='/inv/editor.html?postId=${p.id}'" title="Editar en Editor" style="background:transparent; color:#38bdf8; border:1px solid #38bdf8; padding:6px 10px; border-radius:6px; cursor:pointer;">
+                                <button class="btn-manage-action" onclick="window.location.href='/inv/editor.html?postId=${p.id}'" title="Editar en Editor">
                                     <i class="fa-solid fa-pen"></i>
                                 </button>
                                 
-                                <button onclick="togglePostStatus('${p.id}', '${p.status}')" title="${isPub ? 'Pasar a Borrador' : 'Publicar Artículo'}" style="background:transparent; color:${isPub ? '#10b981' : '#f59e0b'}; border:1px solid ${isPub ? '#10b981' : '#f59e0b'}; padding:6px 10px; border-radius:6px; cursor:pointer;">
+                                <button class="btn-manage-action ${isPub ? 'btn-manage-action--published' : 'btn-manage-action--draft'}" onclick="togglePostStatus('${p.id}', '${p.status}')" title="${isPub ? 'Pasar a Borrador' : 'Publicar Artículo'}">
                                     <i class="fa-solid ${isPub ? 'fa-eye' : 'fa-eye-slash'}"></i>
                                 </button>
                                 <button class="btn-delete" onclick="deleteManagementItem('posts', '${p.id}')" title="Eliminar"><i class="fa-solid fa-trash"></i></button>
                             </div>
                         </li>`;
                     }).join('');
-                } else { postList.innerHTML = '<li style="text-align: center; color: #888; padding: 20px;">Sin artículos.</li>'; }
+                } else { postList.innerHTML = '<li style="text-align: center; color: var(--ept-text-muted); padding: 20px;">Sin artículos.</li>'; }
 
                 // 5. Lista Eventos
                 const eventList = document.getElementById('manage-events-list');
@@ -1364,7 +1370,7 @@ const ProfileApp = {
                             <button class="btn-delete" onclick="deleteManagementItem('sessions', '${e.id}')" title="Eliminar"><i class="fa-solid fa-trash"></i></button>
                         </li>`;
                     }).join('');
-                } else { eventList.innerHTML = '<li style="text-align: center; color: #888; padding: 20px;">Sin eventos.</li>'; }
+                } else { eventList.innerHTML = '<li style="text-align: center; color: var(--ept-text-muted); padding: 20px;">Sin eventos.</li>'; }
 
                 // 6. Lista Publicaciones DOI / Revista
                 const doiListEl = document.getElementById('manage-doi-list');
@@ -1383,7 +1389,10 @@ const ProfileApp = {
                                 : `<span class="badge-status badge-draft">En revisión / Esperando emisión de DOI</span>`;
                             const date = new Date(pub.created_at).toLocaleDateString('es-ES', { month: 'short', day: 'numeric', year: 'numeric' });
                             const doiLink = pub.doi ? `<a href="https://doi.org/${encodeURIComponent(pub.doi).replace(/%2F/g, '/')}" target="_blank" rel="noopener noreferrer" style="font-size:0.8rem;font-weight:600;color:var(--ept-accent);">${this.escapeHtml(pub.doi)}</a>` : '';
-                            const fichaHref = `/doi/${encodeURIComponent(pub.slug || pub.id)}`;
+                            const isStaticLocalPort = (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost') && window.location.port === '5500';
+                            const fichaHref = isStaticLocalPort
+                                ? `/doi-articulo.html?slug=${encodeURIComponent(pub.slug || pub.id)}`
+                                : `/doi/${encodeURIComponent(pub.slug || pub.id)}`;
                             return `
                                 <li class="manage-item">
                                     <div class="manage-item-info">
@@ -1398,7 +1407,7 @@ const ProfileApp = {
                             `;
                         }).join('');
                     } else {
-                        doiListEl.innerHTML = '<li style="text-align:center; color:#888; padding:20px;">Aún no tienes publicaciones en el flujo editorial DOI.</li>';
+                        doiListEl.innerHTML = '<li style="text-align:center; color:var(--ept-text-muted); padding:20px;">Aún no tienes publicaciones en el flujo editorial DOI.</li>';
                     }
                 }
             } catch (error) { console.error("Error cargando el Centro de Mando:", error); }

@@ -163,10 +163,15 @@
     display: block;
 }
 
+.inv-preview-media .ept-editorial-cover--compact {
+    height: 100%;
+}
+
 .inv-preview-media__cta {
     position: absolute;
     left: 12px;
     bottom: 12px;
+    z-index: 2;
     background: rgba(20, 20, 19, 0.82);
     color: #ffffff;
     padding: 0.35rem 0.7rem;
@@ -356,6 +361,11 @@
     font-size: 0.9rem;
 }
 
+.inv-field input::placeholder {
+    color: var(--ept-text-muted);
+    opacity: 0.85;
+}
+
 .inv-orcid-input-row {
     display: flex;
     gap: 0.5rem;
@@ -496,7 +506,12 @@
         padding: 0 1.15rem 1.15rem;
     }
 
-    .inv-orcid-input-row {
+    .inv-field input::placeholder {
+    color: var(--ept-text-muted);
+    opacity: 0.85;
+}
+
+.inv-orcid-input-row {
         flex-direction: column;
         align-items: stretch;
     }

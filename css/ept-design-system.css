@@ -5,6 +5,7 @@
  * ============================================================================= */
 
 :root {
+    color-scheme: light;
     /* Tipografía */
     --ept-font-serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
     --ept-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -81,7 +82,10 @@
 }
 
 /* Modo Oscuro Refinado */
-body.dark-theme {
+html.dark-theme,
+body.dark-theme,
+[data-theme="dark"] {
+    color-scheme: dark;
     --ept-bg: #0f1012;
     --ept-surface: #181a1f;
     --ept-surface-subtle: #20232a;
@@ -90,6 +94,7 @@ body.dark-theme {
     --ept-border-strong: rgba(255, 255, 255, 0.20);
 
     --ept-text: #f5f3ef;
+    --ept-text-primary: var(--ept-text);
     --ept-text-secondary: #cbc7bf;
     --ept-text-muted: #9a968e;
 
@@ -118,6 +123,8 @@ body.dark-theme {
     --color-surface: var(--ept-surface);
     --color-text-primary: var(--ept-text);
     --color-text-secondary: var(--ept-text-muted);
+    --color-primary-text: var(--ept-text);
+    --color-secondary-text: var(--ept-text-secondary);
     --color-primary: var(--ept-text);
     --color-secondary: var(--ept-text-muted);
     --color-accent: var(--ept-accent);
@@ -190,10 +197,17 @@ body.ept-public-page img {
 
 .ept-btn--primary {
     background: var(--ept-accent);
+    border-color: var(--ept-accent);
+    color: #ffffff !important;
+}
+.ept-btn--primary i,
+.ept-btn--primary svg {
     color: #ffffff !important;
 }
 .ept-btn--primary:hover {
     background: var(--ept-accent-hover);
+    border-color: var(--ept-accent-hover);
+    color: #ffffff !important;
 }
 
 .ept-btn--secondary {
@@ -722,9 +736,10 @@ body.ept-public-page img {
 
 .ept-public-page .login-modal {
     width: 100%;
-    max-width: 420px;
+    max-width: 440px;
     background: var(--ept-surface);
-    border: 1px solid var(--ept-border);
+    color: var(--ept-text);
+    border: 1px solid var(--ept-border-strong);
     border-radius: var(--ept-radius-lg);
     box-shadow: var(--ept-shadow-md);
     overflow: hidden;
@@ -742,6 +757,7 @@ body.ept-public-page img {
     margin: 0;
     font-family: var(--ept-font-serif);
     font-size: 1.25rem;
+    color: var(--ept-text);
 }
 
 .ept-public-page .modal-close-btn {
@@ -752,6 +768,10 @@ body.ept-public-page img {
     line-height: 1;
     cursor: pointer;
     padding: 4px;
+}
+
+.ept-public-page .modal-close-btn:hover {
+    color: var(--ept-text);
 }
 
 .ept-public-page .login-modal .modal-content {
@@ -862,6 +882,17 @@ body.ept-public-page img {
     color: var(--ept-text);
     font-family: var(--ept-font-sans);
     font-size: 0.88rem;
+}
+
+.ept-auth-email-form input::placeholder {
+    color: var(--ept-text-muted);
+    opacity: 0.85;
+}
+
+.ept-auth-email-form input:focus {
+    outline: none;
+    border-color: var(--ept-accent);
+    box-shadow: var(--ept-focus-ring);
 }
 
 .ept-auth-forgot-link {
@@ -1314,7 +1345,9 @@ body.ept-public-page img {
     transition: filter var(--ept-transition);
 }
 
-body.dark-theme .ept-footer-allies__grid img {
+html.dark-theme .ept-footer-allies__grid img,
+body.dark-theme .ept-footer-allies__grid img,
+[data-theme="dark"] .ept-footer-allies__grid img {
     filter: grayscale(100%) brightness(1.6) opacity(0.7);
 }
 
@@ -1384,7 +1417,9 @@ body.dark-theme .ept-footer-allies__grid img {
     transition: filter var(--ept-transition);
 }
 
-body.dark-theme .ept-footer-doi-badge {
+html.dark-theme .ept-footer-doi-badge,
+body.dark-theme .ept-footer-doi-badge,
+[data-theme="dark"] .ept-footer-doi-badge {
     filter: grayscale(100%) brightness(1.15) opacity(0.82);
 }
 
@@ -1525,4 +1560,134 @@ body.dark-theme .ept-footer-doi-badge {
         padding: 0.4rem 0.7rem;
         font-size: 0.76rem;
     }
+}
+
+/* =============================================================================
+ * 9. PORTADAS EDITORIALES PREDETERMINADAS (PALETA ROTATIVA 6 TONOS DOI)
+ * ============================================================================= */
+.ept-editorial-cover {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    padding: 1.15rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.75rem;
+    color: #ffffff;
+    text-decoration: none;
+    overflow: hidden;
+    box-sizing: border-box;
+}
+
+.ept-editorial-cover::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 88% 14%, rgba(255, 255, 255, 0.16), transparent 52%);
+    pointer-events: none;
+}
+
+.ept-editorial-cover::after {
+    content: '';
+    position: absolute;
+    inset: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: calc(var(--ept-radius-sm, 6px) - 2px);
+    pointer-events: none;
+}
+
+.ept-cover-tone-0 {
+    background: linear-gradient(135deg, #9f251b 0%, #8f2017 55%, #69150f 100%);
+}
+
+.ept-cover-tone-1 {
+    background: linear-gradient(135deg, #25436e 0%, #1d3557 55%, #13243c 100%);
+}
+
+.ept-cover-tone-2 {
+    background: linear-gradient(135deg, #2b5f52 0%, #234e43 55%, #16342c 100%);
+}
+
+.ept-cover-tone-3 {
+    background: linear-gradient(135deg, #9d681e 0%, #8a5a19 55%, #654010 100%);
+}
+
+.ept-cover-tone-4 {
+    background: linear-gradient(135deg, #6e3763 0%, #5b2c52 55%, #401d39 100%);
+}
+
+.ept-cover-tone-5 {
+    background: linear-gradient(135deg, #374457 0%, #2c3645 55%, #1d242f 100%);
+}
+
+.ept-editorial-cover__top {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.ept-editorial-cover__badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.18rem 0.55rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    color: #ffffff;
+    font-family: var(--ept-font-sans);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.ept-editorial-cover__stamp {
+    font-family: var(--ept-font-sans);
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.84);
+    white-space: nowrap;
+}
+
+.ept-editorial-cover__title {
+    position: relative;
+    z-index: 1;
+    font-family: var(--ept-font-serif);
+    font-size: 1.05rem;
+    font-weight: 700;
+    line-height: 1.28;
+    color: #ffffff;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+}
+
+.ept-editorial-cover--hero {
+    aspect-ratio: 16 / 9;
+    max-height: 360px;
+    padding: clamp(1.35rem, 3vw, 2.25rem);
+}
+
+.ept-editorial-cover--hero .ept-editorial-cover__title {
+    font-size: clamp(1.3rem, 2.6vw, 2rem);
+    -webkit-line-clamp: 3;
+}
+
+.ept-editorial-cover--hero .ept-editorial-cover__badge {
+    font-size: 0.74rem;
+    padding: 0.24rem 0.7rem;
+}
+
+.ept-editorial-cover--compact {
+    min-height: 200px;
+    padding: 1.1rem 1.15rem 3.15rem;
 }

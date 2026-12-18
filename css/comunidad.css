@@ -933,12 +933,19 @@ body.dark-theme {
 }
 
 /* Luces encendidas */
-.badge-icon.active-citizen { color: #10b981; filter: grayscale(0%); opacity: 1; background: #d1fae5; border-color: #10b981; transform: scale(1.05); }
-.badge-icon.active-social { color: #0085ff; filter: grayscale(0%); opacity: 1; background: #e0f2fe; border-color: #0085ff; transform: scale(1.05); }
-.badge-icon.active-academic { color: #a6ce39; filter: grayscale(0%); opacity: 1; background: #f4fce3; border-color: #a6ce39; transform: scale(1.05); }
-.badge-icon.active-founder { color: #f59e0b; background: #fef3c7; border-color: #f59e0b; filter: grayscale(0%); opacity: 1; transform: scale(1.05); }
-.badge-icon.active-divulgador { color: #8b5cf6; background: #ede9fe; border-color: #8b5cf6; filter: grayscale(0%); opacity: 1; transform: scale(1.05); }
-.badge-icon.active-member { color: #ec4899; background: #fce7f3; border-color: #ec4899; filter: grayscale(0%); opacity: 1; transform: scale(1.05); }
+.badge-icon.active-citizen { color: #047857; filter: grayscale(0%); opacity: 1; background: rgba(16, 185, 129, 0.14); border-color: rgba(16, 185, 129, 0.4); transform: scale(1.05); }
+.badge-icon.active-social { color: #0369a1; filter: grayscale(0%); opacity: 1; background: rgba(0, 133, 255, 0.14); border-color: rgba(0, 133, 255, 0.4); transform: scale(1.05); }
+.badge-icon.active-academic { color: #5f7f11; filter: grayscale(0%); opacity: 1; background: rgba(125, 162, 27, 0.18); border-color: rgba(125, 162, 27, 0.45); transform: scale(1.05); }
+.badge-icon.active-founder { color: #b45309; background: rgba(245, 158, 11, 0.16); border-color: rgba(245, 158, 11, 0.4); filter: grayscale(0%); opacity: 1; transform: scale(1.05); }
+.badge-icon.active-divulgador { color: #6d28d9; background: rgba(139, 92, 246, 0.16); border-color: rgba(139, 92, 246, 0.4); filter: grayscale(0%); opacity: 1; transform: scale(1.05); }
+.badge-icon.active-member { color: #be185d; background: rgba(236, 72, 153, 0.15); border-color: rgba(236, 72, 153, 0.4); filter: grayscale(0%); opacity: 1; transform: scale(1.05); }
+
+html.dark-theme .badge-icon.active-citizen, body.dark-theme .badge-icon.active-citizen, [data-theme="dark"] .badge-icon.active-citizen { color: #34d399; }
+html.dark-theme .badge-icon.active-social, body.dark-theme .badge-icon.active-social, [data-theme="dark"] .badge-icon.active-social { color: #38bdf8; }
+html.dark-theme .badge-icon.active-academic, body.dark-theme .badge-icon.active-academic, [data-theme="dark"] .badge-icon.active-academic { color: #a6ce39; }
+html.dark-theme .badge-icon.active-founder, body.dark-theme .badge-icon.active-founder, [data-theme="dark"] .badge-icon.active-founder { color: #fbbf24; }
+html.dark-theme .badge-icon.active-divulgador, body.dark-theme .badge-icon.active-divulgador, [data-theme="dark"] .badge-icon.active-divulgador { color: #c4b5fd; }
+html.dark-theme .badge-icon.active-member, body.dark-theme .badge-icon.active-member, [data-theme="dark"] .badge-icon.active-member { color: #f472b6; }
 
 /* Check PRO */
 .verified-check {

@@ -14,8 +14,3 @@
 
 # Redirección a LinkedIn
 /in             https://linkedin.com/company/epistecnologia  301
-
-# Catálogo y fichas DOI + invitaciones temporales de autores
-/doi            /doi.html               200
-/doi/*          /doi-articulo.html      200
-/i/*            /invitacion-doi.html    200

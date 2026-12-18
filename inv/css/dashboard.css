@@ -21,14 +21,18 @@
     --shadow-md: var(--ept-shadow-sm);
 }
 
-body.dark-theme {
-    --color-background: var(--ept-bg, #0b1120);
-    --color-surface: var(--ept-surface, #111827);
-    --color-text-primary: var(--ept-text, #f8fafc);
-    --color-text-secondary: var(--ept-text-muted, #94a3b8);
+html.dark-theme,
+body.dark-theme,
+[data-theme="dark"] {
+    --color-background: var(--ept-bg, #0f1012);
+    --color-surface: var(--ept-surface, #181a1f);
+    --color-text-primary: var(--ept-text, #f5f3ef);
+    --color-text-secondary: var(--ept-text-muted, #9a968e);
     --color-accent: var(--ept-accent, #e04638);
     --color-accent-dark: var(--ept-accent-hover, #ef5a4c);
-    --color-border: var(--ept-border, rgba(148, 163, 184, 0.16));
+    --color-border: var(--ept-border, rgba(255, 255, 255, 0.10));
+    --color-danger: var(--ept-danger, #f87171);
+    --color-success: var(--ept-success, #34d399);
 }
 
 *, *::before, *::after {
@@ -986,6 +990,10 @@ body.dashboard-body {
     background-color: var(--color-accent);
     color: #ffffff;
 }
+.btn-primary i,
+.btn-primary svg {
+    color: #ffffff;
+}
 
 .btn-primary:hover {
     background-color: var(--color-accent-dark);
@@ -1887,6 +1895,9 @@ body.dashboard-body {
 .editorial-subtab-btn.active {
     background: var(--color-accent);
     border-color: var(--color-accent);
+    color: #ffffff;
+}
+.editorial-subtab-btn.active i {
     color: #ffffff;
 }
 

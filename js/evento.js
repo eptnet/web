@@ -80,8 +80,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function applySavedTheme() {
         const saved = localStorage.getItem('theme');
-        const isDark = saved === 'dark';
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const isDark = saved ? saved === 'dark' : prefersDark;
+        document.documentElement.classList.toggle('dark-theme', isDark);
         document.body.classList.toggle('dark-theme', isDark);
+        document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
         syncThemeIcon();
     }
 
@@ -801,7 +804,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
         document.getElementById('theme-switcher-btn')?.addEventListener('click', () => {
             const nextDark = !document.body.classList.contains('dark-theme');
+            document.documentElement.classList.toggle('dark-theme', nextDark);
             document.body.classList.toggle('dark-theme', nextDark);
+            document.documentElement.setAttribute('data-theme', nextDark ? 'dark' : 'light');
             localStorage.setItem('theme', nextDark ? 'dark' : 'light');
             syncThemeIcon();
         });

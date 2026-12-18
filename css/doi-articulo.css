@@ -141,12 +141,19 @@
     align-items: center;
     gap: 0.25rem;
     font-size: 0.76rem;
-    color: var(--ept-orcid);
+    color: #5f7f11;
+    background: rgba(125, 162, 27, 0.14);
     font-weight: 600;
     text-decoration: none;
-    padding: 0.12rem 0.45rem;
+    padding: 0.12rem 0.48rem;
     border-radius: var(--ept-radius-pill);
-    border: 1px solid rgba(125, 162, 27, 0.35);
+    border: 1px solid rgba(125, 162, 27, 0.42);
+}
+
+html.dark-theme .doi-orcid-pill,
+body.dark-theme .doi-orcid-pill,
+[data-theme="dark"] .doi-orcid-pill {
+    color: var(--ept-orcid);
 }
 
 .doi-citation-bar {
@@ -260,6 +267,10 @@
     max-height: 460px;
     object-fit: cover;
     display: block;
+}
+
+.doi-cover-figure .ept-editorial-cover {
+    border-radius: 0;
 }
 
 .doi-source-box {

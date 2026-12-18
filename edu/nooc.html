@@ -19,9 +19,10 @@
         (function () {
             const saved = localStorage.getItem('theme');
             const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-            if (saved === 'dark' || (!saved && prefersDark)) {
-                document.body.classList.add('dark-theme');
-            }
+            const initDark = saved === 'dark' || (!saved && prefersDark);
+            document.documentElement.classList.toggle('dark-theme', initDark);
+            document.body.classList.toggle('dark-theme', initDark);
+            document.documentElement.setAttribute('data-theme', initDark ? 'dark' : 'light');
         })();
     </script>
 

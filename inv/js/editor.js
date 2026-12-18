@@ -52,8 +52,11 @@ const StudioApp = {
 
     async init() {
         const savedTheme = localStorage.getItem('theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-        if (savedTheme === 'dark') {
-            document.body.classList.add('dark-theme');
+        const initDark = savedTheme === 'dark';
+        document.documentElement.classList.toggle('dark-theme', initDark);
+        document.body.classList.toggle('dark-theme', initDark);
+        document.documentElement.setAttribute('data-theme', initDark ? 'dark' : 'light');
+        if (initDark) {
             const themeBtn = document.getElementById('theme-switcher-studio');
             if (themeBtn) themeBtn.innerHTML = '<i class="fa-solid fa-sun"></i>';
         }
@@ -204,8 +207,10 @@ const StudioApp = {
 
         const themeBtn = document.getElementById('theme-switcher-studio');
         themeBtn?.addEventListener('click', () => {
-            document.body.classList.toggle('dark-theme');
-            const isDark = document.body.classList.contains('dark-theme');
+            const isDark = !document.body.classList.contains('dark-theme');
+            document.documentElement.classList.toggle('dark-theme', isDark);
+            document.body.classList.toggle('dark-theme', isDark);
+            document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
             localStorage.setItem('theme', isDark ? 'dark' : 'light');
             themeBtn.innerHTML = isDark ? '<i class="fa-solid fa-sun"></i>' : '<i class="fa-solid fa-moon"></i>';
         });

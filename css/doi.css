@@ -144,6 +144,11 @@
     outline: none;
 }
 
+.doi-search-box input::placeholder {
+    color: var(--ept-text-muted);
+    opacity: 0.85;
+}
+
 .doi-filters-row {
     display: flex;
     flex-wrap: wrap;
@@ -219,6 +224,17 @@
     background: var(--ept-surface-subtle);
     border-bottom: 1px solid var(--ept-border);
     overflow: hidden;
+}
+
+.doi-card-media > a {
+    display: block;
+    width: 100%;
+    height: 100%;
+    text-decoration: none;
+}
+
+.doi-card-media > a.ept-editorial-cover {
+    display: flex;
 }
 
 .doi-card-media img {

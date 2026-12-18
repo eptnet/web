@@ -5,11 +5,58 @@
 (() => {
     'use strict';
 
+    const TYPE_LABELS = {
+        article: 'Artículo',
+        divulgation: 'Divulgación',
+        report: 'Informe',
+        presentation: 'Ponencia',
+        other: 'Recurso',
+    };
+
     const state = {
         token: '',
         invitation: null,
         publication: null,
     };
+
+    function getCoverToneIndex(seed) {
+        const str = String(seed || 'ept-doi');
+        let hash = 2166136261;
+        for (let i = 0; i < str.length; i += 1) {
+            hash ^= str.charCodeAt(i);
+            hash = Math.imul(hash, 16777619);
+        }
+        return (hash >>> 0) % 6;
+    }
+
+    function getCoverFormatLabel(pub) {
+        const assetUrl = String(pub?.zenodo_pdf_url || pub?.preview_pdf_url || '').split('?')[0].toLowerCase();
+        if (/\.(mp3|wav|ogg|m4a)$/.test(assetUrl)) return 'Audio';
+        return TYPE_LABELS[pub?.publication_type] || 'Artículo';
+    }
+
+    function renderInvitationFallbackCover(coverLink, coverImg, pub) {
+        if (!coverLink) return;
+        if (coverImg) {
+            coverImg.style.display = 'none';
+            coverImg.removeAttribute('src');
+        }
+        coverLink.querySelectorAll('.ept-editorial-cover').forEach((el) => el.remove());
+
+        const toneIdx = getCoverToneIndex(pub?.slug || pub?.id || pub?.title);
+        const badgeLabel = getCoverFormatLabel(pub);
+        const coverEl = document.createElement('div');
+        coverEl.className = `ept-editorial-cover ept-editorial-cover--compact ept-cover-tone-${toneIdx}`;
+        coverEl.innerHTML = `
+            <div class="ept-editorial-cover__top">
+                <span class="ept-editorial-cover__badge">${escapeHtml(badgeLabel)}</span>
+                <span class="ept-editorial-cover__stamp">Epistecnología · DOI</span>
+            </div>
+            <span class="ept-editorial-cover__title">${escapeHtml(pub?.title || 'Publicación')}</span>
+        `;
+        const cta = coverLink.querySelector('.inv-preview-media__cta');
+        coverLink.insertBefore(coverEl, cta || null);
+    }
 
     function escapeHtml(val) {
         return String(val ?? '')
@@ -182,9 +229,18 @@
 
         document.getElementById('inv-greeting-title').textContent = `Hola, ${inv.author_name || pub.primary_author_name || 'Autor/a'}`;
 
+        const coverLink = document.getElementById('inv-article-cover-link');
         const coverImg = document.getElementById('inv-article-cover');
         const safeCover = safeHttpUrl(pub.cover_url);
-        if (coverImg && safeCover) coverImg.src = safeCover;
+        if (coverLink && coverImg && safeCover) {
+            coverLink.querySelectorAll('.ept-editorial-cover').forEach((el) => el.remove());
+            coverImg.style.display = 'block';
+            coverImg.alt = pub.title || 'Portada del artículo';
+            coverImg.addEventListener('error', () => renderInvitationFallbackCover(coverLink, coverImg, pub), { once: true });
+            coverImg.src = safeCover;
+        } else if (coverLink) {
+            renderInvitationFallbackCover(coverLink, coverImg, pub);
+        }
 
         document.getElementById('inv-article-title').textContent = pub.title || 'Artículo sin título';
         document.getElementById('inv-article-summary').textContent = pub.summary || 'Publicación en Epistecnología lista para preservación abierta con DOI.';

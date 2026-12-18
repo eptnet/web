@@ -458,8 +458,11 @@ document.addEventListener('DOMContentLoaded', () => {
         };
         
         const applyTheme = (theme) => {
-            document.body.classList.toggle("dark-theme", theme === "dark");
-            const iconClass = theme === "dark" ? "fa-sun" : "fa-moon";
+            const isDark = theme === "dark";
+            document.documentElement.classList.toggle("dark-theme", isDark);
+            document.body.classList.toggle("dark-theme", isDark);
+            document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
+            const iconClass = isDark ? "fa-sun" : "fa-moon";
             const desktopIcon = themeSwitcherDesktop?.querySelector('i');
             const mobileIcon = themeSwitcherMobile?.querySelector('i');
             if (desktopIcon) desktopIcon.className = `fa-solid ${iconClass}`;
@@ -682,7 +685,8 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         // --- Inicialización ---
-        applyTheme(localStorage.getItem('theme') || 'light');
+        const savedTheme = localStorage.getItem('theme') || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        applyTheme(savedTheme);
         if (liveIconDesktop) liveIconDesktop.classList.add("is-live");
 
         // Lanzamos el callback ORCID login antes de escuchar redirecciones

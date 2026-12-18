@@ -80,7 +80,9 @@ const PublicRoomApp = {
     },
 
     applyTheme(isDark, persist) {
+        document.documentElement.classList.toggle('dark-theme', isDark);
         document.body.classList.toggle('dark-theme', isDark);
+        document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
         if (persist) {
             localStorage.setItem('theme', isDark ? 'dark' : 'light');
         }

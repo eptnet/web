@@ -371,10 +371,13 @@ const DashboardWorkspace = {
 // TEMA Y EVENTOS GLOBALES
 // ==========================================
 const applyTheme = (theme) => {
-    document.body.classList.toggle("dark-theme", theme === "dark");
+    const isDark = theme === "dark";
+    document.documentElement.classList.toggle("dark-theme", isDark);
+    document.body.classList.toggle("dark-theme", isDark);
+    document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
     const themeIcon = document.querySelector('#theme-switcher-dashboard i');
     if (themeIcon) {
-        themeIcon.className = `fa-solid ${theme === "dark" ? "fa-sun" : "fa-moon"}`;
+        themeIcon.className = `fa-solid ${isDark ? "fa-sun" : "fa-moon"}`;
     }
 };
 

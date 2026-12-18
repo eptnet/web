@@ -3,12 +3,13 @@
 // Epistecnología (epistecnologia.com)
 //
 // Rutas gestionadas:
-//   - /l/<slug|id>  -> /sala-publica.html    (Ágora / Sesiones Live)
-//   - /p/<slug>     -> /site.html            (Microsites de Proyectos)
-//   - /e/<slug>     -> /evento.html          (Eventos y Congresos)
-//   - /@<username>  -> /404.html             (Perfiles Públicos de Investigadores)
-//   - /doi/<slug>   -> /doi-articulo.html    (Fichas DOI y metadatos Google Scholar)
-//   - /i/<token>    -> /invitacion-doi.html  (Invitaciones temporales de autores)
+//   - /l/<slug|id>      -> /sala-publica.html    (Ágora / Sesiones Live)
+//   - /p/<slug>         -> /site.html            (Microsites de Proyectos)
+//   - /e/<slug>         -> /evento.html          (Eventos y Congresos)
+//   - /@<username>      -> /404.html             (Perfiles Públicos de Investigadores)
+//   - /doi | /doi/      -> /doi.html             (Catálogo Público DOI)
+//   - /doi/<slug>       -> /doi-articulo.html    (Fichas DOI y metadatos Google Scholar)
+//   - /i/<token>        -> /invitacion-doi.html  (Invitaciones temporales de autores)
 //
 // Listo para copiar y pegar en Cloudflare Workers Dashboard (Module Syntax).
 // Variables opcionales en Workers Settings: SUPABASE_URL, SUPABASE_ANON_KEY, SITE_ORIGIN
@@ -27,6 +28,40 @@ const R2_FALLBACKS = {
     profile: 'https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png',
     doi: 'https://cdn.img.epistecnologia.com/assets/covers/portada-ept-web.jpg',
 };
+
+const ASSET_EXTENSION_RE = /\.(html?|css|mjs|js|json|png|jpe?g|webp|gif|svg|ico|woff2?|ttf|eot|xml|txt|webmanifest|map)$/i;
+const DIRECT_TEMPLATE_PATHS = new Set([
+    '/doi-articulo',
+    '/doi-articulo/',
+    '/invitacion-doi',
+    '/invitacion-doi/',
+    '/sala-publica',
+    '/sala-publica/',
+    '/site',
+    '/site/',
+    '/evento',
+    '/evento/',
+    '/bio',
+    '/bio/',
+]);
+
+function shouldBypassRouter(url) {
+    if (url.searchParams.has('__ept_raw')) return true;
+    const p = url.pathname || '/';
+    if (ASSET_EXTENSION_RE.test(p)) return true;
+    if (DIRECT_TEMPLATE_PATHS.has(p)) return true;
+    if (
+        p.startsWith('/css/') ||
+        p.startsWith('/js/') ||
+        p.startsWith('/inv/') ||
+        p.startsWith('/live/') ||
+        p.startsWith('/edu/') ||
+        p.startsWith('/cdn-cgi/')
+    ) {
+        return true;
+    }
+    return false;
+}
 
 function escapeAttr(val) {
     return String(val ?? '')
@@ -54,9 +89,9 @@ function stripHtmlAndTruncate(raw, maxLen = 200) {
 
 function safeSegment(raw) {
     try {
-        return decodeURIComponent(String(raw || '')).replace(/\/+$/, '').trim();
+        return decodeURIComponent(String(raw || '')).replace(/^\/+|\/+$/g, '').trim();
     } catch {
-        return String(raw || '').replace(/\/+$/, '').trim();
+        return String(raw || '').replace(/^\/+|\/+$/g, '').trim();
     }
 }
 
@@ -103,17 +138,50 @@ function buildMetaBlock({ title, description, image, url, type = 'website', twit
     `;
 }
 
-async function serveRewrittenHtml(originUrl, targetPath, meta, { cacheControl = 'public, max-age=120, s-maxage=300', removeCitationTags = false } = {}) {
-    const templateUrl = new URL(targetPath, originUrl);
-    const originRes = await fetch(templateUrl.toString(), {
-        headers: { Accept: 'text/html' },
-    });
+async function fetchTemplateResponse(originUrl, targetPath) {
+    const tryPaths = [targetPath];
+    if (targetPath.endsWith('.html') && targetPath !== '/404.html') {
+        tryPaths.push(targetPath.slice(0, -5));
+    }
 
-    // Forzamos HTTP 200 (crítico al servir /404.html o rutas dinámicas ante bots OG)
+    let lastRes = null;
+    for (const candidate of tryPaths) {
+        const templateUrl = new URL(candidate, originUrl);
+        templateUrl.searchParams.set('__ept_raw', '1');
+        const res = await fetch(templateUrl.toString(), {
+            headers: { Accept: 'text/html' },
+            redirect: 'follow',
+        });
+        lastRes = res;
+        if (res.ok) return res;
+    }
+    return lastRes;
+}
+
+async function serveRewrittenHtml(
+    originUrl,
+    targetPath,
+    meta,
+    {
+        cacheControl = 'public, max-age=120, s-maxage=300',
+        removeCitationTags = false,
+        allow404Template = false,
+    } = {}
+) {
+    const originRes = await fetchTemplateResponse(originUrl, targetPath);
+
+    if (!originRes) {
+        return new Response('Upstream template error', { status: 502 });
+    }
+    if (!originRes.ok && !allow404Template) {
+        return originRes;
+    }
+
     const headers = new Headers(originRes.headers);
     headers.set('Content-Type', 'text/html; charset=utf-8');
     headers.set('Cache-Control', cacheControl);
 
+    // Forzamos HTTP 200 (necesario al servir /404.html para /@username ante bots OG)
     const baseResponse = new Response(originRes.body, {
         status: 200,
         statusText: 'OK',
@@ -139,11 +207,46 @@ async function serveRewrittenHtml(originUrl, targetPath, meta, { cacheControl = 
         .transform(baseResponse);
 }
 
+async function resolveDoiPublication(env, rawParam) {
+    const cleaned = safeSegment(rawParam);
+    if (!cleaned) return null;
+
+    const selectCols = 'id,slug,title,summary,cover_url,doi,zenodo_pdf_url,published_at,publication_year,authors,primary_author_name,license,keywords';
+
+    let filter = '';
+    if (/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(cleaned)) {
+        filter = `id=eq.${encodeURIComponent(cleaned)}`;
+    } else if (cleaned.startsWith('10.')) {
+        filter = `doi=eq.${encodeURIComponent(cleaned)}`;
+    } else {
+        filter = `slug=eq.${encodeURIComponent(cleaned)}`;
+    }
+
+    let pub = await querySupabaseFirst(
+        env,
+        `doi_publications?${filter}&status=eq.published&select=${selectCols}`
+    );
+
+    if (!pub && !cleaned.startsWith('10.') && cleaned !== cleaned.toLowerCase()) {
+        pub = await querySupabaseFirst(
+            env,
+            `doi_publications?slug=eq.${encodeURIComponent(cleaned.toLowerCase())}&status=eq.published&select=${selectCols}`
+        );
+    }
+
+    return pub;
+}
+
 export default {
     async fetch(request, env) {
         const url = new URL(request.url);
+        if (shouldBypassRouter(url)) {
+            return fetch(request);
+        }
+
         const path = url.pathname;
         const siteOrigin = (env?.SITE_ORIGIN || DEFAULT_SITE_ORIGIN).replace(/\/+$/, '');
+        const templateOrigin = url.origin || siteOrigin;
 
         // ---------------------------------------------------------------------
         // 1. ÁGORA / SESIONES LIVE: /l/<slug|id>
@@ -187,7 +290,7 @@ export default {
                 console.error('[seo-og-router] Error /l/:', err);
             }
 
-            return serveRewrittenHtml(url.origin, '/sala-publica.html', meta);
+            return serveRewrittenHtml(templateOrigin, '/sala-publica.html', meta);
         }
 
         // ---------------------------------------------------------------------
@@ -236,7 +339,7 @@ export default {
                 console.error('[seo-og-router] Error /p/:', err);
             }
 
-            return serveRewrittenHtml(url.origin, '/site.html', meta);
+            return serveRewrittenHtml(templateOrigin, '/site.html', meta);
         }
 
         // ---------------------------------------------------------------------
@@ -284,7 +387,7 @@ export default {
                 console.error('[seo-og-router] Error /e/:', err);
             }
 
-            return serveRewrittenHtml(url.origin, '/evento.html', meta);
+            return serveRewrittenHtml(templateOrigin, '/evento.html', meta);
         }
 
         // ---------------------------------------------------------------------
@@ -329,33 +432,52 @@ export default {
                 console.error('[seo-og-router] Error /@:', err);
             }
 
-            return serveRewrittenHtml(url.origin, '/404.html', meta);
+            return serveRewrittenHtml(templateOrigin, '/404.html', meta, { allow404Template: true });
         }
 
         // ---------------------------------------------------------------------
-        // 5. FICHAS DOI Y METADATOS GOOGLE SCHOLAR: /doi/<slug>
+        // 5A. CATÁLOGO OFICIAL DOI: /doi y /doi/
+        // ---------------------------------------------------------------------
+        if (path === '/doi' || path === '/doi/') {
+            const catalogMeta = {
+                title: 'Catálogo DOI | Epistecnología — Revista de divulgación científica y cultural',
+                description: 'Archivo citable con DOI oficial sin costo vía Zenodo (CERN) e interoperabilidad OpenAIRE. ISSN 3119-7108 (En línea) · Depósito Legal N° 2025-10424 (BNP).',
+                image: R2_FALLBACKS.doi,
+                url: `${siteOrigin}/doi`,
+                type: 'website',
+            };
+            return serveRewrittenHtml(templateOrigin, '/doi.html', catalogMeta);
+        }
+
+        // ---------------------------------------------------------------------
+        // 5B. FICHAS DOI Y METADATOS GOOGLE SCHOLAR: /doi/<slug|id|doi>
         // ---------------------------------------------------------------------
         if (path.startsWith('/doi/')) {
-            const slug = safeSegment(path.slice(5).split('/')[0]);
-            if (!slug) return fetch(request);
+            const rawIdentifier = safeSegment(path.slice(5));
+            if (!rawIdentifier) {
+                return serveRewrittenHtml(templateOrigin, '/doi.html', {
+                    title: 'Catálogo DOI | Epistecnología',
+                    description: 'Archivo citable de Epistecnología (ISSN 3119-7108 · Depósito Legal N° 2025-10424).',
+                    image: R2_FALLBACKS.doi,
+                    url: `${siteOrigin}/doi`,
+                    type: 'website',
+                });
+            }
 
             let meta = {
                 title: 'Publicación con DOI — Epistecnología',
                 description: 'Epistecnología — Revista de divulgación científica y cultural (ISSN 3119-7108 · Depósito Legal N° 2025-10424).',
                 image: R2_FALLBACKS.doi,
-                url: `${siteOrigin}/doi/${encodeURIComponent(slug)}`,
+                url: `${siteOrigin}/doi/${encodeURIComponent(rawIdentifier)}`,
                 type: 'article',
                 extraHeadHtml: '',
             };
 
             try {
-                const pub = await querySupabaseFirst(
-                    env,
-                    `doi_publications?slug=eq.${encodeURIComponent(slug)}&status=eq.published&select=slug,title,summary,cover_url,doi,zenodo_pdf_url,published_at,publication_year,authors,primary_author_name,license,keywords`
-                );
+                const pub = await resolveDoiPublication(env, rawIdentifier);
 
                 if (pub) {
-                    const canonicalUrl = `${siteOrigin}/doi/${encodeURIComponent(pub.slug || slug)}`;
+                    const canonicalUrl = `${siteOrigin}/doi/${encodeURIComponent(pub.slug || rawIdentifier)}`;
                     const authorsList = Array.isArray(pub.authors) && pub.authors.length > 0
                         ? pub.authors.map((a) => (typeof a === 'string' ? a : a?.name)).filter(Boolean)
                         : (pub.primary_author_name ? [pub.primary_author_name] : ['Epistecnología']);
@@ -415,7 +537,7 @@ export default {
                 console.error('[seo-og-router] Error /doi/:', err);
             }
 
-            return serveRewrittenHtml(url.origin, '/doi-articulo.html', meta, { removeCitationTags: true });
+            return serveRewrittenHtml(templateOrigin, '/doi-articulo.html', meta, { removeCitationTags: true });
         }
 
         // ---------------------------------------------------------------------
@@ -469,7 +591,7 @@ export default {
                 console.error('[seo-og-router] Error /i/:', err);
             }
 
-            return serveRewrittenHtml(url.origin, '/invitacion-doi.html', meta, {
+            return serveRewrittenHtml(templateOrigin, '/invitacion-doi.html', meta, {
                 cacheControl: 'private, no-store, max-age=0',
             });
         }
