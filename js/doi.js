@@ -546,6 +546,24 @@
         }
     }
 
+    let searchMetricTimer = null;
+    function scheduleSearchMetric(normalizedQuery) {
+        if (searchMetricTimer) clearTimeout(searchMetricTimer);
+        const term = String(normalizedQuery || '').trim();
+        if (term.length < 3 || !window.supabaseClient) return;
+        searchMetricTimer = setTimeout(() => {
+            searchMetricTimer = null;
+            const storageKey = `ept_search_logged_${term.slice(0, 64)}`;
+            try {
+                if (sessionStorage.getItem(storageKey)) return;
+                sessionStorage.setItem(storageKey, '1');
+            } catch {
+                // Sin sessionStorage disponible, continuamos sin bloquear
+            }
+            window.supabaseClient.rpc('increment_platform_search').catch(() => {});
+        }, 700);
+    }
+
     function renderCatalog() {
         const grid = document.getElementById('doi-catalog-grid');
         const emptyEl = document.getElementById('doi-empty-state');
@@ -584,6 +602,7 @@
 
         const isFiltering = Boolean(query) || typeFilter !== 'all' || originFilter !== 'all' || yearFilter !== 'all';
         syncShelfWithResults(filtered, isFiltering);
+        scheduleSearchMetric(query);
 
         if (filtered.length === 0) {
             grid.innerHTML = '';

@@ -290,13 +290,41 @@ const ProfileApp = {
                 badgeAcademic.classList.remove('active-academic');
             }
 
-            // 2. El Check de Creador PRO (Solo si tiene ORCID + Bluesky)
-            const isProCreator = hasOrcid && hasBsky;
+            // 2. Check de Verificado exclusivo de Epistecnología (obra publicada o DOI en la plataforma)
+            let eptVerif = null;
+            try {
+                const { data: verifData } = await this.supabase.rpc('get_profile_ept_verification', { p_user_id: profile.id });
+                eptVerif = verifData || null;
+            } catch {
+                eptVerif = null;
+            }
+            const isVerifiedEpt = eptVerif?.is_verified_ept === true;
+            const worksCount = Number(eptVerif?.ept_works_count || 0);
             const nameEl = document.getElementById('profile-card-name');
             if (nameEl) {
-                const safeName = profile.display_name || 'Sin nombre';
-                // Usamos innerHTML para poder inyectar el icono si es PRO
-                nameEl.innerHTML = `${safeName} ${isProCreator ? '<i class="fa-solid fa-circle-check verified-check" title="Divulgador Verificado"></i>' : ''}`;
+                const safeName = this.escapeHtml(profile.display_name || 'Sin nombre');
+                nameEl.innerHTML = `${safeName} ${isVerifiedEpt ? `<i class="fa-solid fa-circle-check verified-check" title="Autor Verificado Epistecnología (${worksCount} obra${worksCount === 1 ? '' : 's'} publicada${worksCount === 1 ? '' : 's'})" aria-label="Autor Verificado Epistecnología"></i>` : ''}`;
+            }
+
+            const classLabels = {
+                scientific: 'Autor Científico',
+                cultural: 'Autor Cultural',
+                both: 'Autor Científico y Cultural',
+            };
+            const effectiveClass = eptVerif?.author_classification || profile.author_classification || '';
+            const verifBanner = document.getElementById('ept-verification-status-banner');
+            if (verifBanner && isMyOwnProfile) {
+                const classPill = classLabels[effectiveClass]
+                    ? ` <span class="ept-classification-pill">${this.escapeHtml(classLabels[effectiveClass])}</span>`
+                    : '';
+                if (isVerifiedEpt) {
+                    verifBanner.className = 'ept-verif-banner is-verified';
+                    verifBanner.innerHTML = `<span><strong><i class="fa-solid fa-circle-check"></i> Autor Verificado Epistecnología</strong> · ${worksCount} obra${worksCount === 1 ? '' : 's'} publicada${worksCount === 1 ? '' : 's'}${classPill}</span>`;
+                } else {
+                    verifBanner.className = 'ept-verif-banner';
+                    verifBanner.innerHTML = `<span><strong><i class="fa-regular fa-circle-check"></i> Check de Verificado EPT pendiente</strong> · Publica al menos una obra o DOI en el Repositorio para activarlo.${classPill}</span><a href="#tab-proyectos">Publicar en Repositorio →</a>`;
+                }
+                verifBanner.style.display = 'flex';
             }
             // --- FIN DE LÓGICA DE GAMIFICACIÓN ---
             
@@ -346,6 +374,8 @@ const ProfileApp = {
                 // Poblar MODO EDICIÓN (formularios)
                 document.getElementById('display-name').value = profile.display_name || '';
                 document.getElementById('bio').value = profile.bio || '';
+                const classSelect = document.getElementById('author-classification');
+                if (classSelect) classSelect.value = profile.author_classification || '';
                 document.getElementById('zenodo-authors').value = profile.display_name || '';
                 document.getElementById('substack-author-name').value = profile.substack_author_name || '';
                 document.getElementById('avatar-url').value = profile.avatar_url || '';
@@ -362,6 +392,10 @@ const ProfileApp = {
                 // Poblar MODO VISTA
                 document.getElementById('view-display-name').textContent = profile.display_name || 'No establecido';
                 document.getElementById('view-bio').textContent = profile.bio || 'No establecido';
+                const viewClassEl = document.getElementById('view-author-classification');
+                if (viewClassEl) {
+                    viewClassEl.textContent = classLabels[profile.author_classification] || 'Sin clasificar';
+                }
                 document.getElementById('view-substack-author-name').textContent = profile.substack_author_name || 'No establecido';
                 
                 const platformsView = document.getElementById('view-platforms-list');
@@ -445,10 +479,11 @@ const ProfileApp = {
         saveButton.disabled = true;
 
         const updates = {};
-        const inputs = form.querySelectorAll('input, textarea');
+        const inputs = form.querySelectorAll('input, textarea, select');
         inputs.forEach(input => {
             if (input.name) {
-                updates[input.name] = input.value || null;
+                const val = typeof input.value === 'string' ? input.value.trim() : input.value;
+                updates[input.name] = val || null;
             }
         });
 

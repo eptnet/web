@@ -708,14 +708,15 @@ export default {
                         const cleanTitle = decodeHtmlEntities(pub.title || 'Tu artículo en Epistecnología').replace(/\s+/g, ' ').trim();
                         const authorHint = inv?.author_name ? `${decodeHtmlEntities(inv.author_name)}, confirma ` : 'Confirma ';
                         meta = {
-                            title: `Invitación editorial: ${cleanTitle}`,
+                            title: 'Invitación a indexar tu obra con DOI — Epistecnología',
                             description: stripHtmlAndTruncate(
-                                `${authorHint}tu autoría para preservar tu artículo con DOI oficial en Zenodo (CERN) · ISSN 3119-7108. ${pub.summary || ''}`,
+                                `${authorHint}tu autoría para «${cleanTitle}» con DOI oficial sin costo en Zenodo (CERN) · ISSN 3119-7108 · Depósito Legal 2025-10424.`,
                                 200
                             ),
-                            image: pub.cover_url || R2_FALLBACKS.doi,
+                            image: inv?.og_image_url || pub.cover_url || R2_FALLBACKS.project,
                             url: `${siteOrigin}/i/${encodeURIComponent(token)}`,
                             type: 'article',
+                            twitterCard: 'summary_large_image',
                             extraHeadHtml: '<meta name="robots" content="noindex, nofollow">',
                         };
                     }

@@ -755,15 +755,17 @@
 
                 if (error || !profile) { show404(); return; }
 
-                const [bskyResponse, projectsResponse] = await Promise.all([
+                const [bskyResponse, projectsResponse, eptVerifResponse] = await Promise.all([
                     window.supabaseClient.from('bsky_credentials').select('handle').eq('user_id', profile.id).maybeSingle(),
-                    window.supabaseClient.from('projects').select('id').eq('user_id', profile.id)
+                    window.supabaseClient.from('projects').select('id').eq('user_id', profile.id),
+                    window.supabaseClient.rpc('get_profile_ept_verification', { p_user_id: profile.id })
                 ]);
 
                 const bskyCreds = bskyResponse.data;
                 const totalProjects = projectsResponse.data ? projectsResponse.data.length : 0;
+                const eptVerif = eptVerifResponse?.data || null;
 
-                renderProfileHeader(profile, bskyCreds, totalProjects);
+                renderProfileHeader(profile, bskyCreds, totalProjects, eptVerif);
                 loadPublications(profile.display_name);
                 loadProjects(profile.id);
                 loadEvents(profile.id);
@@ -773,13 +775,19 @@
             }
         }
 
-        function renderProfileHeader(profile, bskyCreds, totalProjects) {
+        function renderProfileHeader(profile, bskyCreds, totalProjects, eptVerif = null) {
             const fallbackAvatar = `https://api.dicebear.com/9.x/shapes/svg?seed=${encodeURIComponent(profile.username || profile.id || 'user')}`;
             const avatarUrl = profile.avatar_url || fallbackAvatar;
             document.getElementById('p-avatar').src = avatarUrl;
             document.getElementById('dynamic-favicon').href = profile.avatar_url || 'https://cdn.img.epistecnologia.com/assets/brand/logo-epist-v3-1x1-c.png';
 
-            const displayRole = profile.role === 'admin' ? 'Investigador' : (profile.role || 'Miembro');
+            const classLabels = {
+                scientific: 'Autor Científico',
+                cultural: 'Autor Cultural',
+                both: 'Autor Científico y Cultural',
+            };
+            const effectiveClass = eptVerif?.author_classification || profile.author_classification || '';
+            const displayRole = classLabels[effectiveClass] || (profile.role === 'admin' ? 'Investigador' : (profile.role || 'Miembro'));
             document.getElementById('p-role').textContent = displayRole;
 
             const sloganEl = document.getElementById('p-slogan');
@@ -797,9 +805,11 @@
 
             const hasOrcid = Boolean(profile.orcid && profile.orcid !== '0000');
             const hasBsky = Boolean(bskyCreds);
+            const isVerifiedEpt = eptVerif?.is_verified_ept === true;
+            const worksCount = Number(eptVerif?.ept_works_count || 0);
 
             const safeName = profile.display_name || profile.username || 'Investigador';
-            document.getElementById('p-name').innerHTML = `${escapeHtml(safeName)} ${hasOrcid && hasBsky ? '<i class="fa-solid fa-circle-check verified-check" title="Divulgador Verificado"></i>' : ''}`;
+            document.getElementById('p-name').innerHTML = `${escapeHtml(safeName)} ${isVerifiedEpt ? `<i class="fa-solid fa-circle-check verified-check" title="Autor Verificado Epistecnología (${worksCount} obra${worksCount === 1 ? '' : 's'} publicada${worksCount === 1 ? '' : 's'})" aria-label="Autor Verificado Epistecnología"></i>` : ''}`;
 
             document.getElementById('badge-citizen')?.classList.add('active-citizen');
             if (hasBsky) document.getElementById('badge-social')?.classList.add('active-social');

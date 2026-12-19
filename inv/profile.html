@@ -195,6 +195,9 @@
                                 </div>
                                 <span class="verify-step-status"><i class="fa-regular fa-circle"></i> Pendiente</span>
                             </li>
+                            <li class="verify-step" id="verify-item-ept-banner-wrap" style="border: none; padding: 0; background: transparent;">
+                                <div id="ept-verification-status-banner" class="ept-verif-banner" style="width: 100%; display: none;"></div>
+                            </li>
                         </ul>
                     </section>
 
@@ -253,6 +256,10 @@
                                 <p id="view-bio">Cargando...</p>
                             </div>
                             <div class="view-field">
+                                <label>Clasificación de Autor</label>
+                                <p id="view-author-classification">Sin clasificar</p>
+                            </div>
+                            <div class="view-field">
                                 <label>Nombre de Autor en Substack</label>
                                 <p id="view-substack-author-name">Cargando...</p>
                             </div>
@@ -262,15 +269,25 @@
                             <form id="profile-form">
                                 <div class="form-group">
                                     <label for="display-name">Nombre Público</label>
-                                    <input type="text" id="display-name" placeholder="Tu nombre completo">
+                                    <input type="text" id="display-name" name="display_name" placeholder="Tu nombre completo">
                                 </div>
                                 <div class="form-group">
                                     <label for="bio">Biografía</label>
-                                    <textarea id="bio" rows="4" placeholder="Tu línea de investigación, especialidad e intereses de divulgación..."></textarea>
+                                    <textarea id="bio" name="bio" rows="4" placeholder="Tu línea de investigación, especialidad e intereses de divulgación..."></textarea>
+                                </div>
+                                <div class="form-group">
+                                    <label for="author-classification">Perfil Editorial / Clasificación de Autor</label>
+                                    <select id="author-classification" name="author_classification">
+                                        <option value="">Sin clasificar</option>
+                                        <option value="scientific">Autor Científico</option>
+                                        <option value="cultural">Autor Cultural</option>
+                                        <option value="both">Autor Científico y Cultural</option>
+                                    </select>
+                                    <p class="form-hint">Define cómo apareces en el Directorio Curado y en tu perfil público.</p>
                                 </div>
                                 <div class="form-group">
                                     <label for="substack-author-name">Nombre de Autor en Substack</label>
-                                    <input type="text" id="substack-author-name" placeholder="Ej: Henry A. Márquez M.">
+                                    <input type="text" id="substack-author-name" name="substack_author_name" placeholder="Ej: Henry A. Márquez M.">
                                     <p class="form-hint">Debe coincidir exactamente con tu firma en la revista de Substack para enlazar tus artículos.</p>
                                 </div>
                                 <button type="submit" class="btn btn-primary">Guardar Perfil</button>

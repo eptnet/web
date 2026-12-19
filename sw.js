@@ -1,12 +1,12 @@
 // =============================================================================
 // Service Worker — Epistecnología PWA (/sw.js)
-// - Versión: ept-cache-v9-coverflow-vitrina (purga inmediata de cachés anteriores)
+// - Versión: ept-cache-v9-coleccion-impacto (purga inmediata de cachés anteriores)
 // - Estrategia Network-First para documentos HTML, CSS y JS del mismo origen
 // - Nunca cachea Supabase, APIs externas, OAuth, /doi-pdf, invitaciones /i/* ni peticiones no-GET
 // - Cero interceptores legados de proxy de imágenes externas
 // =============================================================================
 
-const CACHE_NAME = 'ept-cache-v9-coverflow-vitrina';
+const CACHE_NAME = 'ept-cache-v9-coleccion-impacto';
 
 // 1. Instalación: activación inmediata sin esperar cierre de pestañas previas
 self.addEventListener('install', () => {

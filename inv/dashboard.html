@@ -550,6 +550,9 @@
             <button type="button" class="editorial-subtab-btn" data-ed-tab="ed-tab-inbox">
                 <i class="fa-solid fa-paper-plane"></i> Bandeja de Autores
             </button>
+            <button type="button" class="editorial-subtab-btn" data-ed-tab="ed-tab-impact">
+                <i class="fa-solid fa-chart-simple"></i> Impacto y Alcance
+            </button>
         </div>
 
         <div id="ed-tab-queue" class="editorial-subtab-panel active">
@@ -747,6 +750,68 @@
                     </button>
                 </div>
             </form>
+        </div>
+
+        <div id="ed-tab-impact" class="editorial-subtab-panel">
+            <div class="ept-bento-card editorial-form-card">
+                <h3><i class="fa-solid fa-chart-line"></i> Alcance e Impacto de la Comunidad</h3>
+                <p class="ed-form-hint" style="margin-bottom: 1rem;">Los indicadores superiores se calculan en vivo desde el Repositorio. Los valores inferiores se muestran en la franja editorial pública de <code>/</code>, <code>/doi</code> e invitaciones <code>/i/</code> (solo si son mayores que 0).</p>
+
+                <div class="ed-impact-stats-grid" aria-label="Indicadores en vivo">
+                    <div class="ed-impact-stat-box">
+                        <span class="ed-impact-stat-label">Obras con DOI</span>
+                        <strong id="ed-impact-doi-works">0</strong>
+                    </div>
+                    <div class="ed-impact-stat-box">
+                        <span class="ed-impact-stat-label">Autores verificados</span>
+                        <strong id="ed-impact-verified-authors">0</strong>
+                    </div>
+                    <div class="ed-impact-stat-box">
+                        <span class="ed-impact-stat-label">Lecturas totales</span>
+                        <strong id="ed-impact-doi-views">0</strong>
+                    </div>
+                    <div class="ed-impact-stat-box">
+                        <span class="ed-impact-stat-label">Descargas Zenodo</span>
+                        <strong id="ed-impact-doi-downloads">0</strong>
+                    </div>
+                    <div class="ed-impact-stat-box">
+                        <span class="ed-impact-stat-label">Búsquedas</span>
+                        <strong id="ed-impact-searches">0</strong>
+                    </div>
+                </div>
+
+                <hr class="admin-form-divider">
+
+                <form id="ed-impact-metrics-form">
+                    <div class="ed-form-grid-2">
+                        <div class="form-group">
+                            <label for="ed-metric-magazine-readers">Lectores de la Revista</label>
+                            <input type="number" id="ed-metric-magazine-readers" class="form-input" min="0" step="1" value="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="ed-metric-social-followers">Seguidores en Plataformas</label>
+                            <input type="number" id="ed-metric-social-followers" class="form-input" min="0" step="1" value="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="ed-metric-youtube-subs">Suscriptores YouTube</label>
+                            <input type="number" id="ed-metric-youtube-subs" class="form-input" min="0" step="1" value="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="ed-metric-monthly-reach">Alcance Mensual Estimado</label>
+                            <input type="number" id="ed-metric-monthly-reach" class="form-input" min="0" step="1" value="0">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="ed-metric-custom-note">Nota editorial breve (Opcional)</label>
+                        <input type="text" id="ed-metric-custom-note" class="form-input" maxlength="160" placeholder="Ej: Datos consolidados a diciembre de 2026">
+                    </div>
+                    <div class="ed-form-actions">
+                        <button type="submit" id="ed-impact-save-btn" class="btn-primary">
+                            <i class="fa-solid fa-floppy-disk"></i> Guardar Métricas de Alcance
+                        </button>
+                    </div>
+                </form>
+            </div>
         </div>
     </template>
 

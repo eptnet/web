@@ -2068,3 +2068,60 @@ body.dashboard-body {
         grid-template-columns: 1fr;
     }
 }
+
+.ed-invite-main {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    min-width: 0;
+}
+
+.ed-invite-og-thumb {
+    display: inline-block;
+    width: 120px;
+    height: 63px;
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    flex-shrink: 0;
+}
+
+.ed-invite-og-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.ed-impact-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 0.85rem;
+    margin-bottom: 1.25rem;
+}
+
+.ed-impact-stat-box {
+    padding: 0.95rem 1rem;
+    border-radius: 10px;
+    background: var(--color-background);
+    border: 1px solid var(--color-border);
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.ed-impact-stat-label {
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--color-text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.ed-impact-stat-box strong {
+    font-family: var(--ept-font-serif, Georgia, serif);
+    font-size: 1.55rem;
+    color: var(--color-text-primary);
+    line-height: 1.1;
+}

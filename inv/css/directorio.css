@@ -370,3 +370,90 @@ body.dark-theme .researcher-orcid-badge {
         padding: 1.5rem 0 5rem;
     }
 }
+
+.researcher-badges-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+    margin-bottom: 0.15rem;
+}
+
+.researcher-classification-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.28rem;
+    padding: 0.16rem 0.52rem;
+    border-radius: var(--ept-radius-full);
+    background-color: var(--ept-surface-subtle);
+    border: 1px solid var(--ept-border-strong);
+    color: var(--ept-text-secondary);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+.researcher-classification-badge--scientific {
+    background-color: rgba(29, 53, 87, 0.1);
+    border-color: rgba(29, 53, 87, 0.28);
+    color: #1d3557;
+}
+
+.researcher-classification-badge--cultural {
+    background-color: rgba(91, 44, 82, 0.1);
+    border-color: rgba(91, 44, 82, 0.28);
+    color: #5b2c52;
+}
+
+.researcher-classification-badge--both {
+    background-color: rgba(35, 78, 67, 0.1);
+    border-color: rgba(35, 78, 67, 0.28);
+    color: #234e43;
+}
+
+html.dark-theme .researcher-classification-badge--scientific,
+body.dark-theme .researcher-classification-badge--scientific,
+[data-theme="dark"] .researcher-classification-badge--scientific {
+    background-color: rgba(96, 165, 250, 0.14);
+    border-color: rgba(96, 165, 250, 0.35);
+    color: #bfdbfe;
+}
+
+html.dark-theme .researcher-classification-badge--cultural,
+body.dark-theme .researcher-classification-badge--cultural,
+[data-theme="dark"] .researcher-classification-badge--cultural {
+    background-color: rgba(216, 180, 254, 0.14);
+    border-color: rgba(216, 180, 254, 0.35);
+    color: #e9d5ff;
+}
+
+html.dark-theme .researcher-classification-badge--both,
+body.dark-theme .researcher-classification-badge--both,
+[data-theme="dark"] .researcher-classification-badge--both {
+    background-color: rgba(52, 211, 153, 0.14);
+    border-color: rgba(52, 211, 153, 0.35);
+    color: #a7f3d0;
+}
+
+.ept-verified-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    color: var(--ept-accent);
+    font-size: 0.85rem;
+    margin-left: 0.28rem;
+    vertical-align: middle;
+}
+
+.ept-verified-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.16rem 0.5rem;
+    border-radius: var(--ept-radius-full);
+    background-color: var(--ept-accent-soft);
+    border: 1px solid var(--ept-accent-border);
+    color: var(--ept-accent);
+    font-size: 0.68rem;
+    font-weight: 700;
+}

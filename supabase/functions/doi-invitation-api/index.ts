@@ -133,6 +133,7 @@ serve(async (req) => {
           status: inv.status,
           claimed_by_user_id: inv.claimed_by_user_id,
           claimed_username: claimedUsername || null,
+          og_image_url: inv.og_image_url || null,
           expires_at: inv.expires_at,
         },
         publication: {

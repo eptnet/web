@@ -150,11 +150,12 @@
                         <input type="text" id="search-input" placeholder="Buscar por nombre, especialidad, @usuario u ORCID..." aria-label="Buscar investigadores">
                     </div>
 
-                    <div class="category-pills" role="group" aria-label="Filtrar por rol">
-                        <button type="button" class="category-pill active" data-role="">Todos</button>
-                        <button type="button" class="category-pill" data-role="Investigador">Investigadores</button>
-                        <button type="button" class="category-pill" data-role="Divulgador">Divulgadores</button>
-                        <button type="button" class="category-pill" data-role="Institución">Instituciones</button>
+                    <div class="category-pills" role="group" aria-label="Filtrar investigadores">
+                        <button type="button" class="category-pill active" data-filter="all">Todos</button>
+                        <button type="button" class="category-pill" data-filter="verified"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Verificados EPT</button>
+                        <button type="button" class="category-pill" data-filter="scientific">Autor Científico</button>
+                        <button type="button" class="category-pill" data-filter="cultural">Autor Cultural</button>
+                        <button type="button" class="category-pill" data-filter="orcid"><i class="fa-brands fa-orcid" aria-hidden="true"></i> Con ORCID</button>
                     </div>
                 </div>
             </div>

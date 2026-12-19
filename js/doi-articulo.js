@@ -437,6 +437,7 @@
 
             renderPublication(pub, state.authors);
             updateDocumentHead(pub, state.authors);
+            trackAndRenderMetrics(supabase, pub);
 
             if (loadingEl) loadingEl.style.display = 'none';
             if (shellEl) shellEl.style.display = 'block';
@@ -730,6 +731,72 @@
                 if (window.showToast) window.showToast(url);
             }
         });
+
+        // Conteo honesto de descarga/lectura en Zenodo (máx. 1 por sesión por obra)
+        const registerDownload = () => {
+            const pub = state.pub;
+            const supabase = window.supabaseClient;
+            if (!pub?.id || pub.status !== 'published' || !supabase) return;
+            const key = `ept_doi_dl_${pub.id}`;
+            try {
+                if (sessionStorage.getItem(key)) return;
+                sessionStorage.setItem(key, '1');
+            } catch {
+                // Continuar sin sessionStorage
+            }
+            supabase.rpc('increment_doi_metric', {
+                p_publication_id: pub.id,
+                p_metric: 'download',
+            }).then(() => {
+                pub.downloads_count = Number(pub.downloads_count || 0) + 1;
+                renderMetricsPill(pub);
+            }).catch(() => {});
+        };
+
+        document.getElementById('doi-zenodo-pdf-btn')?.addEventListener('click', registerDownload);
+        document.getElementById('doi-body-section')?.addEventListener('click', (event) => {
+            const trigger = event.target.closest('.doi-issue-mockup-link, .doi-issue-meta-actions .ept-btn--primary, .doi-pdf-card__head .ept-btn--primary');
+            if (trigger) registerDownload();
+        });
+    }
+
+    function renderMetricsPill(pub) {
+        const pill = document.getElementById('doi-metrics-pill');
+        if (!pill || !pub) return;
+        const views = Number(pub.views_count || 0);
+        const downloads = Number(pub.downloads_count || 0);
+        if (views <= 0 && downloads <= 0) {
+            pill.style.display = 'none';
+            return;
+        }
+        const parts = [];
+        if (views > 0) {
+            parts.push(`<span title="Lecturas registradas"><i class="fa-regular fa-eye" aria-hidden="true"></i> ${views.toLocaleString('es-ES')} lectura${views === 1 ? '' : 's'}</span>`);
+        }
+        if (downloads > 0) {
+            parts.push(`<span title="Descargas o lecturas en Zenodo"><i class="fa-solid fa-download" aria-hidden="true"></i> ${downloads.toLocaleString('es-ES')} descarga${downloads === 1 ? '' : 's'}</span>`);
+        }
+        pill.innerHTML = parts.join('');
+        pill.style.display = 'inline-flex';
+    }
+
+    function trackAndRenderMetrics(supabase, pub) {
+        renderMetricsPill(pub);
+        if (!supabase || !pub?.id || pub.status !== 'published') return;
+        const viewKey = `ept_doi_view_${pub.id}`;
+        try {
+            if (sessionStorage.getItem(viewKey)) return;
+            sessionStorage.setItem(viewKey, '1');
+        } catch {
+            // Continuar sin sessionStorage
+        }
+        supabase.rpc('increment_doi_metric', {
+            p_publication_id: pub.id,
+            p_metric: 'view',
+        }).then(() => {
+            pub.views_count = Number(pub.views_count || 0) + 1;
+            renderMetricsPill(pub);
+        }).catch(() => {});
     }
 
     let initialized = false;

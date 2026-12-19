@@ -5,6 +5,7 @@
 // =============================================================================
 
 import { generateEditorialPdfBlob } from './editorial-pdf.js';
+import { generateAndUploadInvitationOg } from './invitation-og-card.js';
 
 function escapeHtml(val) {
     return String(val ?? '')
@@ -91,6 +92,7 @@ export const EditorialManager = {
                 const pubId = actionBtn.dataset.pubId;
                 if (action === 'emit-doi') this.handleEmitDoi(pubId, actionBtn);
                 else if (action === 'create-invite') this.handleCreateInvitation(pubId, actionBtn);
+                else if (action === 'regenerate-invite-og') this.handleRegenerateInviteOg(pubId, actionBtn.dataset.token, actionBtn);
                 else if (action === 'send-invite-email') this.handleSendInviteEmail(actionBtn.dataset.token, actionBtn);
                 else if (action === 'copy-invite') this.handleCopyInvite(actionBtn.dataset.token);
                 else if (action === 'edit-pub') this.openEditIntoForm(pubId);
@@ -131,6 +133,7 @@ export const EditorialManager = {
             const wrap = document.getElementById('ed-inbox-recipient-wrap');
             if (wrap) wrap.style.display = e.target.value === 'global' ? 'none' : 'block';
         });
+        document.getElementById('ed-impact-metrics-form')?.addEventListener('submit', (e) => this.handleSaveImpactMetrics(e));
     },
 
     async loadAll() {
@@ -165,6 +168,7 @@ export const EditorialManager = {
 
             this.populateRecipientsSelect(authorsRes.data || []);
             this.renderQueue();
+            this.loadImpactMetrics();
         } catch (err) {
             console.error('[EditorialManager] Error cargando Mesa Editorial:', err);
             if (listEl) {
@@ -211,10 +215,21 @@ export const EditorialManager = {
             let inviteHtml = '';
             if (inv) {
                 const inviteUrl = `https://epistecnologia.com/i/${inv.token}`;
+                const ogThumbHtml = inv.og_image_url
+                    ? `<a href="${escapeAttr(inv.og_image_url)}" target="_blank" rel="noopener noreferrer" class="ed-invite-og-thumb" title="Abrir portada OG 1200×630">
+                            <img src="${escapeAttr(inv.og_image_url)}" alt="Portada OG invitación">
+                       </a>`
+                    : '';
                 inviteHtml = `
                     <div class="ed-invite-strip">
-                        <span><i class="fa-solid fa-link"></i> Invitación: <strong>${escapeHtml(inv.status)}</strong> · <code>/i/${escapeHtml(inv.token.slice(0, 10))}…</code></span>
+                        <div class="ed-invite-main">
+                            ${ogThumbHtml}
+                            <span><i class="fa-solid fa-link"></i> Invitación: <strong>${escapeHtml(inv.status)}</strong> · <code>/i/${escapeHtml(inv.token.slice(0, 10))}…</code></span>
+                        </div>
                         <div class="ed-invite-actions">
+                            <button type="button" class="btn-secondary btn-xs" data-ed-action="regenerate-invite-og" data-pub-id="${escapeAttr(pub.id)}" data-token="${escapeAttr(inv.token)}">
+                                <i class="fa-solid fa-image"></i> ${inv.og_image_url ? 'Regenerar portada OG' : 'Generar portada OG'}
+                            </button>
                             <button type="button" class="btn-secondary btn-xs" data-ed-action="copy-invite" data-token="${escapeAttr(inv.token)}">
                                 <i class="fa-regular fa-copy"></i> Copiar msg WhatsApp
                             </button>
@@ -426,10 +441,27 @@ export const EditorialManager = {
         if (!pub) return;
 
         btn.disabled = true;
+        const origHtml = btn.innerHTML;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Generando invitación y portada OG...';
         try {
             const bytes = new Uint8Array(18);
             crypto.getRandomValues(bytes);
             const token = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+
+            let ogImageUrl = null;
+            try {
+                const uploaded = await generateAndUploadInvitationOg({
+                    title: pub.title,
+                    authorName: pub.primary_author_name || 'Autor/a',
+                    slug: pub.slug,
+                    id: pub.id,
+                    token,
+                    supabase: this.supabase,
+                });
+                ogImageUrl = uploaded?.url || null;
+            } catch (ogErr) {
+                console.warn('[EditorialManager] No se pudo generar portada OG automática:', ogErr);
+            }
 
             const { error } = await this.supabase.from('doi_author_invitations').insert({
                 token,
@@ -439,6 +471,7 @@ export const EditorialManager = {
                 author_affiliation: Array.isArray(pub.authors) && pub.authors[0]?.affiliation ? pub.authors[0].affiliation : null,
                 author_orcid: pub.primary_author_orcid || null,
                 consent_license: pub.license || 'cc-by-4.0',
+                og_image_url: ogImageUrl,
                 status: 'pending_confirmation',
                 invited_by: window.App.userId,
             });
@@ -446,10 +479,48 @@ export const EditorialManager = {
 
             await this.loadAll();
             this.handleCopyInvite(token);
+            if (ogImageUrl) {
+                this.toast('✅ Invitación y portada OG (1200×630) generadas en R2.');
+            }
         } catch (err) {
             this.toast(`❌ No se pudo crear la invitación: ${err.message}`);
         } finally {
             btn.disabled = false;
+            btn.innerHTML = origHtml;
+        }
+    },
+
+    async handleRegenerateInviteOg(pubId, token, btn) {
+        const pub = this.publications.find((p) => p.id === pubId);
+        if (!pub || !token) return;
+
+        btn.disabled = true;
+        const prev = btn.innerHTML;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Generando...';
+        try {
+            const uploaded = await generateAndUploadInvitationOg({
+                title: pub.title,
+                authorName: pub.primary_author_name || 'Autor/a',
+                slug: pub.slug,
+                id: pub.id,
+                token,
+                supabase: this.supabase,
+            });
+            if (!uploaded?.url) throw new Error('No se obtuvo la URL de la portada OG.');
+
+            const { error } = await this.supabase
+                .from('doi_author_invitations')
+                .update({ og_image_url: uploaded.url })
+                .eq('token', token);
+            if (error) throw error;
+
+            await this.loadAll();
+            this.toast('✅ Portada OG 1200×630 actualizada en Cloudflare R2.');
+        } catch (err) {
+            this.toast(`❌ Error generando portada OG: ${err.message}`);
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = prev;
         }
     },
 
@@ -617,6 +688,70 @@ export const EditorialManager = {
         } finally {
             btn.disabled = false;
             btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Enviar Mensaje a Bandeja';
+        }
+    },
+
+    async loadImpactMetrics() {
+        try {
+            const { data, error } = await this.supabase.rpc('get_public_impact_stats');
+            if (error || !data) return;
+
+            const setText = (id, val) => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = Number(val || 0).toLocaleString('es-ES');
+            };
+            setText('ed-impact-doi-works', data.total_doi_works);
+            setText('ed-impact-verified-authors', data.verified_authors_count);
+            setText('ed-impact-doi-views', data.total_doi_views);
+            setText('ed-impact-doi-downloads', data.total_doi_downloads);
+            setText('ed-impact-searches', data.searches_count);
+
+            const setInput = (id, val) => {
+                const el = document.getElementById(id);
+                if (el) el.value = val ?? '';
+            };
+            setInput('ed-metric-magazine-readers', data.magazine_readers ?? 0);
+            setInput('ed-metric-social-followers', data.social_followers ?? 0);
+            setInput('ed-metric-youtube-subs', data.youtube_subscribers ?? 0);
+            setInput('ed-metric-monthly-reach', data.monthly_reach ?? 0);
+            setInput('ed-metric-custom-note', data.custom_note || '');
+        } catch (err) {
+            console.warn('[EditorialManager] Error cargando métricas de impacto:', err);
+        }
+    },
+
+    async handleSaveImpactMetrics(e) {
+        e.preventDefault();
+        const btn = document.getElementById('ed-impact-save-btn');
+        if (btn) {
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Guardando...';
+        }
+        try {
+            const toInt = (id) => Math.max(0, parseInt(document.getElementById(id)?.value || '0', 10) || 0);
+            const payload = {
+                id: 1,
+                magazine_readers: toInt('ed-metric-magazine-readers'),
+                social_followers: toInt('ed-metric-social-followers'),
+                youtube_subscribers: toInt('ed-metric-youtube-subs'),
+                monthly_reach: toInt('ed-metric-monthly-reach'),
+                custom_note: document.getElementById('ed-metric-custom-note')?.value.trim() || null,
+                updated_at: new Date().toISOString(),
+            };
+            const { error } = await this.supabase
+                .from('platform_impact_metrics')
+                .upsert(payload, { onConflict: 'id' });
+            if (error) throw error;
+
+            this.toast('✅ Métricas de alcance e impacto actualizadas.');
+            await this.loadImpactMetrics();
+        } catch (err) {
+            this.toast(`❌ No se pudieron guardar las métricas: ${err.message}`);
+        } finally {
+            if (btn) {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Guardar Métricas de Alcance';
+            }
         }
     },
 };

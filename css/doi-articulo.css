@@ -97,6 +97,31 @@
     color: var(--ept-text-muted);
 }
 
+.doi-metrics-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin-left: auto;
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--ept-text-muted);
+    background: var(--ept-surface);
+    border: 1px solid var(--ept-border);
+    padding: 0.22rem 0.65rem;
+    border-radius: var(--ept-radius-pill);
+}
+
+.doi-metrics-pill span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+}
+
+.doi-metrics-pill i {
+    color: var(--ept-accent);
+    font-size: 0.74rem;
+}
+
 .doi-article-title {
     font-family: var(--ept-font-serif);
     font-size: clamp(1.8rem, 3.6vw, 2.75rem);
