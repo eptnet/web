@@ -419,12 +419,293 @@ body.dark-theme .doi-orcid-pill,
     margin-bottom: 1rem;
 }
 
-.doi-pdf-frame {
-    width: 100%;
-    height: 620px;
+.doi-issue-showcase {
+    display: grid;
+    grid-template-columns: minmax(250px, 315px) minmax(0, 1fr);
+    gap: 2rem;
+    align-items: center;
+    padding: 1.75rem;
+    background: var(--ept-surface);
     border: 1px solid var(--ept-border);
-    border-radius: var(--ept-radius-sm);
+    border-radius: var(--ept-radius-lg);
+    box-shadow: var(--ept-shadow-sm);
+    overflow-x: clip;
+}
+
+.doi-issue-mockup-link {
+    display: block;
+    text-decoration: none;
+    perspective: 1100px;
+    width: 100%;
+    max-width: 300px;
+    margin: 0 auto;
+    outline: none;
+}
+
+.doi-issue-mockup-link:focus-visible .doi-issue-book {
+    outline: 2px solid var(--ept-accent);
+    outline-offset: 6px;
+}
+
+.doi-issue-book {
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    aspect-ratio: 3 / 4;
+    width: 100%;
+    border-radius: 4px 10px 10px 4px;
+    transform-style: preserve-3d;
+    transform: rotateY(-3deg);
+    transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.38s ease;
+    box-shadow:
+        -4px 6px 14px rgba(0, 0, 0, 0.16),
+        14px 18px 34px rgba(0, 0, 0, 0.22);
+}
+
+.doi-issue-mockup-link:hover .doi-issue-book {
+    transform: rotateY(-9deg) translateY(-5px);
+    box-shadow:
+        -6px 10px 20px rgba(0, 0, 0, 0.2),
+        20px 24px 40px rgba(0, 0, 0, 0.28);
+}
+
+.doi-issue-book__spine {
+    width: 14px;
+    flex-shrink: 0;
+    border-radius: 4px 0 0 4px;
+    filter: brightness(0.72);
+    box-shadow: inset -3px 0 6px rgba(0, 0, 0, 0.32);
+}
+
+.doi-issue-book__cover {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 1.2rem 1.15rem 1.1rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.9rem;
+    color: #ffffff;
+    border-radius: 0 7px 7px 0;
+    overflow: hidden;
+    box-shadow: inset 6px 0 12px rgba(0, 0, 0, 0.18);
+}
+
+.doi-issue-book__cover::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(circle at 86% 12%, rgba(255, 255, 255, 0.18), transparent 48%),
+        linear-gradient(90deg, rgba(0, 0, 0, 0.2) 0%, rgba(255, 255, 255, 0.08) 4%, transparent 12%);
+    pointer-events: none;
+}
+
+.doi-issue-book__cover::after {
+    content: '';
+    position: absolute;
+    inset: 9px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 3px 5px 5px 3px;
+    pointer-events: none;
+}
+
+.doi-issue-book__top,
+.doi-issue-book__body,
+.doi-issue-book__bottom {
+    position: relative;
+    z-index: 1;
+}
+
+.doi-issue-book__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.doi-issue-book__seal {
+    font-family: var(--ept-font-sans);
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.88);
+    line-height: 1.25;
+}
+
+.doi-issue-book__format-icon {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.28rem;
+    padding: 0.18rem 0.5rem;
+    border-radius: var(--ept-radius-pill);
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    font-family: var(--ept-font-sans);
+    font-size: 0.64rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: #ffffff;
+    flex-shrink: 0;
+}
+
+.doi-issue-book__body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    margin: auto 0;
+}
+
+.doi-issue-book__type {
+    display: inline-block;
+    width: fit-content;
+    font-family: var(--ept-font-sans);
+    font-size: 0.64rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    padding: 0.2rem 0.55rem;
+    border-radius: 4px;
+    background: rgba(0, 0, 0, 0.22);
+    color: #ffffff;
+}
+
+.doi-issue-book__title {
+    margin: 0;
+    font-family: var(--ept-font-serif);
+    font-size: 1.18rem;
+    font-weight: 700;
+    line-height: 1.24;
+    color: #ffffff;
+    display: -webkit-box;
+    -webkit-line-clamp: 5;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);
+}
+
+.doi-issue-book__authors {
+    margin: 0;
+    font-family: var(--ept-font-sans);
+    font-size: 0.78rem;
+    font-weight: 500;
+    line-height: 1.35;
+    color: rgba(255, 255, 255, 0.9);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.doi-issue-book__bottom {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    padding-top: 0.6rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.doi-issue-book__doi {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.38rem;
+    font-family: var(--ept-font-mono);
+    font-size: 0.66rem;
+    color: #ffffff;
+    word-break: break-all;
+}
+
+.doi-issue-book__foot {
+    font-family: var(--ept-font-sans);
+    font-size: 0.58rem;
+    letter-spacing: 0.04em;
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.doi-issue-book__pages {
+    width: 9px;
+    flex-shrink: 0;
+    margin: 5px 0;
+    border-radius: 0 3px 3px 0;
+    background: repeating-linear-gradient(
+        90deg,
+        #f5f2eb 0px,
+        #f5f2eb 1px,
+        #dcd6ca 1px,
+        #dcd6ca 2px
+    );
+    border: 1px solid rgba(0, 0, 0, 0.14);
+    border-left: none;
+    box-shadow: inset 1px 0 3px rgba(0, 0, 0, 0.12);
+}
+
+.doi-issue-meta-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    min-width: 0;
+}
+
+.doi-issue-meta-panel__kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ept-accent);
+}
+
+.doi-issue-meta-panel h3 {
+    margin: 0;
+    font-family: var(--ept-font-serif);
+    font-size: 1.4rem;
+    line-height: 1.25;
+    color: var(--ept-text);
+}
+
+.doi-issue-meta-panel p {
+    margin: 0;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: var(--ept-text-secondary);
+}
+
+.doi-issue-meta-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.doi-issue-meta-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.3rem 0.7rem;
+    border-radius: var(--ept-radius-pill);
     background: var(--ept-bg);
+    border: 1px solid var(--ept-border);
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--ept-text-secondary);
+}
+
+.doi-issue-meta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    margin-top: 0.35rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .doi-issue-book,
+    .doi-issue-mockup-link:hover .doi-issue-book {
+        transform: none;
+        transition: none;
+    }
 }
 
 .doi-keywords-section {
@@ -511,8 +792,19 @@ body.dark-theme .doi-orcid-pill,
         grid-template-columns: 1fr;
     }
 
-    .doi-pdf-frame {
-        height: 440px;
+    .doi-issue-showcase {
+        grid-template-columns: 1fr;
+        padding: 1.35rem;
+        gap: 1.4rem;
+    }
+
+    .doi-issue-mockup-link {
+        max-width: 248px;
+    }
+
+    .doi-issue-meta-actions .ept-btn {
+        width: 100%;
+        justify-content: center;
     }
 
     .doi-source-box {

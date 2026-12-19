@@ -160,11 +160,60 @@
         });
     });
 
+    function revealDirectoryGated(showContent) {
+        const loader = document.getElementById('directory-auth-loader');
+        const wall = document.getElementById('directory-auth-wall');
+        const gated = document.querySelectorAll('.ept-auth-gated');
+
+        if (loader) loader.style.display = 'none';
+        if (showContent) {
+            if (wall) wall.style.display = 'none';
+            gated.forEach((el) => el.classList.add('is-revealed'));
+            document.body.classList.remove('ept-auth-denied');
+            document.body.classList.add('ept-auth-ready');
+        } else {
+            gated.forEach((el) => el.classList.remove('is-revealed'));
+            if (wall) wall.style.display = 'block';
+            document.body.classList.remove('ept-auth-ready');
+            document.body.classList.add('ept-auth-denied');
+        }
+    }
+
+    async function enforceSessionAndLoad(client) {
+        try {
+            const { data: { session } } = await client.auth.getSession();
+            if (!session?.user) {
+                revealDirectoryGated(false);
+                return;
+            }
+            revealDirectoryGated(true);
+            await loadDirectory();
+        } catch (err) {
+            console.error('[Directorio] Error verificando sesión:', err);
+            revealDirectoryGated(false);
+        }
+    }
+
     function bootstrap() {
         if (initialized) return;
-        if (!window.supabaseClient) return;
+        const client = window.supabaseClient;
+        if (!client) return;
         initialized = true;
-        loadDirectory();
+
+        enforceSessionAndLoad(client);
+
+        client.auth.onAuthStateChange((_event, session) => {
+            if (session?.user) {
+                revealDirectoryGated(true);
+                if (allProfiles.length === 0) {
+                    loadDirectory();
+                }
+            } else {
+                allProfiles = [];
+                if (grid) grid.innerHTML = '';
+                revealDirectoryGated(false);
+            }
+        });
     }
 
     document.addEventListener('mainReady', bootstrap);

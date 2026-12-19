@@ -321,7 +321,13 @@ document.addEventListener('DOMContentLoaded', () => {
                         if (error) throw error;
                         setFeedback('✅ Sesión iniciada. Redirigiendo...', 'is-ok');
                         document.getElementById('login-modal-overlay')?.classList.remove('is-visible');
-                        if (!window.location.pathname.startsWith('/inv/')) {
+                        const postLoginRedirect = sessionStorage.getItem('ept_post_login_redirect');
+                        if (postLoginRedirect) {
+                            sessionStorage.removeItem('ept_post_login_redirect');
+                            window.location.href = postLoginRedirect;
+                        } else if (document.body.hasAttribute('data-auth-gate-wall') && document.body.classList.contains('ept-auth-denied')) {
+                            window.location.reload();
+                        } else if (!window.location.pathname.startsWith('/inv/')) {
                             window.location.href = '/inv/profile.html';
                         }
                     }
@@ -442,6 +448,59 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
 
+        // --- Desplegable accesible de Revista en el Header ---
+        const closeAllNavDropdowns = (exceptEl = null) => {
+            document.querySelectorAll('.ept-nav-dropdown.is-open').forEach((dd) => {
+                if (dd === exceptEl) return;
+                dd.classList.remove('is-open');
+                dd.querySelector('.ept-nav-dropdown-trigger')?.setAttribute('aria-expanded', 'false');
+            });
+        };
+
+        document.addEventListener('click', (e) => {
+            const trigger = e.target.closest('.ept-nav-dropdown-trigger');
+            if (trigger) {
+                e.preventDefault();
+                e.stopPropagation();
+                const dd = trigger.closest('.ept-nav-dropdown');
+                if (!dd) return;
+                const willOpen = !dd.classList.contains('is-open');
+                closeAllNavDropdowns(dd);
+                dd.classList.toggle('is-open', willOpen);
+                trigger.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+                return;
+            }
+            if (!e.target.closest('.ept-nav-dropdown')) {
+                closeAllNavDropdowns();
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeAllNavDropdowns();
+            }
+        });
+
+        // --- CTA Inteligente: "Publicar en Repositorio" ---
+        document.addEventListener('click', async (e) => {
+            const cta = e.target.closest('.js-publish-repositorio-cta');
+            if (!cta) return;
+            e.preventDefault();
+            const targetUrl = cta.getAttribute('href') || '/inv/profile.html#tab-proyectos';
+            try {
+                const { data: { session } } = await window.supabaseClient.auth.getSession();
+                if (session?.user) {
+                    window.location.href = targetUrl;
+                } else {
+                    sessionStorage.setItem('ept_post_login_redirect', targetUrl);
+                    openLoginModal();
+                }
+            } catch {
+                sessionStorage.setItem('ept_post_login_redirect', targetUrl);
+                openLoginModal();
+            }
+        });
+
         // FUNCIÓN PARA LA NOTIFICACIÓN FLOTANTE (TOAST)
         let globalToastTimer = null;
         window.showToast = (msg, durationMs = 3800) => {
@@ -476,20 +535,24 @@ document.addEventListener('DOMContentLoaded', () => {
         };
         
         const handleOAuthLogin = async (provider) => {
+            const pendingTarget = sessionStorage.getItem('ept_post_login_redirect');
+            const redirectTo = pendingTarget
+                ? `${window.location.origin}${pendingTarget.startsWith('/') ? pendingTarget : '/' + pendingTarget}`
+                : `${window.location.origin}/inv/profile.html`;
             if (provider === 'orcid') {
                 const ORCID_CLIENT_ID = 'APP-U2XLNHUBU73BN0VY';
                 const nonce = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()));
                 const state = `orcid_login:${nonce}`;
                 sessionStorage.setItem('orcid_login_state', state);
                 if (!window.location.pathname.startsWith('/inv/')) {
-                    sessionStorage.setItem('orcid_login_return_to', window.location.href);
+                    sessionStorage.setItem('orcid_login_return_to', pendingTarget ? redirectTo : window.location.href);
                 }
                 const redirectUri = `${window.location.origin}/inv/profile.html`;
                 const authUrl = `https://orcid.org/oauth/authorize?client_id=${ORCID_CLIENT_ID}&response_type=code&scope=/authenticate&redirect_uri=${encodeURIComponent(redirectUri)}&state=${encodeURIComponent(state)}`;
                 window.location.href = authUrl;
                 return;
             }
-            const redirectTo = `${window.location.origin}/inv/profile.html`;
+            if (pendingTarget) sessionStorage.removeItem('ept_post_login_redirect');
             await window.supabaseClient.auth.signInWithOAuth({ provider, options: { redirectTo } });
         };
         window.startAuthProvider = handleOAuthLogin;
@@ -710,7 +773,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             } else {
                 showGuestUI();
-                if (window.location.pathname.startsWith('/inv/') && !window.__eptOrcidLoginInProgress) {
+                if (
+                    window.location.pathname.startsWith('/inv/') &&
+                    !window.__eptOrcidLoginInProgress &&
+                    !document.body.hasAttribute('data-auth-gate-wall')
+                ) {
                     const pendingOrcidCallback = new URLSearchParams(window.location.search).get('state')?.startsWith('orcid_login:');
                     if (!pendingOrcidCallback) {
                         window.location.href = '/';

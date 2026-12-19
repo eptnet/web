@@ -396,9 +396,27 @@
                 <a href="/comunidad.html" class="ept-nav-link">Comunidad</a>
                 <a href="/edu/index.html" class="ept-nav-link active">Campus EDU</a>
                 <a href="/inv/directorio.html" class="ept-nav-link">Directorio</a>
-                <a href="https://publicaciones.epistecnologia.com/" target="_blank" rel="noopener noreferrer" class="ept-nav-link">
-                    Revista <i class="fa-solid fa-arrow-up-right-from-square"></i>
-                </a>
+                <div class="ept-nav-dropdown">
+                    <button type="button" class="ept-nav-link ept-nav-dropdown-trigger" aria-haspopup="true" aria-expanded="false">
+                        Revista <i class="fa-solid fa-chevron-down ept-nav-caret" aria-hidden="true"></i>
+                    </button>
+                    <div class="ept-nav-dropdown-menu" role="menu">
+                        <a href="/revista" target="_blank" rel="noopener noreferrer" role="menuitem">
+                            <i class="fa-solid fa-newspaper" aria-hidden="true"></i>
+                            <span>Revista Digital</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square ept-ext-icon" aria-hidden="true"></i>
+                        </a>
+                        <a href="/doi" role="menuitem">
+                            <i class="fa-solid fa-book-bookmark" aria-hidden="true"></i>
+                            <span>Repositorio</span>
+                        </a>
+                        <a href="/hemeroteca" target="_blank" rel="noopener noreferrer" role="menuitem">
+                            <i class="fa-solid fa-box-archive" aria-hidden="true"></i>
+                            <span>Hemeroteca</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square ept-ext-icon" aria-hidden="true"></i>
+                        </a>
+                    </div>
+                </div>
             </nav>
 
             <div class="ept-header-actions">
@@ -630,9 +648,14 @@
             <a href="/app.html?hub=1" class="mobile-more-menu__item"><i class="fa-solid fa-grip"></i><span>Hub Rápido</span></a>
             <a href="/edu/index.html" class="mobile-more-menu__item"><i class="fa-solid fa-graduation-cap"></i><span>Campus EDU</span></a>
             <a href="/inv/directorio.html" class="mobile-more-menu__item"><i class="fa-solid fa-address-book"></i><span>Directorio de Investigadores</span></a>
-            <a href="/doi" class="mobile-more-menu__item"><i class="fa-solid fa-fingerprint"></i><span>Catálogo DOI</span></a>
-            <a href="https://publicaciones.epistecnologia.com/" target="_blank" rel="noopener noreferrer" class="mobile-more-menu__item">
-                <i class="fa-solid fa-newspaper"></i><span>Revista Oficial</span>
+            <div class="mobile-more-menu__group-label">Revista</div>
+            <a href="/revista" target="_blank" rel="noopener noreferrer" class="mobile-more-menu__item mobile-more-menu__subitem">
+                <i class="fa-solid fa-newspaper"></i><span>Revista Digital</span>
+                <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.72rem; margin-left: auto; opacity: 0.55;"></i>
+            </a>
+            <a href="/doi" class="mobile-more-menu__item mobile-more-menu__subitem"><i class="fa-solid fa-book-bookmark"></i><span>Repositorio</span></a>
+            <a href="/hemeroteca" target="_blank" rel="noopener noreferrer" class="mobile-more-menu__item mobile-more-menu__subitem">
+                <i class="fa-solid fa-box-archive"></i><span>Hemeroteca</span>
                 <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.72rem; margin-left: auto; opacity: 0.55;"></i>
             </a>
             <a href="/servicios.html" class="mobile-more-menu__item"><i class="fa-solid fa-handshake-angle"></i><span>Servicios y Producción</span></a>

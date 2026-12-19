@@ -9,6 +9,10 @@
 # Hemeroteca oficial en Substack
 /hemeroteca     https://publicaciones.epistecnologia.com/s/hemeroteca  301
 
+# Alias limpio del Repositorio DOI
+/repositorio    /doi  301
+/Repositorio    /doi  301
+
 # Redirección a Suscripción/Newsletter
 /suscribete     https://publicaciones.epistecnologia.com/subscribe  301
 

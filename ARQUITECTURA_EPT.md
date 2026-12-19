@@ -3,7 +3,7 @@
 > **Mapa vivo de producción** basado en auditoría directa de la rama `main`.  
 > **Proyecto Supabase:** `seyknzlheaxmwztkfxmk` (`https://seyknzlheaxmwztkfxmk.supabase.co`)  
 > **CDN Multimedia (Cloudflare R2):** `https://cdn.img.epistecnologia.com` (bucket `img-ept-cdn`, Worker `epistecnologia-r2-uploader`)  
-> **Service Worker oficial:** `/sw.js` (`ept-cache-v5-doi-orcid`)
+> **Service Worker oficial:** `/sw.js` (`ept-cache-v8-repositorio-vitrina`)
 
 ---
 
@@ -16,12 +16,12 @@
 | `index.html` | `/css/ept-design-system.css`, `/css/home-editorial.css` | `/js/main.js`, `/js/ept-radio-player.js`, `/js/app.js`, `/js/applive.js` | `/sw.js` | Portada editorial, buscador sobre `knowledge_base`, cruce con `profiles`/ORCID, Hero Live dinámico, próximo evento, videos On-Demand, mockup 3D de revista, Radio EPT persistente. |
 | `comunidad.html` | `/css/ept-design-system.css`, `/css/comunidad.css`, `/css/video-player.css` | `/js/main.js`, `/js/ept-radio-player.js`, `/js/video-player.js`, `/js/comunidad.js` | `/sw.js` | Feed multi-ágora (`#EPTcomunidad`, `#EPTsociales`, `#EPTtech`, `#EPTedu`), compositor inline y modal (`#post-form-template`), historias, OAuth Bluesky, GoLive WebRTC/Streamplace, Minuto Cultural (Shorts 9:16), auto-ocultado móvil (`<= 768px`). |
 | `live.html` | `/css/ept-design-system.css`, `/live/css/live.css` | `/js/main.js`, `/js/ept-radio-player.js`, `/live/js/live2.0.js` | `/sw.js` | Hero TV dinámico, ocultación automática de bloque "En Vivo" sin sesiones activas, agenda de eventos, catálogo On-Demand y salto a salas públicas (`/l/*`). |
-| `inv/directorio.html` | `/css/ept-design-system.css`, `/inv/css/directorio.css` | `/js/main.js`, `/js/ept-radio-player.js`, `/inv/js/directorio.js` | — | Directorio público de investigadores, filtros y búsqueda por perfil/ORCID, enlaces a `/@username`. *(Vista pública aunque resida en `/inv/`).* |
+| `inv/directorio.html` | `/css/ept-design-system.css`, `/inv/css/directorio.css` | `/js/main.js`, `/js/ept-radio-player.js`, `/inv/js/directorio.js` | — | Directorio de investigadores con gate zero-flash (`.ept-auth-gated` oculto hasta validar sesión), filtros y búsqueda por perfil/ORCID, enlaces a `/@username`. *(Vista pública aunque resida en `/inv/`).* |
 | `edu/index.html` | `/css/ept-design-system.css` | `/js/main.js`, `/js/ept-radio-player.js`, `/edu/js/campus.js` | — | Catálogo público de nano-cursos NOOC, matrícula, expediente del estudiante y puente OAuth Bluesky. |
 | `servicios.html` | `/css/ept-design-system.css` | `/js/main.js`, `/js/ept-radio-player.js` | — | Oferta institucional de servicios editoriales, producción multimedia y contacto directo. |
 | `app.html` | `/css/ept-design-system.css` | `/js/main.js`, `/js/ept-radio-player.js` | `/sw.js` | Hub PWA adaptativo (Modo Investigador con 6 accesos rápidos, `/@username` + ORCID/Bluesky; Modo Visitante táctil 2×2 + artículos `knowledge_base`; selector de inicio `ept_pwa_start_view` con escape `?hub=1`). |
-| `doi.html` | `/css/ept-design-system.css`, `/css/doi.css` | `/js/main.js`, `/js/ept-radio-player.js`, `/js/applive.js`, `/js/doi.js` | `/sw.js` | Catálogo público oficial DOI (`/doi`), búsqueda y filtros por formato/origen/año, sellos institucionales (`ISSN 3119-7108`, `Depósito Legal N° 2025-10424`, Zenodo/CERN, OpenAIRE). |
-| `doi-articulo.html` | `/css/ept-design-system.css`, `/css/doi-articulo.css` | `/js/main.js`, `/js/ept-radio-player.js`, `/js/applive.js`, `/js/doi-articulo.js` | `/sw.js` | Ficha editorial y SEO (`/doi/<slug>`): renderizado Editor.js o PDF Zenodo, citas APA 7 y BibTeX 1-clic, investigación fuente (`source_doi`/`source_url`), licencia CC y metadatos `citation_*` / `ScholarlyArticle`. |
+| `doi.html` | `/css/ept-design-system.css`, `/css/doi.css` | `/js/main.js`, `/js/ept-radio-player.js`, `/js/applive.js`, `/js/doi.js` | `/sw.js` | Repositorio / Catálogo oficial DOI (`/doi`, alias `/repositorio`), vitrina interactiva 3D de lomos sincronizada con el buscador, filtros por formato/origen/año, portadas rotativas de 6 tonos, CTA inteligente **Publicar en Repositorio** y sellos institucionales (`ISSN 3119-7108`, `Depósito Legal N° 2025-10424`, Zenodo/CERN, OpenAIRE). |
+| `doi-articulo.html` | `/css/ept-design-system.css`, `/css/doi-articulo.css` | `/js/main.js`, `/js/ept-radio-player.js`, `/js/applive.js`, `/js/doi-articulo.js` | `/sw.js` | Ficha editorial y SEO (`/doi/<slug>`): renderizado Editor.js, mockup editorial interactivo 3D en HTML/CSS para PDFs preservados en Zenodo (sin `<iframe>`), audio `<audio>` / imagen `<img>`, citas APA 7 y BibTeX 1-clic, licencia CC y metadatos `citation_*` / `ScholarlyArticle`. |
 | `invitacion-doi.html` | `/css/ept-design-system.css`, `/css/invitacion-doi.css` | `/js/main.js`, `/js/invitacion-doi.js` | — | Landing temporal `/i/<token>` (`noindex`): previsualización de obra, confirmación de firma/ORCID ISO 7064 + licencia CC, timeline 3 pasos y reclamo automático de autoría tras acceso. |
 
 ### 1.2 Workspace del Investigador (Workspace Shell Unificado: `/inv/js/workspace-nav.js`)
@@ -145,7 +145,9 @@
 - **Tablas nuevas del sistema DOI y Bandeja de Autores (`feat/revista-doi-orcid-v2`):**
   - `public.doi_publications`, `public.doi_author_invitations`, `public.author_inbox_messages`, `public.author_inbox_reads`, y RPC `public.claim_pending_author_records(p_token)`.
 - **Slugs de Sesiones (`public.sessions.slug`):** columna `slug text` con restricción de formato no-numérico e índice único parcial (`sessions_slug_unique_idx`), retrocompatible con `/l/<id>` y `/live.html?sesion=<id|slug>`.
-- **Redirecciones estáticas (`_redirects`):** `/yt`, `/revista`, `/hemeroteca`, `/suscribete`, `/in` (301 permanentes) + reescrituras SPA `/doi`, `/doi/*`, `/i/*` (200).
+- **Redirecciones estáticas (`_redirects`):** `/yt`, `/revista`, `/hemeroteca`, `/repositorio`, `/Repositorio`, `/suscribete`, `/in` (301 permanentes). Enrutamiento limpio `/doi`, `/doi/*`, `/i/*` servido por el Worker `seo-og-router`.
+- **Navegación pública unificada:** el ítem `Revista` del header y menú móvil es un desplegable accesible (`Revista Digital` → `/revista`, `Repositorio` → `/doi`, `Hemeroteca` → `/hemeroteca`). Los botones **Publicar en Repositorio** (`.js-publish-repositorio-cta`) abren el modal de acceso si no hay sesión y llevan directo a `/inv/profile.html#tab-proyectos` cuando el usuario ya está autenticado.
+- **Protección zero-flash:** `inv/directorio.html` (`.ept-auth-gated`), `inv/profile.html` y `inv/dashboard.html` (`body.ept-auth-pending` / `body.ept-auth-denied` + `#sidebar-admin-group` oculto por defecto) ocultan todo contenido privado hasta validar `supabase.auth.getSession()`.
 - **Cabeceras de seguridad:** políticas COOP/COEP gestionadas en Cloudflare Transform Rules (en sintonía con `credentialless="true"` en embeds).
 
 ---

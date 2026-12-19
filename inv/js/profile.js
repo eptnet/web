@@ -52,7 +52,8 @@ const ProfileApp = {
 
         const { data: { session } } = await this.supabase.auth.getSession();
         if (!session) {
-            window.location.href = '/';
+            document.body.classList.remove('ept-auth-pending', 'ept-auth-ready');
+            document.body.classList.add('ept-auth-denied');
             return;
         }
         this.user = session.user;
@@ -60,10 +61,13 @@ const ProfileApp = {
         const { data: userProfile, error } = await this.supabase.from('profiles').select('*').eq('id', this.user.id).single();
         if (error) {
             console.error("Error crítico: no se pudo cargar el perfil del usuario actual.", error);
-            document.body.classList.remove('loading-profile');
+            document.body.classList.remove('loading-profile', 'ept-auth-pending');
+            document.body.classList.add('ept-auth-ready');
             document.querySelector('.main-content').innerHTML = `<h2>Error al cargar tu sesión</h2>`;
             return;
         }
+        document.body.classList.remove('ept-auth-pending', 'ept-auth-denied');
+        document.body.classList.add('ept-auth-ready');
         this.currentUserProfile = userProfile;
         if (typeof window.runAuthorClaimCheck === 'function') {
             await window.runAuthorClaimCheck(this.user);
@@ -140,13 +144,13 @@ const ProfileApp = {
             }
         });
 
-        // Soporte para enlaces profundos desde el Dashboard o Editores (ej: ?tab=tab-proyectos, ?tab=tab-invitaciones)
-        const rawTab = (new URLSearchParams(window.location.search).get('tab') || '').trim();
+        // Soporte para enlaces profundos desde el Dashboard o Editores (ej: ?tab=tab-proyectos, #tab-proyectos)
         const tabAliases = {
             'tab-invitaciones': 'tab-invitados',
             'invitaciones': 'tab-invitados',
             'invitados': 'tab-invitados',
             'doi': 'tab-proyectos',
+            'repositorio': 'tab-proyectos',
             'orcid': 'tab-identidad',
             'perfil': 'tab-perfil',
             'actividad': 'tab-gestion',
@@ -155,10 +159,23 @@ const ProfileApp = {
             'membresias': 'tab-membresias',
             'servicios': 'tab-servicios',
         };
-        const initialTab = tabAliases[rawTab] || rawTab;
+        const resolveRequestedTab = () => {
+            const rawTab = (new URLSearchParams(window.location.search).get('tab') || '').trim();
+            const rawHash = (window.location.hash || '').replace(/^#/, '').trim();
+            const candidate = rawTab || rawHash;
+            return tabAliases[candidate] || candidate;
+        };
+        const initialTab = resolveRequestedTab();
         if (initialTab && document.getElementById(initialTab)) {
             navigateToTab(initialTab);
         }
+
+        window.addEventListener('hashchange', () => {
+            const hashTab = resolveRequestedTab();
+            if (hashTab && document.getElementById(hashTab)) {
+                navigateToTab(hashTab);
+            }
+        });
     },
     
     // --- FUNCIÓN FUSIONADA Y CORREGIDA ---

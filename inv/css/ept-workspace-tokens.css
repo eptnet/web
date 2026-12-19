@@ -781,3 +781,346 @@ body.ept-has-ws-shell.podcast-studio-body .main-container {
         text-align: center;
     }
 }
+
+/* =============================================================================
+ * 6. ZERO-FLASH AUTH GATE & MODAL DE ACCESO EN WORKSPACE (/inv/*)
+ * ============================================================================= */
+body.ept-auth-pending .page-container,
+body.ept-auth-pending .dashboard-container,
+body.ept-auth-pending .ept-ws-sidebar,
+body.ept-auth-pending .ept-ws-topbar,
+body.ept-auth-pending .ept-ws-backdrop,
+body.ept-auth-pending .bottom-nav,
+body.ept-auth-pending .mobile-more-menu,
+body.ept-auth-denied .page-container,
+body.ept-auth-denied .dashboard-container,
+body.ept-auth-denied .ept-ws-sidebar,
+body.ept-auth-denied .ept-ws-topbar,
+body.ept-auth-denied .ept-ws-backdrop,
+body.ept-auth-denied .bottom-nav,
+body.ept-auth-denied .mobile-more-menu {
+    display: none !important;
+}
+
+.ept-auth-gate-screen {
+    display: none;
+    min-height: 100vh;
+    width: 100%;
+    padding: 2rem 1.25rem;
+    align-items: center;
+    justify-content: center;
+    background: var(--ept-bg);
+    color: var(--ept-text);
+    box-sizing: border-box;
+}
+
+body.ept-auth-pending #ept-auth-gate-loader,
+body.ept-auth-denied #ept-auth-gate-wall {
+    display: flex;
+}
+
+body.ept-auth-ready .page-container,
+body.ept-auth-ready .dashboard-container {
+    animation: eptWsAuthFade 0.24s ease;
+}
+
+@keyframes eptWsAuthFade {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.ept-auth-gate-card {
+    width: 100%;
+    max-width: 480px;
+    padding: 2.25rem 2rem;
+    border-radius: var(--ept-radius-lg);
+    background: var(--ept-surface);
+    border: 1px solid var(--ept-border);
+    box-shadow: var(--ept-shadow-sm);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.9rem;
+}
+
+.ept-auth-gate-icon {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    background: var(--ept-accent-soft);
+    border: 1px solid var(--ept-accent-border);
+    color: var(--ept-accent);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+}
+
+.ept-auth-gate-card h1,
+.ept-auth-gate-card h2 {
+    margin: 0;
+    font-family: var(--ept-font-serif);
+    font-size: 1.5rem;
+    line-height: 1.25;
+    color: var(--ept-text);
+}
+
+.ept-auth-gate-card p {
+    margin: 0;
+    font-size: 0.92rem;
+    line-height: 1.6;
+    color: var(--ept-text-secondary);
+}
+
+.ept-auth-gate-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.65rem;
+    margin-top: 0.35rem;
+}
+
+/* Botones estándar para el gate y modal unificado */
+.ept-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.62rem 1.2rem;
+    border-radius: var(--ept-radius-pill);
+    font-family: var(--ept-font-sans);
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    border: 1px solid transparent;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.ept-btn--primary {
+    background: var(--ept-accent);
+    color: #ffffff;
+}
+
+.ept-btn--primary:hover {
+    background: var(--ept-accent-hover);
+    color: #ffffff;
+}
+
+.ept-btn--secondary {
+    background: var(--ept-surface);
+    color: var(--ept-text);
+    border-color: var(--ept-border-strong);
+}
+
+.ept-btn--secondary:hover {
+    background: var(--ept-surface-subtle);
+}
+
+/* Modal de acceso unificado en Workspace */
+body[data-auth-gate-wall="true"] .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 16, 18, 0.65);
+    backdrop-filter: blur(5px);
+    z-index: 1800;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+}
+
+body[data-auth-gate-wall="true"] .modal-overlay.is-visible {
+    display: flex;
+}
+
+body[data-auth-gate-wall="true"] .login-modal {
+    width: 100%;
+    max-width: 440px;
+    background: var(--ept-surface);
+    color: var(--ept-text);
+    border: 1px solid var(--ept-border-strong);
+    border-radius: var(--ept-radius-lg);
+    box-shadow: var(--ept-shadow-md);
+    overflow: hidden;
+}
+
+body[data-auth-gate-wall="true"] .login-modal .modal-header {
+    padding: 1.25rem 1.4rem;
+    border-bottom: 1px solid var(--ept-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+body[data-auth-gate-wall="true"] .login-modal .modal-header h2 {
+    margin: 0;
+    font-family: var(--ept-font-serif);
+    font-size: 1.25rem;
+    color: var(--ept-text);
+}
+
+body[data-auth-gate-wall="true"] .modal-close-btn {
+    background: transparent;
+    border: none;
+    color: var(--ept-text-muted);
+    font-size: 1.5rem;
+    line-height: 1;
+    cursor: pointer;
+    padding: 4px;
+}
+
+body[data-auth-gate-wall="true"] .modal-close-btn:hover {
+    color: var(--ept-text);
+}
+
+body[data-auth-gate-wall="true"] .login-modal .modal-content {
+    padding: 1.4rem;
+}
+
+body[data-auth-gate-wall="true"] .login-modal .modal-content p {
+    margin: 0 0 1.25rem 0;
+    font-size: 0.9rem;
+    color: var(--ept-text-secondary);
+}
+
+body[data-auth-gate-wall="true"] .login-options {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+}
+
+body[data-auth-gate-wall="true"] .login-provider-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.65rem;
+    padding: 0.78rem 1rem;
+    border-radius: var(--ept-radius-sm);
+    border: 1px solid var(--ept-border-strong);
+    background: var(--ept-bg);
+    color: var(--ept-text);
+    font-weight: 600;
+    font-size: 0.9rem;
+    text-decoration: none;
+    transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+body[data-auth-gate-wall="true"] .login-provider-btn:hover {
+    border-color: var(--ept-accent);
+    background: var(--ept-accent-soft);
+    color: var(--ept-accent);
+}
+
+body[data-auth-gate-wall="true"] .login-provider-btn--orcid {
+    border-color: rgba(125, 162, 27, 0.45);
+}
+
+body[data-auth-gate-wall="true"] .login-provider-btn--orcid i {
+    color: var(--ept-orcid);
+}
+
+body[data-auth-gate-wall="true"] .ept-auth-divider {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 1rem 0 0.85rem;
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--ept-text-muted);
+}
+
+body[data-auth-gate-wall="true"] .ept-auth-divider::before,
+body[data-auth-gate-wall="true"] .ept-auth-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--ept-border);
+}
+
+body[data-auth-gate-wall="true"] .ept-auth-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.35rem;
+    padding: 0.25rem;
+    border-radius: var(--ept-radius-sm);
+    background: var(--ept-surface-subtle);
+    margin-bottom: 0.85rem;
+}
+
+body[data-auth-gate-wall="true"] .ept-auth-tab {
+    border: none;
+    background: transparent;
+    color: var(--ept-text-secondary);
+    font-family: var(--ept-font-sans);
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 0.42rem 0.35rem;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+body[data-auth-gate-wall="true"] .ept-auth-tab.is-active {
+    background: var(--ept-surface);
+    color: var(--ept-text);
+    box-shadow: var(--ept-shadow-xs);
+}
+
+body[data-auth-gate-wall="true"] .ept-auth-email-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+}
+
+body[data-auth-gate-wall="true"] .ept-auth-email-form input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0.66rem 0.85rem;
+    border-radius: var(--ept-radius-sm);
+    border: 1px solid var(--ept-border-strong);
+    background: var(--ept-bg);
+    color: var(--ept-text);
+    font-family: var(--ept-font-sans);
+    font-size: 0.88rem;
+}
+
+body[data-auth-gate-wall="true"] .ept-auth-email-form input::placeholder {
+    color: var(--ept-text-muted);
+    opacity: 0.85;
+}
+
+body[data-auth-gate-wall="true"] .ept-auth-email-form input:focus {
+    outline: none;
+    border-color: var(--ept-accent);
+    box-shadow: 0 0 0 3px var(--ept-accent-soft);
+}
+
+body[data-auth-gate-wall="true"] .ept-auth-forgot-link {
+    background: none;
+    border: none;
+    padding: 0;
+    font-size: 0.78rem;
+    color: var(--ept-accent);
+    font-weight: 600;
+    cursor: pointer;
+    align-self: flex-end;
+}
+
+body[data-auth-gate-wall="true"] .ept-auth-feedback {
+    font-size: 0.82rem;
+    line-height: 1.45;
+    min-height: 1.1em;
+    color: var(--ept-text-secondary);
+}
+
+body[data-auth-gate-wall="true"] .ept-auth-feedback.is-error {
+    color: var(--ept-danger);
+    font-weight: 600;
+}
+
+body[data-auth-gate-wall="true"] .ept-auth-feedback.is-ok {
+    color: var(--ept-success);
+    font-weight: 600;
+}

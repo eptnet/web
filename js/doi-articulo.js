@@ -85,33 +85,6 @@
         return result;
     }
 
-    function buildZenodoPdfProxyUrl(pub, pdfUrl) {
-        let recordId = String(pub?.zenodo_record_id || '').trim();
-        let fileName = '';
-
-        const match = String(pdfUrl || '').match(/zenodo\.org\/records\/(\d+)\/files\/([^?#]+)/i);
-        if (match) {
-            if (!/^\d+$/.test(recordId)) recordId = match[1];
-            try {
-                fileName = decodeURIComponent(match[2]).trim();
-            } catch {
-                fileName = match[2].trim();
-            }
-        }
-
-        if (!/^\d+$/.test(recordId) || !fileName) return '';
-        if (fileName.includes('..') || fileName.includes('/') || fileName.includes('\\') || !/\.pdf$/i.test(fileName)) {
-            return '';
-        }
-
-        const host = window.location.hostname;
-        const base = (host === 'epistecnologia.com' || host === 'www.epistecnologia.com')
-            ? '/doi-pdf'
-            : 'https://epistecnologia.com/doi-pdf';
-
-        return `${base}?record=${encodeURIComponent(recordId)}&file=${encodeURIComponent(fileName)}`;
-    }
-
     function escapeHtml(val) {
         return String(val ?? '')
             .replace(/&/g, '&amp;')
@@ -609,22 +582,63 @@
                         </div>
                     `;
                 } else {
-                    const previewUrl = buildZenodoPdfProxyUrl(pub, pdfUrl);
+                    const toneIdx = getCoverToneIndex(pub.slug || pub.id || pub.title);
+                    const typeLabel = TYPE_LABELS[pub.publication_type] || 'Artículo de divulgación';
+                    const authorNames = authors.map((a) => a.name).filter(Boolean);
+                    const authorsLine = authorNames.length > 2
+                        ? `${authorNames.slice(0, 2).join(', ')} et al.`
+                        : (authorNames.join(', ') || 'Epistecnología');
+                    const yearLabel = pub.publication_year
+                        || (pub.published_at ? new Date(pub.published_at).getFullYear() : '');
+                    const licInfo = LICENSE_INFO[pub.license] || LICENSE_INFO['cc-by-4.0'];
+                    const licShort = (pub.license || 'cc-by-4.0').toUpperCase().replace(/-/g, ' ');
+                    const doiLabel = pub.doi || 'Zenodo · CERN';
+
                     bodySection.innerHTML = `
-                        <div class="doi-pdf-card">
-                            <div class="doi-pdf-card__head">
-                                <strong><i class="fa-solid fa-file-pdf" style="color: var(--ept-accent);"></i> Documento preservado en Zenodo (CERN)</strong>
-                                <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
-                                    <a href="${escapeAttr(pdfUrl)}" target="_blank" rel="noopener noreferrer" class="ept-btn ept-btn--primary ept-btn--sm">
-                                        Descargar PDF <i class="fa-solid fa-download"></i>
+                        <div class="doi-issue-showcase">
+                            <a href="${escapeAttr(pdfUrl)}" target="_blank" rel="noopener noreferrer" class="doi-issue-mockup-link" aria-label="Leer o descargar documento en Zenodo: ${escapeAttr(pub.title || 'Publicación')}">
+                                <div class="doi-issue-book">
+                                    <div class="doi-issue-book__spine ept-cover-tone-${toneIdx}" aria-hidden="true"></div>
+                                    <div class="doi-issue-book__cover ept-cover-tone-${toneIdx}">
+                                        <div class="doi-issue-book__top">
+                                            <span class="doi-issue-book__seal">EPISTECNOLOGÍA · REPOSITORIO</span>
+                                            <span class="doi-issue-book__format-icon"><i class="fa-regular fa-file-pdf" aria-hidden="true"></i> PDF</span>
+                                        </div>
+                                        <div class="doi-issue-book__body">
+                                            <span class="doi-issue-book__type">${escapeHtml(typeLabel)}</span>
+                                            <h3 class="doi-issue-book__title">${escapeHtml(pub.title || 'Publicación')}</h3>
+                                            <p class="doi-issue-book__authors">${escapeHtml(authorsLine)}</p>
+                                        </div>
+                                        <div class="doi-issue-book__bottom">
+                                            <div class="doi-issue-book__doi">
+                                                <i class="fa-solid fa-fingerprint" aria-hidden="true"></i>
+                                                <span>${escapeHtml(doiLabel)}</span>
+                                            </div>
+                                            <div class="doi-issue-book__foot">ISSN 3119-7108 · Depósito Legal 2025-10424</div>
+                                        </div>
+                                    </div>
+                                    <div class="doi-issue-book__pages" aria-hidden="true"></div>
+                                </div>
+                            </a>
+
+                            <div class="doi-issue-meta-panel">
+                                <span class="doi-issue-meta-panel__kicker">
+                                    <i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Edición Preservada · Acceso Abierto
+                                </span>
+                                <h3>Documento preservado en Zenodo (CERN)</h3>
+                                <p>Este ejemplar digital se abre directamente en su fuente oficial de preservación para garantizar lectura nítida en escritorio y móvil, sin bloqueos de incrustación.</p>
+                                <div class="doi-issue-meta-pills">
+                                    <span class="doi-issue-meta-pill"><i class="fa-regular fa-file-pdf" aria-hidden="true"></i> PDF</span>
+                                    ${yearLabel ? `<span class="doi-issue-meta-pill"><i class="fa-regular fa-calendar" aria-hidden="true"></i> ${escapeHtml(yearLabel)}</span>` : ''}
+                                    <span class="doi-issue-meta-pill" title="${escapeAttr(licInfo.label)}"><i class="fa-solid fa-scale-balanced" aria-hidden="true"></i> ${escapeHtml(licShort)}</span>
+                                </div>
+                                <div class="doi-issue-meta-actions">
+                                    <a href="${escapeAttr(pdfUrl)}" target="_blank" rel="noopener noreferrer" class="ept-btn ept-btn--primary">
+                                        <i class="fa-solid fa-file-pdf" aria-hidden="true"></i> Leer / Descargar documento en Zenodo
                                     </a>
-                                    ${zenodoUrl ? `<a href="${escapeAttr(zenodoUrl)}" target="_blank" rel="noopener noreferrer" class="ept-btn ept-btn--secondary ept-btn--sm">Abrir en Zenodo <i class="fa-solid fa-arrow-up-right-from-square"></i></a>` : ''}
+                                    ${zenodoUrl ? `<a href="${escapeAttr(zenodoUrl)}" target="_blank" rel="noopener noreferrer" class="ept-btn ept-btn--secondary"><i class="fa-solid fa-landmark" aria-hidden="true"></i> Ver ficha en Zenodo</a>` : ''}
                                 </div>
                             </div>
-                            ${previewUrl
-                                ? `<iframe class="doi-pdf-frame" src="${escapeAttr(previewUrl)}" title="Vista previa de ${escapeAttr(pub.title || 'la publicación')}"></iframe>`
-                                : `<p style="margin:0;color:var(--ept-text-secondary);">El archivo completo está disponible para descarga abierta y permanente directamente desde el repositorio oficial de Zenodo (CERN).</p>`
-                            }
                         </div>
                     `;
                 }

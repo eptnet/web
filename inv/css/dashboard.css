@@ -57,6 +57,11 @@ body.dashboard-body {
     overflow-x: clip;
 }
 
+/* Oculto por defecto hasta confirmar isAdmin === true (evita flash de menú admin) */
+#sidebar-admin-group {
+    display: none;
+}
+
 /* =============================================================================
  * 1. SIDEBAR MODERNO Y AGRUPADO
  * ============================================================================= */

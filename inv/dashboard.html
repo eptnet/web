@@ -14,7 +14,38 @@
     <link rel="stylesheet" href="/inv/css/ept-workspace-tokens.css">
     <link rel="stylesheet" href="/inv/css/dashboard.css">
 </head>
-<body class="dashboard-body">
+<body class="dashboard-body ept-auth-pending" data-auth-gate-wall="true">
+
+    <div id="ept-auth-gate-loader" class="ept-auth-gate-screen" aria-live="polite">
+        <div class="ept-auth-gate-card">
+            <i class="fa-solid fa-circle-notch fa-spin" style="font-size: 1.5rem; color: var(--ept-accent);" aria-hidden="true"></i>
+            <p>Verificando acceso a tu Dashboard...</p>
+        </div>
+    </div>
+
+    <div id="ept-auth-gate-wall" class="ept-auth-gate-screen" aria-label="Acceso requerido">
+        <div class="ept-auth-gate-card">
+            <span class="ept-auth-gate-icon" aria-hidden="true"><i class="fa-solid fa-lock"></i></span>
+            <h1>Workspace exclusivo para miembros</h1>
+            <p>Inicia sesión en Epistecnología para acceder a tus proyectos, sesiones en vivo, eventos y herramientas editoriales.</p>
+            <div class="ept-auth-gate-actions">
+                <button type="button" class="ept-btn ept-btn--primary trigger-login-modal">
+                    <i class="fa-solid fa-right-to-bracket"></i> Acceder a Epistecnología
+                </button>
+                <a href="/" class="ept-btn ept-btn--secondary">Volver al Inicio</a>
+            </div>
+        </div>
+    </div>
+
+    <div id="login-modal-overlay" class="modal-overlay">
+        <div class="modal login-modal">
+            <header class="modal-header">
+                <h2>Accede a Epistecnología</h2>
+                <button type="button" id="login-modal-close-btn" class="modal-close-btn" aria-label="Cerrar">&times;</button>
+            </header>
+            <main class="modal-content"></main>
+        </div>
+    </div>
 
     <div id="global-toast" class="toast-hidden"></div>
     <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>

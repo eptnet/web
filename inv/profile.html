@@ -24,7 +24,38 @@
     <link rel="stylesheet" href="/inv/css/ept-workspace-tokens.css">
     <link rel="stylesheet" href="/inv/css/profile.css">
 </head>
-<body class="profile-workspace-page" data-workspace-mode="expanded" data-workspace-title="Mi Perfil">
+<body class="profile-workspace-page ept-auth-pending" data-auth-gate-wall="true" data-workspace-mode="expanded" data-workspace-title="Mi Perfil">
+    <div id="ept-auth-gate-loader" class="ept-auth-gate-screen" aria-live="polite">
+        <div class="ept-auth-gate-card">
+            <i class="fa-solid fa-circle-notch fa-spin" style="font-size: 1.5rem; color: var(--ept-accent);" aria-hidden="true"></i>
+            <p>Verificando tu sesión de investigador...</p>
+        </div>
+    </div>
+
+    <div id="ept-auth-gate-wall" class="ept-auth-gate-screen" aria-label="Acceso requerido">
+        <div class="ept-auth-gate-card">
+            <span class="ept-auth-gate-icon" aria-hidden="true"><i class="fa-solid fa-lock"></i></span>
+            <h1>Espacio privado de investigador</h1>
+            <p>Inicia sesión en Epistecnología para gestionar tu perfil, vincular tu ORCID y publicar tus obras en el Repositorio.</p>
+            <div class="ept-auth-gate-actions">
+                <button type="button" class="ept-btn ept-btn--primary trigger-login-modal">
+                    <i class="fa-solid fa-right-to-bracket"></i> Acceder a Epistecnología
+                </button>
+                <a href="/" class="ept-btn ept-btn--secondary">Volver al Inicio</a>
+            </div>
+        </div>
+    </div>
+
+    <div id="login-modal-overlay" class="modal-overlay">
+        <div class="modal login-modal">
+            <header class="modal-header">
+                <h2>Accede a Epistecnología</h2>
+                <button type="button" id="login-modal-close-btn" class="modal-close-btn" aria-label="Cerrar">&times;</button>
+            </header>
+            <main class="modal-content"></main>
+        </div>
+    </div>
+
     <div id="global-toast" class="toast-hidden"></div>
 
     <div class="page-container">
@@ -377,9 +408,10 @@
                         <div>
                             <span class="section-kicker">Preservación Eterna · Ciencia Abierta</span>
                             <h2 class="section-title">Publicar Contenido Divulgativo con EPT DOI</h2>
-                            <p class="form-hint">
+                            <p class="form-hint" style="margin-bottom: 0.45rem;">
                                 Asigna un <strong>DOI permanente respaldado por el CERN y Zenodo</strong> a tus presentaciones, infografías, guiones, artículos divulgativos o datasets. Así tu labor de divulgación será citable y reconocida en tu trayectoria académica.
                             </p>
+                            <p style="margin: 0; font-family: var(--ept-font-serif); font-style: italic; font-weight: 600; color: var(--ept-accent);">Preserva tu conocimiento, Publica tu legado</p>
                         </div>
 
                         <div class="supporter-logos-tray" aria-label="Respaldo de infraestructura europea">
@@ -465,7 +497,7 @@
 
                         <div class="doi-submit-row">
                             <button type="submit" class="btn btn-primary">
-                                <i class="fa-solid fa-fingerprint"></i> Publicar y Generar EPT DOI
+                                <i class="fa-solid fa-fingerprint"></i> Publicar en Repositorio
                             </button>
                         </div>
                         <div id="zenodo-message" class="zenodo-feedback"></div>

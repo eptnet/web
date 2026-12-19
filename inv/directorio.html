@@ -33,7 +33,7 @@
     <link rel="stylesheet" href="/css/ept-design-system.css">
     <link rel="stylesheet" href="/inv/css/directorio.css">
 </head>
-<body class="ept-public-page directorio-page">
+<body class="ept-public-page directorio-page" data-auth-gate-wall="true">
 
     <!-- Header Global Sticky Unificado -->
     <header class="ept-global-header">
@@ -49,9 +49,27 @@
                 <a href="/comunidad.html" class="ept-nav-link">Comunidad</a>
                 <a href="/edu/index.html" class="ept-nav-link">Campus EDU</a>
                 <a href="/inv/directorio.html" class="ept-nav-link active">Directorio</a>
-                <a href="https://publicaciones.epistecnologia.com/" target="_blank" rel="noopener noreferrer" class="ept-nav-link">
-                    Revista <i class="fa-solid fa-arrow-up-right-from-square"></i>
-                </a>
+                <div class="ept-nav-dropdown">
+                    <button type="button" class="ept-nav-link ept-nav-dropdown-trigger" aria-haspopup="true" aria-expanded="false">
+                        Revista <i class="fa-solid fa-chevron-down ept-nav-caret" aria-hidden="true"></i>
+                    </button>
+                    <div class="ept-nav-dropdown-menu" role="menu">
+                        <a href="/revista" target="_blank" rel="noopener noreferrer" role="menuitem">
+                            <i class="fa-solid fa-newspaper" aria-hidden="true"></i>
+                            <span>Revista Digital</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square ept-ext-icon" aria-hidden="true"></i>
+                        </a>
+                        <a href="/doi" role="menuitem">
+                            <i class="fa-solid fa-book-bookmark" aria-hidden="true"></i>
+                            <span>Repositorio</span>
+                        </a>
+                        <a href="/hemeroteca" target="_blank" rel="noopener noreferrer" role="menuitem">
+                            <i class="fa-solid fa-box-archive" aria-hidden="true"></i>
+                            <span>Hemeroteca</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square ept-ext-icon" aria-hidden="true"></i>
+                        </a>
+                    </div>
+                </div>
             </nav>
 
             <div class="ept-header-actions">
@@ -115,7 +133,7 @@
                         <p>Explora las trayectorias, especialidades y publicaciones de los autores, científicos, docentes e instituciones que construyen Epistecnología.</p>
                     </div>
                     <div class="directory-masthead__aside">
-                        <div class="directory-stat-pill">
+                        <div class="directory-stat-pill ept-auth-gated ept-auth-gated--inline-flex">
                             <strong id="directory-count">—</strong>
                             <span>perfiles publicados</span>
                         </div>
@@ -125,8 +143,8 @@
                     </div>
                 </div>
 
-                <!-- Buscador y Filtros por Rol -->
-                <div class="directory-toolbar">
+                <!-- Buscador y Filtros por Rol (solo visibles tras validar sesión) -->
+                <div class="directory-toolbar ept-auth-gated ept-auth-gated--flex">
                     <div class="directory-search-box">
                         <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
                         <input type="text" id="search-input" placeholder="Buscar por nombre, especialidad, @usuario u ORCID..." aria-label="Buscar investigadores">
@@ -142,8 +160,31 @@
             </div>
         </section>
 
-        <!-- GRILLA EDITORIAL DE PERFILES -->
-        <section class="directory-results-section">
+        <!-- ESTADO NEUTRO DE VALIDACIÓN DE SESIÓN (Evita flash de contenido privado) -->
+        <section id="directory-auth-loader" class="ept-container" aria-live="polite">
+            <div class="ept-auth-loader-card">
+                <i class="fa-solid fa-circle-notch fa-spin" style="font-size: 1.5rem; color: var(--ept-accent);" aria-hidden="true"></i>
+                <p>Verificando acceso a la red de investigadores...</p>
+            </div>
+        </section>
+
+        <!-- MURO DE ACCESO PARA INVITADOS -->
+        <section id="directory-auth-wall" class="ept-container" style="display: none;" aria-label="Acceso requerido">
+            <div class="ept-auth-wall-card">
+                <span class="ept-auth-wall-icon" aria-hidden="true"><i class="fa-solid fa-lock"></i></span>
+                <h2>Directorio exclusivo para miembros</h2>
+                <p>Para proteger la privacidad de nuestra comunidad de investigadores y divulgadores, inicia sesión en Epistecnología para explorar perfiles, especialidades y credenciales ORCID.</p>
+                <div class="ept-auth-wall-actions">
+                    <button type="button" class="ept-btn ept-btn--primary trigger-login-modal">
+                        <i class="fa-solid fa-right-to-bracket"></i> Iniciar sesión para ver el Directorio
+                    </button>
+                    <a href="/" class="ept-btn ept-btn--secondary">Volver al Inicio</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- GRILLA EDITORIAL DE PERFILES (oculta por defecto hasta validar sesión) -->
+        <section class="directory-results-section ept-auth-gated">
             <div class="ept-container">
                 <div id="directory-grid" class="directory-grid">
                     <div class="directory-state-box">
@@ -258,9 +299,14 @@
             <a href="/app.html?hub=1" class="mobile-more-menu__item"><i class="fa-solid fa-grip"></i><span>Hub Rápido</span></a>
             <a href="/edu/index.html" class="mobile-more-menu__item"><i class="fa-solid fa-graduation-cap"></i><span>Campus EDU</span></a>
             <a href="/inv/directorio.html" class="mobile-more-menu__item"><i class="fa-solid fa-address-book"></i><span>Directorio de Investigadores</span></a>
-            <a href="/doi" class="mobile-more-menu__item"><i class="fa-solid fa-fingerprint"></i><span>Catálogo DOI</span></a>
-            <a href="https://publicaciones.epistecnologia.com/" target="_blank" rel="noopener noreferrer" class="mobile-more-menu__item">
-                <i class="fa-solid fa-newspaper"></i><span>Revista Oficial</span>
+            <div class="mobile-more-menu__group-label">Revista</div>
+            <a href="/revista" target="_blank" rel="noopener noreferrer" class="mobile-more-menu__item mobile-more-menu__subitem">
+                <i class="fa-solid fa-newspaper"></i><span>Revista Digital</span>
+                <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.72rem; margin-left: auto; opacity: 0.55;"></i>
+            </a>
+            <a href="/doi" class="mobile-more-menu__item mobile-more-menu__subitem"><i class="fa-solid fa-book-bookmark"></i><span>Repositorio</span></a>
+            <a href="/hemeroteca" target="_blank" rel="noopener noreferrer" class="mobile-more-menu__item mobile-more-menu__subitem">
+                <i class="fa-solid fa-box-archive"></i><span>Hemeroteca</span>
                 <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.72rem; margin-left: auto; opacity: 0.55;"></i>
             </a>
             <a href="/servicios.html" class="mobile-more-menu__item"><i class="fa-solid fa-handshake-angle"></i><span>Servicios y Producción</span></a>

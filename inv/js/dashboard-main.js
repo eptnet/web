@@ -21,7 +21,8 @@ const App = {
 
         const { data: { session } } = await this.supabase.auth.getSession();
         if (!session) {
-            window.location.href = '/';
+            document.body.classList.remove('ept-auth-pending', 'ept-auth-ready');
+            document.body.classList.add('ept-auth-denied');
             return;
         }
         this.userId = session.user.id;
@@ -57,9 +58,11 @@ const App = {
         this.isAdmin = this.userProfile.role === 'admin' || this.userProfile.is_admin === true;
         // -------------------------------------
 
-        // --- NUEVO: OCULTAR BOTONES DE ADMINISTRADOR ---
-        if (!this.isAdmin) {
-            const adminGroup = document.getElementById('sidebar-admin-group');
+        // --- MOSTRAR U OCULTAR BOTONES DE ADMINISTRADOR (ocultos por defecto en CSS) ---
+        const adminGroup = document.getElementById('sidebar-admin-group');
+        if (this.isAdmin) {
+            if (adminGroup) adminGroup.style.display = 'flex';
+        } else {
             const commLink = document.querySelector('.nav-link[data-section="community-section"]');
             const contLink = document.querySelector('.nav-link[data-section="content-section"]');
             const editLink = document.querySelector('.nav-link[data-section="editorial-section"]');
@@ -69,6 +72,9 @@ const App = {
             if (editLink) editLink.style.display = 'none';
         }
         // -----------------------------------------------
+
+        document.body.classList.remove('ept-auth-pending', 'ept-auth-denied');
+        document.body.classList.add('ept-auth-ready');
 
         // Exponer globalmente
         window.App = this;
