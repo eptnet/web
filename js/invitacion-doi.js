@@ -58,6 +58,26 @@
         coverLink.insertBefore(coverEl, cta || null);
     }
 
+    let htmlEntityDecoder = null;
+    function decodeHtmlEntities(raw) {
+        if (raw == null) return '';
+        let str = String(raw);
+        if (!str.includes('&')) return str.replace(/\u00A0/g, ' ');
+        if (!htmlEntityDecoder && typeof document !== 'undefined') {
+            htmlEntityDecoder = document.createElement('textarea');
+        }
+        if (htmlEntityDecoder) {
+            for (let pass = 0; pass < 2; pass += 1) {
+                htmlEntityDecoder.innerHTML = str;
+                const next = htmlEntityDecoder.value;
+                if (next === str) break;
+                str = next;
+                if (!str.includes('&')) break;
+            }
+        }
+        return str.replace(/\u00A0/g, ' ');
+    }
+
     function escapeHtml(val) {
         return String(val ?? '')
             .replace(/&/g, '&amp;')
@@ -199,15 +219,15 @@
         const bodyEl = document.getElementById('inv-reader-body');
         if (!modal || !bodyEl) return;
 
-        if (titleEl) titleEl.textContent = pub.title || 'Vista previa del artículo';
+        if (titleEl) titleEl.textContent = decodeHtmlEntities(pub.title || 'Vista previa del artículo');
 
         const blocks = Array.isArray(pub.body_content?.blocks) ? pub.body_content.blocks : [];
         if (blocks.length > 0) {
             bodyEl.innerHTML = blocks.map((b) => {
-                const txt = String(b?.data?.text || '').replace(/<[^>]*>/g, '');
+                const txt = decodeHtmlEntities(String(b?.data?.text || '').replace(/<[^>]*>/g, ''));
                 if (b.type === 'header') return `<h3>${escapeHtml(txt)}</h3>`;
                 if (b.type === 'list') {
-                    const items = (b.data?.items || []).map((i) => `<li>${escapeHtml(typeof i === 'string' ? i : i?.content || '')}</li>`).join('');
+                    const items = (b.data?.items || []).map((i) => `<li>${escapeHtml(decodeHtmlEntities(typeof i === 'string' ? i : i?.content || ''))}</li>`).join('');
                     return `<ul>${items}</ul>`;
                 }
                 return `<p>${escapeHtml(txt)}</p>`;
@@ -216,7 +236,7 @@
             window.open(targetUrl, '_blank', 'noopener,noreferrer');
             return;
         } else {
-            bodyEl.innerHTML = `<p>${escapeHtml(pub.summary || 'Resumen pendiente.')}</p>`;
+            bodyEl.innerHTML = `<p>${escapeHtml(decodeHtmlEntities(pub.summary || 'Resumen pendiente.'))}</p>`;
         }
 
         modal.style.display = 'flex';
@@ -227,7 +247,12 @@
         const pub = state.publication;
         if (!inv || !pub) return;
 
-        document.getElementById('inv-greeting-title').textContent = `Hola, ${inv.author_name || pub.primary_author_name || 'Autor/a'}`;
+        const cleanTitle = decodeHtmlEntities(pub.title || 'Artículo sin título');
+        const cleanSummary = decodeHtmlEntities(pub.summary || 'Publicación en Epistecnología lista para preservación abierta con DOI.');
+        const cleanAuthorName = decodeHtmlEntities(inv.author_name || pub.primary_author_name || 'Autor/a');
+        const displayPub = { ...pub, title: cleanTitle, summary: cleanSummary };
+
+        document.getElementById('inv-greeting-title').textContent = `Hola, ${cleanAuthorName}`;
 
         const coverLink = document.getElementById('inv-article-cover-link');
         const coverImg = document.getElementById('inv-article-cover');
@@ -235,19 +260,19 @@
         if (coverLink && coverImg && safeCover) {
             coverLink.querySelectorAll('.ept-editorial-cover').forEach((el) => el.remove());
             coverImg.style.display = 'block';
-            coverImg.alt = pub.title || 'Portada del artículo';
-            coverImg.addEventListener('error', () => renderInvitationFallbackCover(coverLink, coverImg, pub), { once: true });
+            coverImg.alt = cleanTitle;
+            coverImg.addEventListener('error', () => renderInvitationFallbackCover(coverLink, coverImg, displayPub), { once: true });
             coverImg.src = safeCover;
         } else if (coverLink) {
-            renderInvitationFallbackCover(coverLink, coverImg, pub);
+            renderInvitationFallbackCover(coverLink, coverImg, displayPub);
         }
 
-        document.getElementById('inv-article-title').textContent = pub.title || 'Artículo sin título';
-        document.getElementById('inv-article-summary').textContent = pub.summary || 'Publicación en Epistecnología lista para preservación abierta con DOI.';
+        document.getElementById('inv-article-title').textContent = cleanTitle;
+        document.getElementById('inv-article-summary').textContent = cleanSummary;
         document.getElementById('inv-future-doi-url').textContent = `epistecnologia.com/doi/${pub.slug || pub.id}`;
         document.getElementById('inv-origin-tag').textContent = pub.doi ? `DOI emitido: ${pub.doi}` : 'En flujo editorial hacia Zenodo (CERN)';
 
-        document.getElementById('inv-author-name').value = inv.author_name || pub.primary_author_name || '';
+        document.getElementById('inv-author-name').value = decodeHtmlEntities(inv.author_name || pub.primary_author_name || '');
         document.getElementById('inv-author-affiliation').value = inv.author_affiliation || '';
         document.getElementById('inv-author-orcid').value = inv.author_orcid || pub.primary_author_orcid || '';
         document.getElementById('inv-consent-license').value = inv.consent_license || pub.license || 'cc-by-4.0';

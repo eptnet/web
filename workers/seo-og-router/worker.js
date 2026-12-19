@@ -9,6 +9,7 @@
 //   - /@<username>      -> /404.html             (Perfiles Públicos de Investigadores)
 //   - /doi | /doi/      -> /doi.html             (Catálogo Público DOI)
 //   - /doi/<slug>       -> /doi-articulo.html    (Fichas DOI y metadatos Google Scholar)
+//   - /doi-pdf          -> Proxy stream PDF      (Visor inline de PDFs de Zenodo sin X-Frame-Options)
 //   - /i/<token>        -> /invitacion-doi.html  (Invitaciones temporales de autores)
 //
 // Listo para copiar y pegar en Cloudflare Workers Dashboard (Module Syntax).
@@ -63,6 +64,65 @@ function shouldBypassRouter(url) {
     return false;
 }
 
+const NAMED_HTML_ENTITIES = {
+    nbsp: ' ',
+    amp: '&',
+    quot: '"',
+    apos: "'",
+    lt: '<',
+    gt: '>',
+    aacute: 'á', eacute: 'é', iacute: 'í', oacute: 'ó', uacute: 'ú',
+    Aacute: 'Á', Eacute: 'É', Iacute: 'Í', Oacute: 'Ó', Uacute: 'Ú',
+    ntilde: 'ñ', Ntilde: 'Ñ',
+    uuml: 'ü', Uuml: 'Ü',
+    agrave: 'à', egrave: 'è', igrave: 'ì', ograve: 'ò', ugrave: 'ù',
+    Agrave: 'À', Egrave: 'È', Igrave: 'Ì', Ograve: 'Ò', Ugrave: 'Ù',
+    acirc: 'â', ecirc: 'ê', icirc: 'î', ocirc: 'ô', ucirc: 'û',
+    Acirc: 'Â', Ecirc: 'Ê', Icirc: 'Î', Ocirc: 'Ô', Ucirc: 'Û',
+    atilde: 'ã', otilde: 'õ', Atilde: 'Ã', Otilde: 'Õ',
+    auml: 'ä', euml: 'ë', iuml: 'ï', ouml: 'ö', yuml: 'ÿ',
+    Auml: 'Ä', Euml: 'Ë', Iuml: 'Ï', Ouml: 'Ö', Yuml: 'Ÿ',
+    ccedil: 'ç', Ccedil: 'Ç',
+    iquest: '¿', iexcl: '¡',
+    ordf: 'ª', ordm: 'º',
+    laquo: '«', raquo: '»',
+    ldquo: '“', rdquo: '”',
+    lsquo: '‘', rsquo: '’',
+    sbquo: '‚', bdquo: '„',
+    mdash: '—', ndash: '–',
+    hellip: '…', middot: '·', bull: '•',
+    copy: '©', reg: '®', trade: '™',
+    deg: '°', plusmn: '±', times: '×', divide: '÷',
+    euro: '€', cent: '¢', pound: '£',
+    sect: '§', para: '¶',
+};
+
+function decodeHtmlEntities(raw) {
+    if (raw == null) return '';
+    let str = String(raw);
+    for (let pass = 0; pass < 2; pass += 1) {
+        const next = str
+            .replace(/&#x([0-9a-f]+);/gi, (match, hex) => {
+                const cp = parseInt(hex, 16);
+                if (!Number.isFinite(cp) || cp <= 0 || cp > 0x10ffff) return match;
+                try { return String.fromCodePoint(cp); } catch { return match; }
+            })
+            .replace(/&#(\d+);/g, (match, dec) => {
+                const cp = parseInt(dec, 10);
+                if (!Number.isFinite(cp) || cp <= 0 || cp > 0x10ffff) return match;
+                try { return String.fromCodePoint(cp); } catch { return match; }
+            })
+            .replace(/&([a-zA-Z]+);/g, (match, name) => (
+                Object.prototype.hasOwnProperty.call(NAMED_HTML_ENTITIES, name)
+                    ? NAMED_HTML_ENTITIES[name]
+                    : match
+            ));
+        if (next === str) break;
+        str = next;
+    }
+    return str.replace(/\u00A0/g, ' ');
+}
+
 function escapeAttr(val) {
     return String(val ?? '')
         .replace(/&/g, '&amp;')
@@ -73,18 +133,85 @@ function escapeAttr(val) {
 }
 
 function stripHtmlAndTruncate(raw, maxLen = 200) {
-    const clean = String(raw ?? '')
-        .replace(/<[^>]*>/g, ' ')
-        .replace(/&nbsp;|&#160;/gi, ' ')
-        .replace(/&amp;/gi, '&')
-        .replace(/&quot;/gi, '"')
-        .replace(/&#39;|&apos;/gi, "'")
-        .replace(/&lt;/gi, '<')
-        .replace(/&gt;/gi, '>')
+    const stripped = String(raw ?? '').replace(/<[^>]*>/g, ' ');
+    const clean = decodeHtmlEntities(stripped)
+        .replace(/\u00A0/g, ' ')
         .replace(/\s+/g, ' ')
         .trim();
     if (clean.length <= maxLen) return clean;
     return `${clean.slice(0, maxLen - 1).trim()}…`;
+}
+
+function validateZenodoPdfParams(recordRaw, fileRaw) {
+    const record = String(recordRaw || '').trim();
+    const file = String(fileRaw || '').trim();
+    if (!/^\d+$/.test(record)) return null;
+    if (!file || file.length > 255) return null;
+    if (file.includes('..') || file.includes('/') || file.includes('\\') || /[\r\n\0]/.test(file)) {
+        return null;
+    }
+    if (!/\.pdf$/i.test(file)) return null;
+    return { record, file };
+}
+
+async function handleDoiPdfProxy(request, url) {
+    if (request.method !== 'GET' && request.method !== 'HEAD') {
+        return new Response('Method Not Allowed', { status: 405 });
+    }
+
+    const params = validateZenodoPdfParams(
+        url.searchParams.get('record'),
+        url.searchParams.get('file')
+    );
+    if (!params) {
+        return new Response('Parámetros de PDF inválidos.', { status: 400 });
+    }
+
+    const zenodoFileUrl = `https://zenodo.org/records/${params.record}/files/${encodeURIComponent(params.file)}?download=1`;
+    const upstreamHeaders = new Headers({ Accept: 'application/pdf' });
+    const rangeHeader = request.headers.get('Range');
+    if (rangeHeader) upstreamHeaders.set('Range', rangeHeader);
+
+    let upstreamRes;
+    try {
+        upstreamRes = await fetch(zenodoFileUrl, {
+            method: request.method,
+            headers: upstreamHeaders,
+            redirect: 'follow',
+        });
+    } catch (err) {
+        console.error('[seo-og-router] Error /doi-pdf upstream:', err);
+        return new Response('No se pudo conectar con Zenodo.', { status: 502 });
+    }
+
+    if (!upstreamRes.ok) {
+        return new Response(
+            upstreamRes.status === 404 ? 'Archivo PDF no encontrado en Zenodo.' : 'Error al obtener PDF desde Zenodo.',
+            { status: upstreamRes.status === 404 ? 404 : 502 }
+        );
+    }
+
+    const safeAsciiName = params.file.replace(/[^a-zA-Z0-9._-]/g, '_');
+    const headers = new Headers();
+    headers.set('Content-Type', 'application/pdf');
+    headers.set('Content-Disposition', `inline; filename="${safeAsciiName}"; filename*=UTF-8''${encodeURIComponent(params.file)}`);
+    headers.set('Cache-Control', 'public, max-age=86400');
+    headers.set('X-Content-Type-Options', 'nosniff');
+    headers.set('Cross-Origin-Resource-Policy', 'cross-origin');
+    headers.set(
+        'Content-Security-Policy',
+        "frame-ancestors 'self' https://epistecnologia.com https://www.epistecnologia.com http://127.0.0.1:5500 http://localhost:8788"
+    );
+
+    ['Content-Length', 'Accept-Ranges', 'Content-Range', 'ETag'].forEach((h) => {
+        const val = upstreamRes.headers.get(h);
+        if (val) headers.set(h, val);
+    });
+
+    return new Response(request.method === 'HEAD' ? null : upstreamRes.body, {
+        status: upstreamRes.status,
+        headers,
+    });
 }
 
 function safeSegment(raw) {
@@ -245,6 +372,10 @@ export default {
         }
 
         const path = url.pathname;
+        if (path === '/doi-pdf' || path === '/doi-pdf/') {
+            return handleDoiPdfProxy(request, url);
+        }
+
         const siteOrigin = (env?.SITE_ORIGIN || DEFAULT_SITE_ORIGIN).replace(/\/+$/, '');
         const templateOrigin = url.origin || siteOrigin;
 
@@ -477,10 +608,11 @@ export default {
                 const pub = await resolveDoiPublication(env, rawIdentifier);
 
                 if (pub) {
+                    const cleanTitle = decodeHtmlEntities(pub.title || 'Publicación Epistecnología').replace(/\s+/g, ' ').trim();
                     const canonicalUrl = `${siteOrigin}/doi/${encodeURIComponent(pub.slug || rawIdentifier)}`;
                     const authorsList = Array.isArray(pub.authors) && pub.authors.length > 0
-                        ? pub.authors.map((a) => (typeof a === 'string' ? a : a?.name)).filter(Boolean)
-                        : (pub.primary_author_name ? [pub.primary_author_name] : ['Epistecnología']);
+                        ? pub.authors.map((a) => decodeHtmlEntities(typeof a === 'string' ? a : a?.name)).filter(Boolean)
+                        : (pub.primary_author_name ? [decodeHtmlEntities(pub.primary_author_name)] : ['Epistecnología']);
                     const pubDate = pub.published_at
                         ? String(pub.published_at).slice(0, 10)
                         : (pub.publication_year ? `${pub.publication_year}/01/01` : '');
@@ -489,7 +621,7 @@ export default {
                         200
                     );
                     const scholarTags = [
-                        `<meta name="citation_title" content="${escapeAttr(pub.title || 'Publicación Epistecnología')}">`,
+                        `<meta name="citation_title" content="${escapeAttr(cleanTitle)}">`,
                         ...authorsList.map((name) => `<meta name="citation_author" content="${escapeAttr(name)}">`),
                         pub.doi ? `<meta name="citation_doi" content="${escapeAttr(pub.doi)}">` : '',
                         `<meta name="citation_journal_title" content="Epistecnología — Revista de divulgación científica y cultural">`,
@@ -502,7 +634,7 @@ export default {
                     const jsonLdObj = {
                         '@context': 'https://schema.org',
                         '@type': 'ScholarlyArticle',
-                        headline: pub.title || 'Publicación Epistecnología',
+                        headline: cleanTitle,
                         description: desc,
                         image: pub.cover_url || R2_FALLBACKS.doi,
                         url: canonicalUrl,
@@ -525,7 +657,7 @@ export default {
                     const safeJsonLd = JSON.stringify(jsonLdObj).replace(/</g, '\\u003c');
 
                     meta = {
-                        title: `${pub.title || 'Publicación'} | Revista Epistecnología`,
+                        title: `${cleanTitle} | Revista Epistecnología`,
                         description: desc,
                         image: pub.cover_url || R2_FALLBACKS.doi,
                         url: canonicalUrl,
@@ -573,9 +705,10 @@ export default {
                     const pub = data?.publication;
                     const inv = data?.invitation;
                     if (pub) {
-                        const authorHint = inv?.author_name ? `${inv.author_name}, confirma ` : 'Confirma ';
+                        const cleanTitle = decodeHtmlEntities(pub.title || 'Tu artículo en Epistecnología').replace(/\s+/g, ' ').trim();
+                        const authorHint = inv?.author_name ? `${decodeHtmlEntities(inv.author_name)}, confirma ` : 'Confirma ';
                         meta = {
-                            title: `Invitación editorial: ${pub.title || 'Tu artículo en Epistecnología'}`,
+                            title: `Invitación editorial: ${cleanTitle}`,
                             description: stripHtmlAndTruncate(
                                 `${authorHint}tu autoría para preservar tu artículo con DOI oficial en Zenodo (CERN) · ISSN 3119-7108. ${pub.summary || ''}`,
                                 200

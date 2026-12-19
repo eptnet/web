@@ -25,6 +25,46 @@
         usernameByUserId: new Map(),
     };
 
+    let htmlEntityDecoder = null;
+    function decodeHtmlEntities(raw) {
+        if (raw == null) return '';
+        let str = String(raw);
+        if (!str.includes('&')) return str.replace(/\u00A0/g, ' ');
+        if (!htmlEntityDecoder && typeof document !== 'undefined') {
+            htmlEntityDecoder = document.createElement('textarea');
+        }
+        if (htmlEntityDecoder) {
+            for (let pass = 0; pass < 2; pass += 1) {
+                htmlEntityDecoder.innerHTML = str;
+                const next = htmlEntityDecoder.value;
+                if (next === str) break;
+                str = next;
+                if (!str.includes('&')) break;
+            }
+        }
+        return str.replace(/\u00A0/g, ' ');
+    }
+
+    function normalizeKeywords(rawKeywords) {
+        const source = Array.isArray(rawKeywords)
+            ? rawKeywords
+            : (typeof rawKeywords === 'string' ? [rawKeywords] : []);
+        const seen = new Set();
+        const result = [];
+        for (const entry of source) {
+            const decoded = decodeHtmlEntities(entry);
+            for (const part of decoded.split(/[;,]+/)) {
+                const clean = part.replace(/\s+/g, ' ').trim();
+                if (!clean) continue;
+                const key = clean.toLowerCase();
+                if (seen.has(key)) continue;
+                seen.add(key);
+                result.push(clean);
+            }
+        }
+        return result;
+    }
+
     function escapeHtml(val) {
         return String(val ?? '')
             .replace(/&/g, '&amp;')
@@ -252,7 +292,12 @@
 
             if (error) throw error;
 
-            state.publications = Array.isArray(data) ? data : [];
+            state.publications = (Array.isArray(data) ? data : []).map((pub) => ({
+                ...pub,
+                title: decodeHtmlEntities(pub.title || ''),
+                summary: decodeHtmlEntities(pub.summary || ''),
+                keywords: normalizeKeywords(pub.keywords),
+            }));
 
             const authorIds = Array.from(new Set(
                 state.publications

@@ -1,12 +1,12 @@
 // =============================================================================
 // Service Worker — Epistecnología PWA (/sw.js)
-// - Versión: ept-cache-v6-doi-theme-fix (purga inmediata de cachés anteriores)
+// - Versión: ept-cache-v7-doi-pdf-fix (purga inmediata de cachés anteriores)
 // - Estrategia Network-First para documentos HTML, CSS y JS del mismo origen
-// - Nunca cachea Supabase, APIs externas, OAuth, invitaciones /i/* ni peticiones no-GET
+// - Nunca cachea Supabase, APIs externas, OAuth, /doi-pdf, invitaciones /i/* ni peticiones no-GET
 // - Cero interceptores legados de proxy de imágenes externas
 // =============================================================================
 
-const CACHE_NAME = 'ept-cache-v6-doi-theme-fix';
+const CACHE_NAME = 'ept-cache-v7-doi-pdf-fix';
 
 // 1. Instalación: activación inmediata sin esperar cierre de pestañas previas
 self.addEventListener('install', () => {
@@ -46,7 +46,9 @@ function shouldBypassCache(request) {
         url.searchParams.has('access_token') ||
         url.pathname.startsWith('/api/') ||
         url.pathname.startsWith('/functions/') ||
-        url.pathname.startsWith('/i/')
+        url.pathname.startsWith('/i/') ||
+        url.pathname === '/doi-pdf' ||
+        url.pathname.startsWith('/doi-pdf/')
     ) {
         return true;
     }

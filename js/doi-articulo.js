@@ -45,6 +45,73 @@
         citeMode: 'apa',
     };
 
+    let htmlEntityDecoder = null;
+    function decodeHtmlEntities(raw) {
+        if (raw == null) return '';
+        let str = String(raw);
+        if (!str.includes('&')) return str.replace(/\u00A0/g, ' ');
+        if (!htmlEntityDecoder && typeof document !== 'undefined') {
+            htmlEntityDecoder = document.createElement('textarea');
+        }
+        if (htmlEntityDecoder) {
+            for (let pass = 0; pass < 2; pass += 1) {
+                htmlEntityDecoder.innerHTML = str;
+                const next = htmlEntityDecoder.value;
+                if (next === str) break;
+                str = next;
+                if (!str.includes('&')) break;
+            }
+        }
+        return str.replace(/\u00A0/g, ' ');
+    }
+
+    function normalizeKeywords(rawKeywords) {
+        const source = Array.isArray(rawKeywords)
+            ? rawKeywords
+            : (typeof rawKeywords === 'string' ? [rawKeywords] : []);
+        const seen = new Set();
+        const result = [];
+        for (const entry of source) {
+            const decoded = decodeHtmlEntities(entry);
+            for (const part of decoded.split(/[;,]+/)) {
+                const clean = part.replace(/\s+/g, ' ').trim();
+                if (!clean) continue;
+                const key = clean.toLowerCase();
+                if (seen.has(key)) continue;
+                seen.add(key);
+                result.push(clean);
+            }
+        }
+        return result;
+    }
+
+    function buildZenodoPdfProxyUrl(pub, pdfUrl) {
+        let recordId = String(pub?.zenodo_record_id || '').trim();
+        let fileName = '';
+
+        const match = String(pdfUrl || '').match(/zenodo\.org\/records\/(\d+)\/files\/([^?#]+)/i);
+        if (match) {
+            if (!/^\d+$/.test(recordId)) recordId = match[1];
+            try {
+                fileName = decodeURIComponent(match[2]).trim();
+            } catch {
+                fileName = match[2].trim();
+            }
+        }
+
+        if (!/^\d+$/.test(recordId) || !fileName) return '';
+        if (fileName.includes('..') || fileName.includes('/') || fileName.includes('\\') || !/\.pdf$/i.test(fileName)) {
+            return '';
+        }
+
+        const host = window.location.hostname;
+        const base = (host === 'epistecnologia.com' || host === 'www.epistecnologia.com')
+            ? '/doi-pdf'
+            : 'https://epistecnologia.com/doi-pdf';
+
+        return `${base}?record=${encodeURIComponent(recordId)}&file=${encodeURIComponent(fileName)}`;
+    }
+
     function escapeHtml(val) {
         return String(val ?? '')
             .replace(/&/g, '&amp;')
@@ -359,6 +426,12 @@
             }
             if (error || !pub) throw error || new Error('No encontrado');
 
+            pub = {
+                ...pub,
+                title: decodeHtmlEntities(pub.title || ''),
+                summary: decodeHtmlEntities(pub.summary || ''),
+                keywords: normalizeKeywords(pub.keywords),
+            };
             state.pub = pub;
 
             // Resolver usernames asociados
@@ -383,8 +456,8 @@
             }
 
             state.authors = authorsRaw.map((a, idx) => ({
-                name: a.name || 'Autor',
-                affiliation: a.affiliation || '',
+                name: decodeHtmlEntities(a.name || 'Autor'),
+                affiliation: decodeHtmlEntities(a.affiliation || ''),
                 orcid: normalizeOrcidId(a.orcid || (idx === 0 ? pub.primary_author_orcid : '')),
                 username: a.username || usernameMap.get(a.user_id) || (idx === 0 ? usernameMap.get(pub.primary_author_user_id) : '') || '',
             }));
@@ -536,10 +609,7 @@
                         </div>
                     `;
                 } else {
-                    const previewUrl = (() => {
-                        const m = pdfUrl.match(/zenodo\.org\/records\/(\d+)\/files\/([^?]+)/i);
-                        return m ? `https://zenodo.org/records/${m[1]}/preview/${m[2]}?include_deleted=0` : '';
-                    })();
+                    const previewUrl = buildZenodoPdfProxyUrl(pub, pdfUrl);
                     bodySection.innerHTML = `
                         <div class="doi-pdf-card">
                             <div class="doi-pdf-card__head">
@@ -552,7 +622,7 @@
                                 </div>
                             </div>
                             ${previewUrl
-                                ? `<iframe class="doi-pdf-frame" credentialless="true" src="${escapeAttr(previewUrl)}" title="Vista previa de ${escapeAttr(pub.title || 'la publicación')}"></iframe>`
+                                ? `<iframe class="doi-pdf-frame" src="${escapeAttr(previewUrl)}" title="Vista previa de ${escapeAttr(pub.title || 'la publicación')}"></iframe>`
                                 : `<p style="margin:0;color:var(--ept-text-secondary);">El archivo completo está disponible para descarga abierta y permanente directamente desde el repositorio oficial de Zenodo (CERN).</p>`
                             }
                         </div>

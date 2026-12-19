@@ -31,10 +31,89 @@ function mapResourceType(meta: Record<string, any>): string {
   return 'other'
 }
 
+const NAMED_HTML_ENTITIES: Record<string, string> = {
+  nbsp: ' ',
+  amp: '&',
+  quot: '"',
+  apos: "'",
+  lt: '<',
+  gt: '>',
+  aacute: 'á', eacute: 'é', iacute: 'í', oacute: 'ó', uacute: 'ú',
+  Aacute: 'Á', Eacute: 'É', Iacute: 'Í', Oacute: 'Ó', Uacute: 'Ú',
+  ntilde: 'ñ', Ntilde: 'Ñ',
+  uuml: 'ü', Uuml: 'Ü',
+  agrave: 'à', egrave: 'è', igrave: 'ì', ograve: 'ò', ugrave: 'ù',
+  Agrave: 'À', Egrave: 'È', Igrave: 'Ì', Ograve: 'Ò', Ugrave: 'Ù',
+  acirc: 'â', ecirc: 'ê', icirc: 'î', ocirc: 'ô', ucirc: 'û',
+  Acirc: 'Â', Ecirc: 'Ê', Icirc: 'Î', Ocirc: 'Ô', Ucirc: 'Û',
+  atilde: 'ã', otilde: 'õ', Atilde: 'Ã', Otilde: 'Õ',
+  auml: 'ä', euml: 'ë', iuml: 'ï', ouml: 'ö', yuml: 'ÿ',
+  Auml: 'Ä', Euml: 'Ë', Iuml: 'Ï', Ouml: 'Ö', Yuml: 'Ÿ',
+  ccedil: 'ç', Ccedil: 'Ç',
+  iquest: '¿', iexcl: '¡',
+  ordf: 'ª', ordm: 'º',
+  laquo: '«', raquo: '»',
+  ldquo: '“', rdquo: '”',
+  lsquo: '‘', rsquo: '’',
+  sbquo: '‚', bdquo: '„',
+  mdash: '—', ndash: '–',
+  hellip: '…', middot: '·', bull: '•',
+  copy: '©', reg: '®', trade: '™',
+  deg: '°', plusmn: '±', times: '×', divide: '÷',
+  euro: '€', cent: '¢', pound: '£',
+  sect: '§', para: '¶',
+}
+
+function decodeHtmlEntities(raw: unknown): string {
+  if (raw == null) return ''
+  let str = String(raw)
+  for (let pass = 0; pass < 2; pass += 1) {
+    const next = str
+      .replace(/&#x([0-9a-f]+);/gi, (match, hex) => {
+        const cp = parseInt(hex, 16)
+        if (!Number.isFinite(cp) || cp <= 0 || cp > 0x10ffff) return match
+        try { return String.fromCodePoint(cp) } catch { return match }
+      })
+      .replace(/&#(\d+);/g, (match, dec) => {
+        const cp = parseInt(dec, 10)
+        if (!Number.isFinite(cp) || cp <= 0 || cp > 0x10ffff) return match
+        try { return String.fromCodePoint(cp) } catch { return match }
+      })
+      .replace(/&([a-zA-Z]+);/g, (match, name) => (
+        Object.prototype.hasOwnProperty.call(NAMED_HTML_ENTITIES, name)
+          ? NAMED_HTML_ENTITIES[name]
+          : match
+      ))
+    if (next === str) break
+    str = next
+  }
+  return str.replace(/\u00A0/g, ' ')
+}
+
+function normalizeKeywords(rawKeywords: unknown): string[] {
+  const source = Array.isArray(rawKeywords)
+    ? rawKeywords
+    : (typeof rawKeywords === 'string' ? [rawKeywords] : [])
+  const seen = new Set<string>()
+  const result: string[] = []
+  for (const entry of source) {
+    const decoded = decodeHtmlEntities(entry)
+    for (const part of decoded.split(/[;,]+/)) {
+      const clean = part.replace(/\s+/g, ' ').trim()
+      if (!clean) continue
+      const key = clean.toLowerCase()
+      if (seen.has(key)) continue
+      seen.add(key)
+      result.push(clean)
+    }
+  }
+  return result
+}
+
 function stripHtml(raw: string): string {
-  return String(raw || '')
-    .replace(/<[^>]*>/g, ' ')
-    .replace(/&nbsp;|&#160;/gi, ' ')
+  const stripped = String(raw || '').replace(/<[^>]*>/g, ' ')
+  return decodeHtmlEntities(stripped)
+    .replace(/\u00A0/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()
 }
@@ -113,8 +192,11 @@ serve(async (req) => {
       const doi = String(hit?.doi || meta?.doi || '').trim()
       if (!recordId || !doi) continue
 
-      const title = String(meta.title || 'Publicación en Epistecnología').trim()
+      const title = decodeHtmlEntities(String(meta.title || 'Publicación en Epistecnología'))
+        .replace(/\s+/g, ' ')
+        .trim()
       const description = stripHtml(meta.description || '')
+      const keywords = normalizeKeywords(meta.keywords)
       const pubType = mapResourceType(meta)
       const creatorsRaw = Array.isArray(meta.creators) ? meta.creators : []
       const creators = creatorsRaw.map((c: any) => ({
@@ -166,8 +248,13 @@ serve(async (req) => {
           zenodo_pdf_url: zenodoPdfUrl,
           doi,
         }
-        if (existing.origin === 'zenodo_sync' && existing.status !== 'published') {
-          patch.status = 'published'
+        if (existing.origin === 'zenodo_sync') {
+          patch.title = title
+          patch.summary = description || null
+          patch.keywords = keywords
+          if (existing.status !== 'published') {
+            patch.status = 'published'
+          }
         }
         if (!existing.slug || existing.slug.includes('/')) {
           patch.slug = `${slugify(title)}-${recordId.slice(-5)}`
@@ -193,7 +280,7 @@ serve(async (req) => {
           title,
           summary: description || null,
           publication_type: pubType,
-          keywords: Array.isArray(meta.keywords) ? meta.keywords : [],
+          keywords,
           license: licenseId || 'cc-by-4.0',
           authors: creators,
           primary_author_user_id: matchedUserId,
